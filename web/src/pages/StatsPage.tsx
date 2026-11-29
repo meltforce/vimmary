@@ -23,8 +23,8 @@ const SCOPES: { key: StatsScope; label: string }[] = [
 /* Where the rows behind a figure are listed. Failed rows are triaged in the
    list's status filter until the Inbox takes them over, and a channel or
    topic opens the list filtered to it. */
-const FAILED_PATH = "/?status=failed";
-const libraryPath = (key: "channel" | "topic", value: string) => `/?${key}=${encodeURIComponent(value)}`;
+const FAILED_PATH = "/inbox?view=failed";
+const libraryPath = (key: "channel" | "topic", value: string) => `/library?${key}=${encodeURIComponent(value)}`;
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -260,7 +260,7 @@ export default function StatsPage() {
                       <span className="stats-note">{failedCount.toLocaleString()} · newest first</span>
                     </div>
                     <div className="stats-actions">
-                      <Link to={FAILED_PATH}>Open in the list</Link>
+                      <Link to={FAILED_PATH}>Open in the Inbox</Link>
                       <button
                         type="button"
                         className="btn"

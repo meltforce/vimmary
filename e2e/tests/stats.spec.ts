@@ -25,11 +25,11 @@ test("Stats shows the figures, thirty daily bars and the top tables of the fixtu
   const channels = page.getByRole("region", { name: "Top channels" });
   await expect(channels.getByRole("link", { name: "Fixture Engineering" })).toHaveAttribute(
     "href",
-    "/?channel=Fixture%20Engineering",
+    "/library?channel=Fixture%20Engineering",
   );
   await expect(channels.getByRole("row", { name: /Fixture Engineering/ })).toContainText("2");
   const topics = page.getByRole("region", { name: "Top topics" });
-  await expect(topics.getByRole("link", { name: "postgres" })).toHaveAttribute("href", "/?topic=postgres");
+  await expect(topics.getByRole("link", { name: "postgres" })).toHaveAttribute("href", "/library?topic=postgres");
 
   // Without cast2md there is no scope control, and the page says so.
   await expect(page.getByRole("group", { name: "Scope" })).toHaveCount(0);
@@ -124,7 +124,7 @@ test("failed rows are listed with their reason, and Retry all queues them", asyn
   await page.goto("/stats");
   await expect(page.getByRole("region", { name: "By status" }).getByRole("link", { name: "failed" })).toHaveAttribute(
     "href",
-    "/?status=failed",
+    "/inbox?view=failed",
   );
   const failed = page.getByRole("region", { name: "Failed" });
   await expect(failed.getByRole("link", { name: "A talk that did not finish" })).toHaveAttribute(

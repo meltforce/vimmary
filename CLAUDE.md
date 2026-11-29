@@ -103,6 +103,9 @@ Data model
   content fan-out touches it.
 - Related rows (`ListRelated`) share a topic and span both sources on
   purpose; the reason shown is the rarest shared topic.
+- `stats.summary_tokens` is the cost of the summaries now stored (each row's
+  own plus the other stored depths), not a spend history: a summary that
+  Resummarize replaced is not counted.
 - Admin is `users.is_admin`; non-admins get 404 on admin routes. Without an
   `auth:` block an instance with no admin falls back to the primary user
   (`storage.GetPrimaryUser`) and records it; with one, only the flag counts.
@@ -186,6 +189,9 @@ Frontend
 - A URL pasted outside a text field opens the Add popover filled in; it never
   submits by itself.
 - Each Settings section owns its queries and error state; the page holds none.
+  Settings is one page: its nav is read from the rendered
+  `section[data-nav-title]` elements, so a section registers by rendering
+  `Section` with an `id`, and `?tab=<id>` or `#<id>` lands on it.
 - The app icon's mark must stay lighter than its field, or the iOS dark and
   tinted variants collapse to an empty square (`npm run icons`).
 
