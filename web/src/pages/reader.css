@@ -1,0 +1,369 @@
+/* The reading view (design/direction-2/mockups/Reader.dc.html, and
+   Mobile-Reader.dc.html below 768px). */
+
+.reader-page { padding-top: 28px; }
+
+/* ── Head row and title ──────────────────────────────────────────────────── */
+
+.reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reader-crumbs, .reader-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.reader-back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.reader-back:hover { color: var(--ink); }
+.reader-channel { font-weight: 600; color: var(--ink); }
+.reader-channel:hover { color: var(--ink); text-decoration: underline; }
+
+/* Queued or running, next to the meta. */
+.reader-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 12px/1 var(--font-mono);
+}
+.reader-status.is-running { border-color: var(--ink); font-weight: 600; }
+
+.reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.reader-menu-wrap { position: relative; }
+.reader-menu { top: calc(100% + 8px); right: 0; width: 272px; }
+
+.reader-title {
+  margin: 18px 0 0;
+  max-width: 920px;
+  font-size: clamp(28px, 3.2vw, 42px);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+/* ── Columns ─────────────────────────────────────────────────────────────── */
+
+.reader-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px 64px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: var(--rule-heavy);
+}
+.reader-article { flex: 999 1 540px; min-width: 0; max-width: var(--article-max); }
+.reader-rail {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: var(--rail-reader-max);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.reader-none { margin: 28px 0 0; font-size: 14px; color: var(--ink-muted); }
+
+/* Elements that exist twice, once for each width: the head-row buttons and
+   their menu items. */
+.is-narrow-only { display: none; }
+
+/* ── Length control ──────────────────────────────────────────────────────── */
+
+.length { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.length-seg > button { gap: 6px; }
+.length-name { display: inline-flex; align-items: center; gap: 6px; }
+.length-sub { display: none; }
+.length-seg > button.is-busy { background: var(--surface); color: var(--ink); }
+.length-read { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.length-hint { margin: 10px 0 0; font: 400 12px/1.5 var(--font-mono); color: var(--ink-muted); }
+.length-failed { margin-top: 12px; max-width: 480px; }
+.length-failed p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.length-failed strong { font-weight: 600; color: var(--ink); }
+
+.generating { margin-top: 12px; max-width: 480px; }
+.generating-row { display: flex; align-items: center; gap: 12px; }
+.generating-bar {
+  flex: 1;
+  display: flex;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+}
+.generating-bar > span { border-radius: var(--r-pill); background: var(--ink); transition: width 1s linear; }
+.generating-label { font: 400 12px/1.4 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.generating p { margin: 6px 0 0; font: 400 12px/1.5 var(--font-mono); color: var(--ink-muted); }
+
+@keyframes reader-spin { to { transform: rotate(360deg); } }
+.spin { animation: reader-spin 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
+  .generating-bar > span { transition: none; }
+}
+
+/* ── Article ─────────────────────────────────────────────────────────────── */
+
+.reader-short { margin-top: 28px; }
+.reader-short h2 { margin: 0 0 10px; }
+.reader-short p {
+  margin: 0;
+  font: 400 24px/1.42 var(--font-read);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.reader-section { margin-top: 48px; }
+.reader-short + .reader-section { margin-top: 40px; }
+.reader-section > h2 { margin: 0 0 6px; font-size: 20px; }
+
+/* Key points and things to try: rows separated by hairlines. */
+.reader-list { margin: 0; padding: 0; list-style: none; }
+.reader-list > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+}
+.reader-list > li > svg { flex: none; margin-top: 4px; color: var(--ink); }
+.reader-list p { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.reader-list strong { font-weight: 600; color: var(--ink); }
+.reader-list code, .chapter-body code, .reader-refs code { font: 0.9em var(--font-mono); }
+ul.reader-list > li { gap: 14px; }
+
+.reader-chapters > h2 { margin: 0; }
+.chapter { display: flex; gap: 18px; padding-top: 28px; scroll-margin-top: calc(var(--nav-h, 64px) + 8px); }
+.chapter-no {
+  flex: none;
+  width: 28px;
+  padding-top: 4px;
+  font: 600 13px/1.3 var(--font-mono);
+  color: var(--accent);
+}
+.chapter-body { flex: 1; min-width: 0; }
+.chapter-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.chapter-head h3 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.chapter-body p, .chapter-body blockquote {
+  margin: 0;
+  font: 400 18px/1.65 var(--font-read);
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.chapter-body p + p, .chapter-body p + blockquote, .chapter-body blockquote + p { margin-top: 14px; }
+.chapter-body blockquote { padding-left: 16px; border-left: 2px solid var(--ink); color: var(--ink); }
+.chapter-body strong { font-weight: 600; color: var(--ink); }
+
+.reader-refs { margin: 8px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+
+/* A summary from before the structured format: the model's own prose. */
+.reader-prose {
+  margin-top: 28px;
+  font: 400 18px/1.65 var(--font-read);
+  color: var(--ink-2);
+}
+.reader-prose > :first-child { margin-top: 0; }
+.reader-prose h1, .reader-prose h2, .reader-prose h3, .reader-prose h4 {
+  margin: 32px 0 8px;
+  font-size: 20px;
+  color: var(--ink);
+}
+.reader-prose h3, .reader-prose h4 { font-size: 19px; font-weight: 600; }
+.reader-prose p { margin: 0 0 14px; text-wrap: pretty; }
+.reader-prose ul, .reader-prose ol { margin: 0 0 14px; padding-left: 22px; }
+.reader-prose li { margin-bottom: 6px; }
+.reader-prose strong { font-weight: 600; color: var(--ink); }
+.reader-prose blockquote { margin: 0 0 14px; padding-left: 16px; border-left: 2px solid var(--ink); color: var(--ink); }
+.reader-prose code { font: 0.9em var(--font-mono); }
+.reader-prose a { text-decoration: underline; text-underline-offset: 3px; }
+
+.reader-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: var(--rule);
+}
+.reader-foot > span { font: 400 12px/1.6 var(--font-mono); color: var(--ink-muted); }
+.reader-foot .btn { background: transparent; }
+
+/* ── Rail ────────────────────────────────────────────────────────────────── */
+
+.rail-player > a:first-child { display: block; }
+.rail-player p { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.rail-transcript {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.rail-transcript span { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+
+.reader-rail .label { margin: 0 0 10px; }
+
+.rail-chapters ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-strong); }
+.rail-chapters a, .rail-chapter-plain {
+  display: flex;
+  gap: 12px;
+  padding: 7px 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rail-chapters a:hover { color: var(--ink); }
+.rail-chapters a > span, .rail-chapter-plain > span {
+  flex: none;
+  width: 32px;
+  padding-top: 2px;
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rail-chapters a[aria-current="true"] {
+  margin-left: -1px;
+  border-left: 2px solid var(--accent);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.rail-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rail-more {
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 12px/1 var(--font-mono);
+  text-decoration: underline;
+}
+
+.rail-related { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.rail-related a { display: flex; flex-direction: column; gap: 3px; }
+.rail-related a > span:first-child { font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.rail-related a > span:last-child { font-size: 12px; color: var(--ink-muted); }
+.rail-related a:hover > span:first-child { text-decoration: underline; }
+
+/* ── The player, until it moves into the rail ────────────────────────────── */
+
+.reader-watch { margin-top: 32px; padding-top: 16px; border-top: var(--rule-heavy); }
+.reader-watch .backlink { border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
+.reader-watch .detail-page.is-player { display: block; max-width: none; margin: 0; }
+.reader-watch .detail-content { padding: 0; background: transparent; box-shadow: none; }
+.reader-transcript {
+  max-width: 76ch;
+  padding: 16px 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+
+/* The chapter row of the phone layout; see NarrowToc. */
+.toc-narrow { display: none; }
+
+/* ── Narrow ──────────────────────────────────────────────────────────────── */
+
+/* Below 600px Copy Markdown, YouTube and Karakeep move into the menu. */
+@media (max-width: 599px) {
+  .is-wide-only { display: none; }
+  .is-narrow-only { display: revert; }
+  .menu-item.is-narrow-only { display: flex; }
+  .menu-sep.is-narrow-only { display: block; }
+}
+
+@media (max-width: 767px) {
+  .reader-page { padding-top: 8px; }
+  /* The back link and the menu share one row; the meta goes under them. */
+  .reader-head { position: relative; display: block; }
+  .reader-back { min-height: 44px; font-size: 14px; }
+  .reader-slash { display: none; }
+  .reader-crumbs { display: block; padding-right: 56px; }
+  .reader-meta { gap: 4px 8px; margin-top: 4px; }
+  .reader-channel { display: flex; align-items: center; min-height: 32px; }
+  .reader-actions { position: absolute; top: 0; right: 0; }
+  .reader-menu { width: 260px; padding: 6px; }
+  .reader-menu .menu-item { min-height: 48px; padding: 0 12px; border-radius: var(--r-control); font-size: 15px; }
+  .reader-menu .menu-item.has-hint { padding-block: 8px; }
+  .reader-menu .menu-sep { margin: 6px 8px; }
+
+  .reader-title { margin-top: 10px; font-size: 28px; line-height: 1.1; }
+
+  /* The player entry comes before the article, the rest of the rail after. */
+  .reader-cols { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; margin-top: 20px; padding-top: 0; border-top: 0; }
+  .reader-rail, .reader-article { flex: none; width: 100%; max-width: none; }
+  .reader-rail { display: contents; }
+  .rail-player { order: -1; }
+  .rail-player p { margin-top: 8px; }
+  .reader-article { margin-top: 24px; padding-top: 20px; border-top: var(--rule-heavy); }
+  .reader-rail > :not(.rail-player) { margin-top: 32px; }
+  /* With the chapters retold, the list is the row under the length control
+     and the rail's copy would be a second one. */
+  .reader-rail > .rail-chapters:has(a[href^="#ch-"]) { display: none; }
+  .toc-narrow { display: block; margin-top: 16px; border-top: var(--rule); border-bottom: var(--rule); }
+  .toc-narrow > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .toc-narrow > summary::-webkit-details-marker { display: none; }
+  .toc-narrow .toc-count { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); }
+  .toc-narrow .toc-current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .toc-narrow[open] .toc-current { visibility: hidden; }
+  .toc-narrow[open] > summary svg { transform: rotate(180deg); }
+  .toc-narrow > nav { padding-bottom: 12px; }
+  .rail-chapters a, .rail-chapter-plain { align-items: center; min-height: 44px; padding: 0 14px; font-size: 15px; }
+  .rail-chapters a > span, .rail-chapter-plain > span { width: 34px; padding-top: 0; }
+
+  .length { justify-content: space-between; }
+  .length-seg > button { height: 44px; }
+  .length-seg > button:has(.length-sub) { flex-direction: column; justify-content: center; gap: 2px; padding: 0 12px; }
+  .length-name { gap: 5px; }
+  .length-name svg { order: -1; }
+  .length-sub { display: block; font: 400 11px/1 var(--font-mono); color: var(--ink-muted); }
+  .length-hint { display: none; }
+  .generating { max-width: none; padding-bottom: 14px; border-bottom: var(--rule); }
+  .generating p { font: 400 13px/1.5 var(--font-ui); }
+
+  .reader-short { margin-top: 24px; }
+  .reader-short p { font-size: 22px; }
+  .reader-section, .reader-short + .reader-section { margin-top: 36px; }
+  .reader-chapters { margin-top: 40px; }
+  .reader-list > li { gap: 12px; }
+  .reader-list .ts { height: 40px; }
+  .chapter { gap: 12px; padding-top: 24px; }
+  .reader-foot { margin-top: 40px; }
+}

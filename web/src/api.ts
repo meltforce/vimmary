@@ -35,6 +35,75 @@ export interface Video {
   error_message?: string;
   created_at: string;
   updated_at: string;
+  /** When this user opened the summary; absent while unread. */
+  read_at?: string;
+}
+
+/** The three depths a summary is written at. The API also accepts the stored
+ * key "deep" for long. */
+export type Depth = "short" | "medium" | "long";
+
+export interface KeyPoint {
+  claim: string;
+  detail: string;
+  /** Seconds into the source; null where the transcript carried no timing. */
+  timestamp: number | null;
+}
+
+export interface Chapter {
+  title: string;
+  timestamp: number | null;
+  /** Empty at the short depth, which lists chapters without retelling them. */
+  summary: string;
+}
+
+/** One summary laid out for reading. "prose" is a summary from before the
+ * structured format (or from a custom prompt in the older one): only `text`
+ * carries it. */
+export interface SummaryView {
+  depth: Depth;
+  format: "structured" | "prose";
+  in_short?: string;
+  key_points?: KeyPoint[];
+  chapters?: Chapter[];
+  action_items?: string[];
+  references?: string[];
+  text: string;
+  word_count: number;
+  read_minutes: number;
+  language?: string;
+  provider?: string;
+  model?: string;
+  input_tokens?: number;
+  output_tokens?: number;
+  generated_at: string;
+}
+
+export interface DepthState {
+  depth: Depth;
+  state: "stored" | "missing" | "generating" | "failed";
+  error?: string;
+  started_at?: string;
+  read_minutes?: number;
+}
+
+export interface RelatedVideo {
+  id: string;
+  source: ContentSource;
+  title: string;
+  channel: string;
+  /** The shared topic named as the reason. */
+  topic: string;
+  shared: number;
+}
+
+/** A row with its summary depths, as `GET /api/v1/videos/{id}` answers. */
+export interface VideoDetail extends Video {
+  /** The depth of the row's own summary, laid out in `structured`. */
+  depth: Depth;
+  depths: DepthState[];
+  structured?: SummaryView;
+  related?: RelatedVideo[];
 }
 
 export interface HybridMatch {
@@ -161,12 +230,27 @@ export function listVideos(opts?: {
   return fetchJSON(`/api/v1/videos${qs ? `?${qs}` : ""}`);
 }
 
-export function getVideo(id: string): Promise<Video> {
+export function getVideo(id: string): Promise<VideoDetail> {
   return fetchJSON(`/api/v1/videos/${id}`);
 }
 
 /** One timed caption line. Compact keys because a long video carries
  * thousands: s = start seconds, d = duration seconds, t = text. */
+/** One stored depth; rejects with a 404 ApiError when it has not been written. */
+export function getSummary(id: string, depth: Depth): Promise<SummaryView> {
+  return fetchJSON(`/api/v1/videos/${id}/summaries/${depth}`);
+}
+
+/** The length control: reports a stored depth, starts writing a missing one. */
+export function ensureSummary(id: string, depth: Depth): Promise<DepthState> {
+  return sendJSON("POST", `/api/v1/videos/${id}/summaries/${depth}`);
+}
+
+/** Records that the reading view opened this summary. */
+export function markRead(id: string): Promise<{ status: string }> {
+  return sendJSON("POST", `/api/v1/videos/${id}/read`);
+}
+
 export interface TranscriptSegment {
   s: number;
   d: number;

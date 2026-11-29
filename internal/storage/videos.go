@@ -46,6 +46,8 @@ type Video struct {
 	ErrorMessage        string          `json:"error_message,omitempty"`
 	CreatedAt           time.Time       `json:"created_at"`
 	UpdatedAt           time.Time       `json:"updated_at"`
+	// ReadAt is when this user opened the summary; nil is unread.
+	ReadAt *time.Time `json:"read_at,omitempty"`
 }
 
 // TranscriptSegment is one timed caption line as stored in
@@ -104,7 +106,7 @@ const videoColumns = `id, user_id, karakeep_bookmark_id, COALESCE(youtube_id, ''
 	`summary_provider, summary_model, summary_input_tokens, summary_output_tokens, ` +
 	`metadata, status, COALESCE(error_message, ''), created_at, updated_at, ` +
 	`source, external_id, COALESCE(source_url, ''), COALESCE(source_feed_id, ''), ` +
-	`COALESCE(thumbnail_url, ''), published_at`
+	`COALESCE(thumbnail_url, ''), published_at, read_at`
 
 // videoColumnsNoTranscript is videoColumns with the transcript replaced by an
 // empty string, for list queries where the full text is dead weight.
@@ -113,7 +115,7 @@ const videoColumnsNoTranscript = `id, user_id, karakeep_bookmark_id, COALESCE(yo
 	`summary_provider, summary_model, summary_input_tokens, summary_output_tokens, ` +
 	`metadata, status, COALESCE(error_message, ''), created_at, updated_at, ` +
 	`source, external_id, COALESCE(source_url, ''), COALESCE(source_feed_id, ''), ` +
-	`COALESCE(thumbnail_url, ''), published_at`
+	`COALESCE(thumbnail_url, ''), published_at, read_at`
 
 // rowScanner is satisfied by both pgx.Row and pgx.Rows.
 type rowScanner interface {
@@ -128,7 +130,7 @@ func scanVideo(row rowScanner) (*Video, error) {
 		&v.SummaryModel, &v.SummaryInputTokens, &v.SummaryOutputTokens, &v.Metadata,
 		&v.Status, &v.ErrorMessage, &v.CreatedAt, &v.UpdatedAt,
 		&v.Source, &v.ExternalID, &v.SourceURL, &v.SourceFeedID,
-		&v.ThumbnailURL, &v.PublishedAt)
+		&v.ThumbnailURL, &v.PublishedAt, &v.ReadAt)
 	if err != nil {
 		// Every single-row lookup in this file goes through here, so this is the
 		// one place the driver's sentinel becomes ErrNotFound. In scanVideos the
@@ -308,6 +310,85 @@ func (db *DB) GetVideo(ctx context.Context, userID int, id uuid.UUID) (*Video, e
 	return scanVideo(db.Pool.QueryRow(ctx,
 		`SELECT `+videoColumns+` FROM videos WHERE id = $1 AND user_id = $2`,
 		id, userID))
+}
+
+// MarkVideoRead records that the user opened the summary. Only the first
+// opening counts, and only a finished row can be read: a row still in the
+// queue has nothing to open, and marking it would hide its dot before the
+// summary exists.
+func (db *DB) MarkVideoRead(ctx context.Context, userID int, id uuid.UUID) error {
+	tag, err := db.Pool.Exec(ctx, `
+		UPDATE videos SET read_at = COALESCE(read_at, NOW())
+		WHERE id = $1 AND user_id = $2 AND status = 'completed'`, id, userID)
+	if err != nil {
+		return fmt.Errorf("mark video read: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// RelatedVideo is another finished row of the same user that shares a topic.
+type RelatedVideo struct {
+	ID      uuid.UUID `json:"id"`
+	Source  string    `json:"source"`
+	Title   string    `json:"title"`
+	Channel string    `json:"channel"`
+	// Topic is the shared topic named as the reason: the rarest one in the
+	// user's library, because "shares ai" says less than "shares harness".
+	Topic string `json:"topic"`
+	// Shared is how many topics the two rows have in common.
+	Shared int `json:"shared"`
+}
+
+// ListRelated returns up to limit finished rows that share a topic with the
+// row named by id, the most overlap first, then the newest. It spans both
+// sources on purpose: an episode can be what relates to a video.
+func (db *DB) ListRelated(ctx context.Context, userID int, id uuid.UUID, limit int) ([]RelatedVideo, error) {
+	rows, err := db.Pool.Query(ctx, `
+		WITH own AS (
+			SELECT jsonb_array_elements_text(metadata->'topics') AS topic
+			FROM videos
+			WHERE id = $2 AND user_id = $1 AND jsonb_typeof(metadata->'topics') = 'array'
+		), usage AS (
+			SELECT t.topic, count(*) AS n
+			FROM videos v
+			CROSS JOIN LATERAL jsonb_array_elements_text(v.metadata->'topics') AS t(topic)
+			WHERE v.user_id = $1 AND v.status = 'completed'
+			  AND jsonb_typeof(v.metadata->'topics') = 'array'
+			  AND t.topic IN (SELECT topic FROM own)
+			GROUP BY t.topic
+		), shared AS (
+			SELECT v.id, t.topic, u.n
+			FROM videos v
+			CROSS JOIN LATERAL jsonb_array_elements_text(v.metadata->'topics') AS t(topic)
+			JOIN usage u ON u.topic = t.topic
+			WHERE v.user_id = $1 AND v.id <> $2 AND v.status = 'completed'
+			  AND jsonb_typeof(v.metadata->'topics') = 'array'
+		)
+		SELECT v.id, v.source, v.title, v.channel,
+		       (array_agg(s.topic ORDER BY s.n, s.topic))[1] AS topic,
+		       count(DISTINCT s.topic) AS shared
+		FROM shared s
+		JOIN videos v ON v.id = s.id
+		GROUP BY v.id, v.source, v.title, v.channel, v.created_at
+		ORDER BY shared DESC, v.created_at DESC
+		LIMIT $3`, userID, id, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list related: %w", err)
+	}
+	defer rows.Close()
+
+	var out []RelatedVideo
+	for rows.Next() {
+		var r RelatedVideo
+		if err := rows.Scan(&r.ID, &r.Source, &r.Title, &r.Channel, &r.Topic, &r.Shared); err != nil {
+			return nil, fmt.Errorf("scan related: %w", err)
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }
 
 func (db *DB) UpdateVideoSummary(ctx context.Context, id uuid.UUID, summary string, detailLevel string, provider string, model string, inputTokens, outputTokens int, embedding []float32, embeddingModel string, metadata json.RawMessage) error {

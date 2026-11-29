@@ -95,6 +95,11 @@ Data model
   entered in Settings works without a restart. There is deliberately no
   startup check for a key. The Mistral key also feeds the transcriber and the
   embedder. With `aperture.base_url` set, Claude needs no key.
+- `videos.read_at` is per row, set once by the reading view and never
+  cleared. The migration marked everything then completed as read; no
+  content fan-out touches it.
+- Related rows (`ListRelated`) share a topic and span both sources on
+  purpose; the reason shown is the rarest shared topic.
 - Admin is `users.is_admin`; non-admins get 404 on admin routes. Without an
   `auth:` block an instance with no admin falls back to the primary user
   (`storage.GetPrimaryUser`) and records it; with one, only the flag counts.
@@ -139,16 +144,25 @@ External services
 
 Frontend
 - `web/src/vimmary.css` is vimmary's own system stylesheet (Direction 2,
-  `design/direction-2/`, amended by the 2026-11-29 decision), edited here;
-  rules only one view needs go in `web/src/index.css`. Every colour is a
-  token, which is what carries the dark theme. Fonts are self-hosted.
+  `design/direction-2/`, amended by the 2026-11-29 decision), edited here.
+  A view's own rules live in a stylesheet next to its page
+  (`pages/reader.css`), imported by the page. Every colour is a token, which
+  is what carries the dark theme. Fonts are self-hosted.
 - `web/src/legacy.css` is the rest of the Shelf stylesheet for pages not yet
   moved to Direction 2. Nothing is added there; it goes with the last page.
 - `Layout`'s `<main>` is a flex column: a self-centring block directly under it
   needs `width: 100%`, or it shrinks to its content.
-- The Watch tab (`.detail-page.is-player`) is a separate layout: the header
-  is sticky, offsets use `--nav-h` from `useNavHeight()`, `.player-head` takes
-  `--color-card`, and the stacked video is capped at `46vh`.
+- The reading view (`pages/ReaderPage.tsx`) shows the row's own depth unless
+  `?depth=` names another stored one. It never blanks: a depth being written
+  leaves the current one on screen, and only a stored depth is switched to.
+  Opening a finished summary posts `/read`; MCP `get_video` deliberately does
+  not mark anything read.
+- A summary's `format` is `structured` or `prose`. Prose (rows from before
+  the structured format, custom prompts in the older one) renders as markdown
+  with key points and action items from `metadata`; nothing converts it.
+- Until the player moves into the rail, `?watch=1&t=` swaps the article for
+  the old `TranscriptPlayer` (`.detail-page.is-player` in `legacy.css`,
+  offsets from `--nav-h`).
 - `/` and `/podcasts` render one `FeedList`; the lead item is promoted only on
   page 1 of an unfiltered list.
 - Each Settings section owns its queries and error state; the page holds none.

@@ -29,6 +29,11 @@
   --scrim: rgba(26, 25, 23, 0.5);
   --shadow-pop: 0 18px 40px rgba(26, 25, 23, 0.16);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.25);
+  /* The ground behind artwork and the text on it. The same in both themes:
+     a thumbnail is a dark block before its image arrives either way. */
+  --media: #1a1917;
+  --on-media: #ffffff;
+  --media-badge: rgba(0, 0, 0, 0.6);
 
   --font-ui: "Inter Variable", Inter, system-ui, sans-serif;
   --font-display: "Libre Franklin Variable", "Libre Franklin", "Inter Variable", sans-serif;
@@ -716,3 +721,227 @@ a.chip:hover, button.chip:hover { background: var(--line-strong); color: var(--i
 .toast .btn:hover:not(:disabled) { border-color: var(--on-ink); background: transparent; color: var(--on-ink); }
 
 .skel { display: inline-block; border-radius: 4px; background: var(--line); vertical-align: baseline; }
+
+/* ── Page head ───────────────────────────────────────────────────────────── */
+
+/* Every view opens the same way: a mono label, the title at 44px, the status
+   line to the right, and the heavy rule under all three. */
+.phead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: var(--rule-heavy);
+}
+.phead h1 {
+  margin: 6px 0 0;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.phead-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.phead-status a { font-weight: 500; }
+.phead-status strong { font-weight: 600; color: var(--ink); }
+/* Something that needs attention is ink with the warning triangle, so it is
+   told from an accent link by more than colour. */
+.phead-status .is-alert { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ink); }
+.phead-status .is-mono { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+
+.backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* A mono label whose hairline runs to the right edge: day groups, the
+   sections of a long page. */
+.rule-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.rule-label::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+
+@media (max-width: 767px) {
+  .page { padding: 24px 20px 32px; }
+  .phead { display: block; padding-bottom: 16px; }
+  .phead h1 { font-size: 40px; }
+  .phead-status { gap: 4px 16px; margin-top: 12px; }
+  .phead-status a { display: flex; align-items: center; min-height: 32px; }
+}
+
+/* ── Empty, failed, loading ──────────────────────────────────────────────── */
+
+/* Empty: label, heading, one serif paragraph, the actions that fill it. */
+.blank { margin-top: 26px; max-width: 62ch; }
+.blank h3 { margin: 8px 0 0; font-size: 22px; }
+.blank .lede { margin: 10px 0 0; font: 400 16px/1.5 var(--font-read); color: var(--ink-2); }
+.blank .actions, .failed .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.blank .actions .btn, .failed .actions .btn { min-height: 40px; padding: 0 14px; }
+.blank .actions .btn-primary, .failed .actions .btn-primary { padding: 0 16px; }
+.blank .note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.blank .note a { font-weight: 500; }
+
+/* Failed: the state by icon and word, then the server's message verbatim
+   next to the action that can fix it. */
+.failed { max-width: 62ch; }
+.failed .label { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.failed h3 { margin: 8px 0 0; font-size: 22px; }
+.failed p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.failed p.is-small { font-size: 13px; color: var(--ink-muted); }
+.quoted {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: var(--rule);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A whole page that failed to draw (the error boundary). */
+.crash h1 { margin: 8px 0 0; padding-bottom: 16px; border-bottom: var(--rule-heavy); font-size: 34px; line-height: 1.05; letter-spacing: -0.025em; }
+.crash .trace {
+  margin: 12px 0 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--ink);
+  font: 400 12.5px/1.6 var(--font-mono);
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* One block's query failed: a row in place of the block, the page stays. */
+.inline-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: var(--rule);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--accent);
+}
+.inline-error > svg { flex: none; }
+.inline-error > p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.inline-error .btn { flex: none; }
+
+/* A notice inside the page: fill ground, ink text, an icon that says what. */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--fill);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.notice > svg { flex: none; margin-top: 2px; }
+
+/* Loading paints the frame: each placeholder has the height of the text it
+   stands for. No spinner. */
+.skel { display: inline-block; border-radius: 4px; background: var(--fill); vertical-align: baseline; }
+.skel-block { display: block; }
+
+/* ── Artwork ─────────────────────────────────────────────────────────────── */
+
+/* Every preview is one 16:9 box. A podcast's square cover sits centred in it
+   and the bands left and right show the same artwork enlarged and blurred, so
+   mixed rows keep one column for their titles to align to. */
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-media);
+  background: var(--media);
+  color: var(--on-media);
+}
+.thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb.is-cover > .thumb-blur {
+  inset: -22%;
+  width: 144%;
+  height: 144%;
+  filter: blur(14px) saturate(1.1) brightness(0.72);
+}
+.thumb.is-cover > .thumb-art {
+  inset: 0 auto 0 50%;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+/* A cover that is missing or did not load: the accent square with the
+   microphone, on bands of the same accent. */
+.thumb.is-cover.is-blank { background: color-mix(in srgb, var(--accent) 60%, var(--media)); }
+.thumb.is-cover > .thumb-art.is-blank {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.thumb-dur {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--media-badge);
+  color: var(--on-media);
+  font: 400 12px/1.3 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.thumb.is-sm { border-radius: var(--r-control); }
+.thumb.is-sm .thumb-dur { right: 6px; bottom: 6px; padding: 1px 5px; font-size: 11px; }
+.thumb-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The channel's initial where there is no avatar. */
+.initial {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.initial.is-md { width: 24px; height: 24px; }

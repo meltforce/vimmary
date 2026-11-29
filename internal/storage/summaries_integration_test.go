@@ -157,3 +157,122 @@ func TestDeleteVideo_RemovesSummariesWithTheLastRow(t *testing.T) {
 		t.Errorf("summaries after the last delete = %d, want 0", got)
 	}
 }
+
+// Opening a summary sets read_at once; a second opening keeps the first
+// time, another user's row stays unread, and a row still in the queue cannot
+// be read.
+func TestMarkVideoRead(t *testing.T) {
+	store := setupTestDB(t)
+	ctx := context.Background()
+	other := secondUser(t, store)
+	ytID := "read_" + uuid.NewString()[:8]
+	mine := completedRow(t, store, 1, ytID, nil)
+	theirs := completedRow(t, store, other, ytID, nil)
+
+	before, err := store.GetVideo(ctx, 1, mine.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before.ReadAt != nil {
+		t.Fatalf("a fresh row is read at %v, want unread", before.ReadAt)
+	}
+
+	if err := store.MarkVideoRead(ctx, 1, mine.ID); err != nil {
+		t.Fatalf("MarkVideoRead: %v", err)
+	}
+	first, err := store.GetVideo(ctx, 1, mine.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.ReadAt == nil {
+		t.Fatal("read_at is still NULL after opening")
+	}
+	if err := store.MarkVideoRead(ctx, 1, mine.ID); err != nil {
+		t.Fatalf("second MarkVideoRead: %v", err)
+	}
+	second, err := store.GetVideo(ctx, 1, mine.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !second.ReadAt.Equal(*first.ReadAt) {
+		t.Errorf("read_at moved from %v to %v on a second opening", first.ReadAt, second.ReadAt)
+	}
+
+	// A rewrite of the shared summary is not an opening.
+	if err := store.SaveSummary(ctx, theirs.ID, storage.StoredSummary{Level: "deep", Text: "rewritten"},
+		&storage.PrimarySummary{Metadata: json.RawMessage(`{}`)}); err != nil {
+		t.Fatal(err)
+	}
+	other1, err := store.GetVideo(ctx, other, theirs.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other1.ReadAt != nil {
+		t.Errorf("the other user's row is read at %v, want unread", other1.ReadAt)
+	}
+	after, err := store.GetVideo(ctx, 1, mine.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.ReadAt == nil || !after.ReadAt.Equal(*first.ReadAt) {
+		t.Errorf("read_at after a rewrite = %v, want %v kept", after.ReadAt, first.ReadAt)
+	}
+
+	// Another user's ID, and a row that is not finished.
+	if err := store.MarkVideoRead(ctx, 1, theirs.ID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("another user's row: %v, want ErrNotFound", err)
+	}
+	queued := &storage.Video{ID: uuid.New(), UserID: 1, YouTubeID: "readq_" + uuid.NewString()[:8], DetailLevel: "medium", Status: "pending"}
+	if err := store.InsertVideo(ctx, queued); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.DeleteVideo(context.Background(), 1, queued.ID) })
+	if err := store.MarkVideoRead(ctx, 1, queued.ID); !errors.Is(err, storage.ErrNotFound) {
+		t.Errorf("a queued row: %v, want ErrNotFound", err)
+	}
+}
+
+// Related rows share a topic, the most overlap first, and name the rarest
+// shared topic as the reason. Other users' rows and unfinished rows are out.
+func TestListRelated(t *testing.T) {
+	store := setupTestDB(t)
+	ctx := context.Background()
+	other := secondUser(t, store)
+	tag := "rel" + uuid.NewString()[:6]
+	common, rare, unrelated := tag+"-common", tag+"-rare", tag+"-other"
+
+	row := func(userID int, topics ...string) *storage.Video {
+		v := completedRow(t, store, userID, tag+"_"+uuid.NewString()[:8], nil)
+		meta, _ := json.Marshal(map[string]any{"topics": topics})
+		if err := store.SaveSummary(ctx, v.ID, storage.StoredSummary{Level: "medium", Text: "s"},
+			&storage.PrimarySummary{Metadata: meta}); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	subject := row(1, common, rare)
+	both := row(1, rare, common)
+	one := row(1, common)
+	alsoOne := row(1, common, unrelated)
+	row(1, unrelated)
+	row(other, common, rare)
+
+	got, err := store.ListRelated(ctx, 1, subject.ID, 3)
+	if err != nil {
+		t.Fatalf("ListRelated: %v", err)
+	}
+	if len(got) != 3 {
+		t.Fatalf("related = %+v, want 3 rows", got)
+	}
+	if got[0].ID != both.ID || got[0].Shared != 2 || got[0].Topic != rare {
+		t.Errorf("first = %+v, want the row sharing both topics, reason %q", got[0], rare)
+	}
+	rest := map[uuid.UUID]bool{got[1].ID: true, got[2].ID: true}
+	if !rest[one.ID] || !rest[alsoOne.ID] || got[1].Topic != common || got[1].Shared != 1 {
+		t.Errorf("rest = %+v, want the two rows sharing %q", got[1:], common)
+	}
+
+	if got, err := store.ListRelated(ctx, 1, subject.ID, 1); err != nil || len(got) != 1 {
+		t.Errorf("limit 1: %+v, %v", got, err)
+	}
+}
