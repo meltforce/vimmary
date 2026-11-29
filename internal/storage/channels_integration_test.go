@@ -166,20 +166,27 @@ func TestInboxItemsLifecycle(t *testing.T) {
 	store := setupTestDB(t)
 	ctx := context.Background()
 	channelID := "UCtest_inbox_00000000000"
+	// A user of its own: DismissAllInbox is user-wide, and the service
+	// package's poll tests put inbox items under user 1 in the same database
+	// while this runs.
+	uid, err := store.GetOrCreateUser(ctx, "inbox-"+uuid.NewString()[:8]+"@example.com", "Inbox Lifecycle")
+	if err != nil {
+		t.Fatalf("GetOrCreateUser: %v", err)
+	}
 	t.Cleanup(func() {
 		_, _ = store.Pool.Exec(ctx,
-			`DELETE FROM channel_subscriptions WHERE user_id = 1 AND channel_id = $1`, channelID)
+			`DELETE FROM channel_subscriptions WHERE user_id = $1 AND channel_id = $2`, uid, channelID)
 	})
 
-	sub, err := store.UpsertChannelSubscription(ctx, 1, channelID, "Inbox Channel", "")
+	sub, err := store.UpsertChannelSubscription(ctx, uid, channelID, "Inbox Channel", "")
 	if err != nil {
 		t.Fatalf("UpsertChannelSubscription: %v", err)
 	}
 
 	older := time.Date(2026, 8, 19, 8, 0, 0, 0, time.UTC)
 	newer := older.Add(2 * time.Hour)
-	first := &storage.InboxItem{SubscriptionID: sub.ID, UserID: 1, YouTubeID: "inbtest_1", Title: "Older", PublishedAt: &older}
-	second := &storage.InboxItem{SubscriptionID: sub.ID, UserID: 1, YouTubeID: "inbtest_2", Title: "Newer", PublishedAt: &newer}
+	first := &storage.InboxItem{SubscriptionID: sub.ID, UserID: uid, YouTubeID: "inbtest_1", Title: "Older", PublishedAt: &older}
+	second := &storage.InboxItem{SubscriptionID: sub.ID, UserID: uid, YouTubeID: "inbtest_2", Title: "Newer", PublishedAt: &newer}
 
 	for _, item := range []*storage.InboxItem{first, second} {
 		fresh, err := store.InsertInboxItem(ctx, item)
@@ -200,7 +207,7 @@ func TestInboxItemsLifecycle(t *testing.T) {
 		t.Error("duplicate insert reported fresh, want the conflict to swallow it")
 	}
 
-	items, total, err := store.ListInboxItems(ctx, 1, "", sub.ID, 0, 0)
+	items, total, err := store.ListInboxItems(ctx, uid, "", sub.ID, 0, 0)
 	if err != nil {
 		t.Fatalf("ListInboxItems: %v", err)
 	}
@@ -215,19 +222,19 @@ func TestInboxItemsLifecycle(t *testing.T) {
 	}
 
 	// State transition removes the item from the new list.
-	if err := store.SetInboxItemState(ctx, 1, items[0].ID, storage.InboxStateQueued); err != nil {
+	if err := store.SetInboxItemState(ctx, uid, items[0].ID, storage.InboxStateQueued); err != nil {
 		t.Fatalf("SetInboxItemState: %v", err)
 	}
-	if err := store.SetInboxItemState(ctx, 2, items[1].ID, storage.InboxStateQueued); !errors.Is(err, storage.ErrNotFound) {
+	if err := store.SetInboxItemState(ctx, 1, items[1].ID, storage.InboxStateQueued); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("foreign-user state change err = %v, want ErrNotFound", err)
 	}
-	_, total, _ = store.ListInboxItems(ctx, 1, "", sub.ID, 0, 0)
+	_, total, _ = store.ListInboxItems(ctx, uid, "", sub.ID, 0, 0)
 	if total != 1 {
 		t.Errorf("new list holds %d, want 1 after queuing one", total)
 	}
 
 	// DismissAll reports how many it touched and leaves queued rows alone.
-	dismissed, err := store.DismissAllInbox(ctx, 1)
+	dismissed, err := store.DismissAllInbox(ctx, uid)
 	if err != nil {
 		t.Fatalf("DismissAllInbox: %v", err)
 	}
@@ -236,7 +243,7 @@ func TestInboxItemsLifecycle(t *testing.T) {
 	}
 
 	// The new-count join on the subscription list.
-	subs, err := store.ListChannelSubscriptions(ctx, 1)
+	subs, err := store.ListChannelSubscriptions(ctx, uid)
 	if err != nil {
 		t.Fatalf("ListChannelSubscriptions: %v", err)
 	}
@@ -247,7 +254,7 @@ func TestInboxItemsLifecycle(t *testing.T) {
 	}
 
 	// Unfollow cascades the items away.
-	if err := store.DeleteChannelSubscription(ctx, 1, sub.ID); err != nil {
+	if err := store.DeleteChannelSubscription(ctx, uid, sub.ID); err != nil {
 		t.Fatalf("DeleteChannelSubscription: %v", err)
 	}
 	var remaining int
