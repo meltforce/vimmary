@@ -95,6 +95,9 @@ Data model
   entered in Settings works without a restart. There is deliberately no
   startup check for a key. The Mistral key also feeds the transcriber and the
   embedder. With `aperture.base_url` set, Claude needs no key.
+- List rows carry `in_short`, `chapter_count` and `read_minutes` of the
+  row's own summary (`ListRecentRows`); a stored depth whose text differs
+  from `videos.summary` is ignored there as in the reading view.
 - `videos.read_at` is per row, set once by the reading view and never
   cleared. The migration marked everything then completed as read; no
   content fan-out touches it.
@@ -168,8 +171,12 @@ Frontend
 - The browser tests replace YouTube's IFrame API with a stub
   (`stubYouTube` in `e2e/tests/player.spec.ts`): the instance under test has
   no route to YouTube and the fixture IDs are not videos.
-- `/` and `/podcasts` render one `FeedList`; the lead item is promoted only on
-  page 1 of an unfiltered list.
+- `/` is Today: finished summaries of both sources (`source=all`, asked for
+  by name), the newest as lead on the unfiltered feed. The old list is
+  `/library` until its own step. `FeedRow`, `FeedLead` and `DayLabel`
+  (`components/FeedRow.tsx`, the Feed section of `vimmary.css`) are shared
+  with the Library. The share target redirects to `/`; Today shows its toast
+  and strips the parameter.
 - Each Settings section owns its queries and error state; the page holds none.
 - The app icon's mark must stay lighter than its field, or the iOS dark and
   tinted variants collapse to an empty square (`npm run icons`).

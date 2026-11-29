@@ -168,7 +168,7 @@ func (h *handlers) listRecent(ctx context.Context, req mcp.CallToolRequest) (*mc
 	offset := req.GetInt("offset", 0)
 
 	userID := UserIDFromContext(ctx)
-	videos, total, err := h.svc.ListRecent(ctx, userID, filters, limit, offset)
+	videos, total, err := h.svc.ListRecentRows(ctx, userID, filters, limit, offset)
 	if err != nil {
 		h.log.Error("list recent failed", "error", err)
 		return mcp.NewToolResultError(fmt.Sprintf("list failed: %v", err)), nil

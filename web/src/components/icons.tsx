@@ -395,3 +395,13 @@ export function PauseBarsIcon({ size = 12, className }: Props) {
     </svg>
   );
 }
+
+/** The server cannot be reached. */
+export function CloudOffIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z" />
+      <path d="M3 3l18 18" />
+    </Glyph>
+  );
+}
