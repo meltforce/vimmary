@@ -20,7 +20,15 @@ func TestLoadFixtures(t *testing.T) {
 	bySource := map[string]int{}
 	for _, v := range f.Videos {
 		bySource[v.Source]++
-		if v.Title == "" || v.Summary == "" || v.Transcript == "" || len(v.Metadata) == 0 {
+		// A fixture gives its summary as text or as structured depths, one of
+		// which has to be the depth of the row.
+		hasSummary := v.Summary != ""
+		for _, sum := range v.Summaries {
+			if sum.Level == v.DetailLevel && sum.Structured.InShort != "" {
+				hasSummary = v.Summary == ""
+			}
+		}
+		if v.Title == "" || !hasSummary || v.Transcript == "" || len(v.Metadata) == 0 {
 			t.Errorf("fixture %q lacks title, summary, transcript or metadata", v.Title)
 		}
 		if v.Source == storage.SourcePodcast && (v.YouTubeID != "" || v.ExternalID == "") {
@@ -118,6 +126,36 @@ func TestSeedFixtures(t *testing.T) {
 	}
 	if nullIDs != want[storage.SourcePodcast] {
 		t.Errorf("podcast rows with NULL youtube_id = %d, want %d", nullIDs, want[storage.SourcePodcast])
+	}
+
+	// Rows with fixture summaries carry one stored depth each, a row text
+	// rendered from the depth at their detail_level, and where given a timed
+	// transcript.
+	wantDepths := 0
+	for _, fv := range f.Videos {
+		wantDepths += len(fv.Summaries)
+	}
+	var depths, consistent, timed int
+	if err := store.Pool.QueryRow(ctx, `SELECT count(*) FROM video_summaries`).Scan(&depths); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Pool.QueryRow(ctx, `
+		SELECT count(*) FROM videos v
+		JOIN video_summaries s ON s.source = v.source AND s.external_id = v.external_id AND s.level = v.detail_level
+		WHERE s.text = v.summary AND s.content IS NOT NULL AND s.word_count > 0`).Scan(&consistent); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Pool.QueryRow(ctx, `SELECT count(*) FROM videos WHERE transcript_segments IS NOT NULL`).Scan(&timed); err != nil {
+		t.Fatal(err)
+	}
+	if wantDepths == 0 || depths != wantDepths {
+		t.Errorf("stored depths = %d, want %d (and more than none)", depths, wantDepths)
+	}
+	if consistent != 2 {
+		t.Errorf("rows whose summary matches their stored depth = %d, want 2", consistent)
+	}
+	if timed != 1 {
+		t.Errorf("rows with a timed transcript = %d, want 1", timed)
 	}
 
 	channels, err := store.ListChannelSubscriptions(ctx, 1)

@@ -240,6 +240,7 @@ func (s *Service) ProcessVideo(ctx context.Context, userID int, youtubeID, bookm
 		title:      title,
 		language:   language,
 		level:      video.DetailLevel,
+		duration:   duration,
 	})
 	if err != nil {
 		errMsg := fmt.Sprintf("summary generation failed: %v", err)

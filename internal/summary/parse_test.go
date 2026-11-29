@@ -7,7 +7,7 @@ import (
 )
 
 func TestParseSummaryJSON_Complete(t *testing.T) {
-	sum, err := parseSummaryJSON(`{"text":"Body","topics":["a"],"key_points":["k"],"action_items":[]}`)
+	sum, err := parseSummaryJSON(`{"text":"Body","topics":["a"],"key_points":["k"],"action_items":[]}`, 0)
 	if err != nil {
 		t.Fatalf("parseSummaryJSON: %v", err)
 	}
@@ -23,7 +23,7 @@ func TestParseSummaryJSON_Complete(t *testing.T) {
 }
 
 func TestParseSummaryJSON_WrappedInCodeFence(t *testing.T) {
-	sum, err := parseSummaryJSON("Here you go:\n```json\n{\"text\":\"Body\"}\n```\n")
+	sum, err := parseSummaryJSON("Here you go:\n```json\n{\"text\":\"Body\"}\n```\n", 0)
 	if err != nil {
 		t.Fatalf("parseSummaryJSON: %v", err)
 	}
@@ -37,14 +37,14 @@ func TestParseSummaryJSON_WrappedInCodeFence(t *testing.T) {
 // summary as if it were complete.
 func TestParseSummaryJSON_Truncated(t *testing.T) {
 	truncated := `{"text":"A long summary that stops mid-sen`
-	if _, err := parseSummaryJSON(truncated); !errors.Is(err, errTruncatedJSON) {
-		t.Fatalf("parseSummaryJSON(truncated) error = %v, want errTruncatedJSON", err)
+	if _, err := parseSummaryJSON(truncated, 0); !errors.Is(err, errTruncatedJSON) {
+		t.Fatalf("parseSummaryJSON(truncated, 0) error = %v, want errTruncatedJSON", err)
 	}
 }
 
 func TestParseSummaryJSON_NestedObjectsAreNotTruncated(t *testing.T) {
 	nested := `{"text":"Body","extra":{"a":{"b":1}},"topics":["x"]}`
-	sum, err := parseSummaryJSON(nested)
+	sum, err := parseSummaryJSON(nested, 0)
 	if err != nil {
 		t.Fatalf("parseSummaryJSON: %v", err)
 	}
@@ -56,7 +56,7 @@ func TestParseSummaryJSON_NestedObjectsAreNotTruncated(t *testing.T) {
 // A response with no JSON at all is still usable as plain prose, so it keeps
 // falling through to the raw-text path.
 func TestParseSummaryJSON_NoJSON(t *testing.T) {
-	sum, err := parseSummaryJSON("Just some prose without any object.")
+	sum, err := parseSummaryJSON("Just some prose without any object.", 0)
 	if err != nil {
 		t.Fatalf("parseSummaryJSON: %v", err)
 	}
@@ -65,5 +65,116 @@ func TestParseSummaryJSON_NoJSON(t *testing.T) {
 	}
 	if sum.Topics == nil || sum.KeyPoints == nil || sum.ActionItems == nil {
 		t.Error("slices should be empty, not nil")
+	}
+}
+
+const structuredAnswer = `{
+  "in_short": "A B-tree serves most queries. The others pay off for specific shapes of data.",
+  "key_points": [
+    {"claim": "B-tree is the default.", "detail": "It serves equality and range.", "timestamp": "0:45"},
+    {"claim": "GIN indexes containment.", "detail": "Arrays and jsonb.", "timestamp": "[1:02:05]"},
+    {"claim": "BRIN is tiny.", "detail": "For append-only tables.", "timestamp": null},
+    {"claim": "", "detail": "dropped: no claim"}
+  ],
+  "chapters": [
+    {"title": "Why indexes", "timestamp": 0, "summary": "A scan reads every row."},
+    {"title": "Past the end", "timestamp": "99:00", "summary": "Later."},
+    {"title": " ", "summary": "dropped: no title"}
+  ],
+  "action_items": ["**Check the plan.** EXPLAIN shows which index is used."],
+  "topics": ["postgres"]
+}`
+
+func TestParseSummaryJSON_Structured(t *testing.T) {
+	sum, err := parseSummaryJSON(structuredAnswer, 4000)
+	if err != nil {
+		t.Fatalf("parseSummaryJSON: %v", err)
+	}
+	st := sum.Structured
+	if st == nil {
+		t.Fatal("Structured is nil for an answer with in_short")
+	}
+	if len(st.KeyPoints) != 3 {
+		t.Fatalf("key points = %d, want 3 (the one without a claim is dropped)", len(st.KeyPoints))
+	}
+	wantStamps := []int{45, 3725, -1}
+	for i, want := range wantStamps {
+		got := st.KeyPoints[i].Timestamp
+		if want < 0 {
+			if got != nil {
+				t.Errorf("key point %d timestamp = %d, want nil", i, *got)
+			}
+			continue
+		}
+		if got == nil || *got != want {
+			t.Errorf("key point %d timestamp = %v, want %d", i, got, want)
+		}
+	}
+	if len(st.Chapters) != 2 {
+		t.Fatalf("chapters = %d, want 2 (the one without a title is dropped)", len(st.Chapters))
+	}
+	if ts := st.Chapters[0].Timestamp; ts == nil || *ts != 0 {
+		t.Errorf("first chapter timestamp = %v, want 0", ts)
+	}
+	// 99:00 is past the 4000 s the source runs.
+	if ts := st.Chapters[1].Timestamp; ts != nil {
+		t.Errorf("timestamp past the end = %d, want nil", *ts)
+	}
+	// The older metadata shape stays filled for clients that read it.
+	if len(sum.KeyPoints) != 3 || sum.KeyPoints[0] != "B-tree is the default. It serves equality and range." {
+		t.Errorf("flat key points = %q", sum.KeyPoints)
+	}
+	for _, want := range []string{
+		"A B-tree serves most queries.",
+		"## Key points",
+		"- **B-tree is the default.** It serves equality and range. (0:45)",
+		"### Why indexes (0:00)",
+		"## Things to try",
+	} {
+		if !strings.Contains(sum.Text, want) {
+			t.Errorf("markdown is missing %q:\n%s", want, sum.Text)
+		}
+	}
+}
+
+// A short summary lists its chapters without retelling them, so the markdown
+// has no chapter section.
+func TestStructuredMarkdown_ShortHasNoChapterSection(t *testing.T) {
+	st := &Structured{
+		InShort:   "Two sentences.",
+		KeyPoints: []KeyPoint{{Claim: "A claim.", Detail: "A detail."}},
+		Chapters:  []Chapter{{Title: "Intro"}, {Title: "Main part"}},
+	}
+	md := st.Markdown()
+	if strings.Contains(md, "Chapter by chapter") || strings.Contains(md, "Intro") {
+		t.Errorf("markdown of a short summary retells chapters:\n%s", md)
+	}
+}
+
+// A custom prompt in the older format keeps working: prose, no structure.
+func TestParseSummaryJSON_OlderFormatStaysProse(t *testing.T) {
+	sum, err := parseSummaryJSON(`{"text":"## Overview\n\nBody","topics":["a"],"key_points":["k1","k2"]}`, 0)
+	if err != nil {
+		t.Fatalf("parseSummaryJSON: %v", err)
+	}
+	if sum.Structured != nil {
+		t.Error("Structured should be nil for the older format")
+	}
+	if sum.Text != "## Overview\n\nBody" || len(sum.KeyPoints) != 2 {
+		t.Errorf("Text = %q, KeyPoints = %q", sum.Text, sum.KeyPoints)
+	}
+}
+
+// JSON that carries neither format is an error, never an empty summary.
+func TestParseSummaryJSON_NeitherFormat(t *testing.T) {
+	if _, err := parseSummaryJSON(`{"topics":["a"]}`, 0); err == nil {
+		t.Fatal("want an error for an answer with neither in_short nor text")
+	}
+}
+
+func TestParseSummaryJSON_TruncatedStructured(t *testing.T) {
+	cut := structuredAnswer[:len(structuredAnswer)/2]
+	if _, err := parseSummaryJSON(cut, 0); !errors.Is(err, errTruncatedJSON) {
+		t.Fatalf("err = %v, want errTruncatedJSON", err)
 	}
 }

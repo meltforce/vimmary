@@ -530,12 +530,32 @@ func (db *DB) DeleteVideo(ctx context.Context, userID int, id uuid.UUID) error {
 	if tag.RowsAffected() == 0 {
 		return ErrNotFound
 	}
-	return nil
+	return db.deleteOrphanSummaries(ctx)
 }
 
 func (db *DB) DeleteByBookmarkID(ctx context.Context, userID int, bookmarkID string) error {
-	_, err := db.Pool.Exec(ctx, `DELETE FROM videos WHERE karakeep_bookmark_id = $1 AND user_id = $2`, bookmarkID, userID)
-	return err
+	if _, err := db.Pool.Exec(ctx, `DELETE FROM videos WHERE karakeep_bookmark_id = $1 AND user_id = $2`, bookmarkID, userID); err != nil {
+		return err
+	}
+	return db.deleteOrphanSummaries(ctx)
+}
+
+// deleteOrphanSummaries removes the stored depths of content no user has a
+// row for any more. Left behind, they would be shown as already written when
+// the same video is added again and summarized afresh. A user deleted with
+// their rows leaves orphans until the next delete, which is harmless: nothing
+// reads a summary without a row to reach it through.
+func (db *DB) deleteOrphanSummaries(ctx context.Context) error {
+	_, err := db.Pool.Exec(ctx, `
+		DELETE FROM video_summaries s
+		WHERE NOT EXISTS (
+			SELECT 1 FROM videos v
+			WHERE v.source = s.source AND v.external_id = s.external_id
+		)`)
+	if err != nil {
+		return fmt.Errorf("delete orphan summaries: %w", err)
+	}
+	return nil
 }
 
 func scanMatches(rows pgx.Rows, what string) ([]VideoMatch, error) {

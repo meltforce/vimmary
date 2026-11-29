@@ -26,7 +26,7 @@ summary:
   provider: "claude"        # "claude" or "mistral"
   claude_model: "claude-sonnet-4-5-20250514"
   mistral_model: "mistral-large-latest"
-  default_level: "medium"   # "medium" or "deep"
+  default_level: "medium"   # "short", "medium" or "deep" (shown as Long)
 
 karakeep:
   base_url: "https://karakeep.leo-royal.ts.net"

@@ -149,7 +149,7 @@ func (s *Server) handleGetVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	video, err := s.svc.GetVideo(r.Context(), uid, id)
+	video, err := s.svc.VideoDetail(r.Context(), uid, id)
 	if err != nil {
 		if errors.Is(err, storage.ErrNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "video not found"})
@@ -161,6 +161,65 @@ func (s *Server) handleGetVideo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, video)
+}
+
+// handleGetSummary serves one stored depth of a summary. 404 means the depth
+// has not been written; reading never writes one.
+func (s *Server) handleGetSummary(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
+	}
+
+	view, err := s.svc.SummaryAtDepth(r.Context(), uid, id, chi.URLParam(r, "depth"))
+	switch {
+	case errors.Is(err, service.ErrInvalidDepth):
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+	case errors.Is(err, storage.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "summary not found"})
+	case err != nil:
+		s.log.Error("get summary failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "get summary failed"})
+	default:
+		writeJSON(w, http.StatusOK, view)
+	}
+}
+
+// handleEnsureSummary is the length control. 200 with state "stored" for a
+// depth that exists, 202 with "generating" for one it started or found
+// running. It never rewrites a stored depth; resummarize does.
+func (s *Server) handleEnsureSummary(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
+	}
+
+	state, err := s.svc.EnsureSummary(r.Context(), uid, id, chi.URLParam(r, "depth"))
+	switch {
+	case errors.Is(err, service.ErrInvalidDepth):
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+	case errors.Is(err, storage.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "video not found"})
+	case errors.Is(err, service.ErrNoTranscript):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "no transcript to summarize yet"})
+	case err != nil:
+		s.log.Error("ensure summary failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "starting the summary failed"})
+	case state.State == service.DepthStored:
+		writeJSON(w, http.StatusOK, state)
+	default:
+		writeJSON(w, http.StatusAccepted, state)
+	}
 }
 
 // handleGetVideoSegments serves the timed transcript for the player. The
@@ -227,6 +286,10 @@ func (s *Server) handleResummarize(w http.ResponseWriter, r *http.Request) {
 	if err := s.svc.ResummarizeAsync(uid, id, body.Level, body.Language, body.Provider); err != nil {
 		if errors.Is(err, storage.ErrNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "video not found"})
+			return
+		}
+		if errors.Is(err, service.ErrInvalidDepth) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
 			return
 		}
 		s.log.Error("resummarize failed", "error", err)

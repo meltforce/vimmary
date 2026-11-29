@@ -13,17 +13,247 @@
       "detail_level": "medium",
       "summary_provider": "fixture",
       "summary_model": "fixture",
-      "transcript": "Welcome back. Today we look at indexes in Postgres. A B-tree index keeps keys sorted, which serves equality and range lookups. A GIN index maps each element of a composite value, such as the keys of a JSONB document, to the rows that contain it. An index costs write time and disk space, so add one when a query needs it, and check with EXPLAIN that the planner uses it.",
-      "summary": "## Overview\n\nA short tour of the index types Postgres offers and when each pays off.\n\n## B-tree\n\nThe default. It keeps keys sorted and serves equality and range conditions.\n\n## GIN\n\nIndexes the elements of composite values, for example the keys of a JSONB column.\n\n## Costs\n\nEvery index slows writes and takes disk space; `EXPLAIN` shows whether the planner uses it.",
+      "transcript": "Welcome back. Today we look at indexes in Postgres. Without an index the database reads every row of the table to answer a query. That is a sequential scan, and it is fine for small tables. An index is a second structure that lets the planner find rows without reading them all. The default is the B-tree. It keeps keys sorted, which serves equality and range lookups, and ORDER BY on the indexed column. A multi-column B-tree helps only when the query constrains its leading column. A GIN index maps each element of a composite value, such as the keys of a JSONB document or the words of a text, to the rows that contain it. That makes containment queries fast, at the price of slower writes. BRIN stores one summary per block range. It is tiny, and it works when the column follows the physical order of the table, like a timestamp in a log. A partial index covers only the rows a WHERE clause selects, which keeps it small when queries only ever ask for the open orders, say. An index costs write time and disk space, so add one when a query needs it. Check with EXPLAIN that the planner uses it. EXPLAIN ANALYZE runs the query and shows real timings. Unused indexes show up in pg_stat_user_indexes with zero scans. Drop them. That is the tour. Measure first, then index.",
       "metadata": {
-        "topics": ["postgres", "databases"],
-        "key_points": [
-          "B-tree serves equality and range lookups",
-          "GIN indexes the elements of JSONB and arrays",
-          "Each index costs write time and disk space"
+        "topics": [
+          "postgres",
+          "databases",
+          "performance",
+          "sql"
         ],
-        "action_items": ["Run EXPLAIN on the slowest query before adding an index"]
-      }
+        "key_points": [
+          "B-tree is the default for a reason. Sorted keys serve equality, ranges and ORDER BY.",
+          "A multi-column index works from its leading column. A query that does not constrain the first column cannot use it.",
+          "GIN indexes what is inside a value. JSONB keys, array elements and words map to the rows that contain them.",
+          "BRIN is tiny but needs physical order. It fits append-only tables such as logs keyed by time.",
+          "Every index is paid for on write. Check with EXPLAIN that the planner uses it, and drop the ones it never scans."
+        ],
+        "action_items": [
+          "**Run EXPLAIN on the slowest query first.** It shows whether an index would be used at all.",
+          "**Look for indexes with zero scans.** pg_stat_user_indexes names them; each one costs writes for nothing."
+        ]
+      },
+      "segments": [
+        {
+          "s": 0,
+          "d": 6,
+          "t": "Welcome back. Today we look at indexes in Postgres."
+        },
+        {
+          "s": 6,
+          "d": 8,
+          "t": "Without an index the database reads every row of the table to answer a query."
+        },
+        {
+          "s": 14,
+          "d": 34,
+          "t": "That is a sequential scan, and it is fine for small tables."
+        },
+        {
+          "s": 48,
+          "d": 47,
+          "t": "An index is a second structure that lets the planner find rows without reading them all."
+        },
+        {
+          "s": 95,
+          "d": 6,
+          "t": "The default is the B-tree. It keeps keys sorted,"
+        },
+        {
+          "s": 101,
+          "d": 59,
+          "t": "which serves equality and range lookups, and ORDER BY on the indexed column."
+        },
+        {
+          "s": 160,
+          "d": 80,
+          "t": "A multi-column B-tree helps only when the query constrains its leading column."
+        },
+        {
+          "s": 240,
+          "d": 6,
+          "t": "A GIN index maps each element of a composite value,"
+        },
+        {
+          "s": 246,
+          "d": 64,
+          "t": "such as the keys of a JSONB document or the words of a text, to the rows that contain it."
+        },
+        {
+          "s": 310,
+          "d": 92,
+          "t": "That makes containment queries fast, at the price of slower writes."
+        },
+        {
+          "s": 402,
+          "d": 7,
+          "t": "BRIN stores one summary per block range. It is tiny,"
+        },
+        {
+          "s": 409,
+          "d": 89,
+          "t": "and it works when the column follows the physical order of the table, like a timestamp in a log."
+        },
+        {
+          "s": 498,
+          "d": 7,
+          "t": "A partial index covers only the rows a WHERE clause selects,"
+        },
+        {
+          "s": 505,
+          "d": 85,
+          "t": "which keeps it small when queries only ever ask for the open orders, say."
+        },
+        {
+          "s": 590,
+          "d": 65,
+          "t": "An index costs write time and disk space, so add one when a query needs it."
+        },
+        {
+          "s": 655,
+          "d": 105,
+          "t": "Check with EXPLAIN that the planner uses it. EXPLAIN ANALYZE runs the query and shows real timings."
+        },
+        {
+          "s": 760,
+          "d": 90,
+          "t": "Unused indexes show up in pg_stat_user_indexes with zero scans. Drop them."
+        },
+        {
+          "s": 850,
+          "d": 20,
+          "t": "That is the tour. Measure first, then index."
+        }
+      ],
+      "summaries": [
+        {
+          "level": "short",
+          "structured": {
+            "in_short": "A B-tree index serves most queries; GIN, BRIN and partial indexes pay off for specific shapes of data. Every index costs write time and disk space, so measure before adding one.",
+            "key_points": [
+              {
+                "claim": "B-tree is the default for a reason.",
+                "detail": "Sorted keys serve equality, ranges and ORDER BY.",
+                "timestamp": 95
+              },
+              {
+                "claim": "GIN indexes what is inside a value.",
+                "detail": "JSONB keys, array elements and words map to the rows that contain them.",
+                "timestamp": 240
+              },
+              {
+                "claim": "Every index is paid for on write.",
+                "detail": "Check with EXPLAIN that the planner uses it, and drop the ones it never scans.",
+                "timestamp": 590
+              }
+            ],
+            "chapters": [
+              {
+                "title": "Why indexes",
+                "timestamp": 0,
+                "summary": ""
+              },
+              {
+                "title": "B-tree",
+                "timestamp": 95,
+                "summary": ""
+              },
+              {
+                "title": "GIN",
+                "timestamp": 240,
+                "summary": ""
+              },
+              {
+                "title": "BRIN",
+                "timestamp": 402,
+                "summary": ""
+              },
+              {
+                "title": "Partial indexes",
+                "timestamp": 498,
+                "summary": ""
+              },
+              {
+                "title": "Costs and EXPLAIN",
+                "timestamp": 590,
+                "summary": ""
+              }
+            ],
+            "action_items": [
+              "**Run EXPLAIN on the slowest query first.** It shows whether an index would be used at all."
+            ]
+          }
+        },
+        {
+          "level": "medium",
+          "structured": {
+            "in_short": "A B-tree index serves most queries; GIN, BRIN and partial indexes pay off for specific shapes of data. Every index costs write time and disk space, so measure with EXPLAIN before adding one and drop the ones the planner never uses.",
+            "key_points": [
+              {
+                "claim": "B-tree is the default for a reason.",
+                "detail": "Sorted keys serve equality, ranges and ORDER BY.",
+                "timestamp": 95
+              },
+              {
+                "claim": "A multi-column index works from its leading column.",
+                "detail": "A query that does not constrain the first column cannot use it.",
+                "timestamp": 160
+              },
+              {
+                "claim": "GIN indexes what is inside a value.",
+                "detail": "JSONB keys, array elements and words map to the rows that contain them.",
+                "timestamp": 240
+              },
+              {
+                "claim": "BRIN is tiny but needs physical order.",
+                "detail": "It fits append-only tables such as logs keyed by time.",
+                "timestamp": 402
+              },
+              {
+                "claim": "Every index is paid for on write.",
+                "detail": "Check with EXPLAIN that the planner uses it, and drop the ones it never scans.",
+                "timestamp": 590
+              }
+            ],
+            "chapters": [
+              {
+                "title": "Why indexes",
+                "timestamp": 0,
+                "summary": "Without an index Postgres answers a query with a sequential scan: it reads every row. That is fine for a small table and slow for a large one. An index is a second structure the planner can walk instead."
+              },
+              {
+                "title": "B-tree",
+                "timestamp": 95,
+                "summary": "The default index type keeps keys sorted, which serves equality and range conditions and ORDER BY on the indexed column. A multi-column B-tree helps only when the query constrains its **leading column**."
+              },
+              {
+                "title": "GIN",
+                "timestamp": 240,
+                "summary": "A GIN index maps each element of a composite value, such as the keys of a JSONB document or the words of a text, to the rows that contain it. Containment queries become fast; writes become slower."
+              },
+              {
+                "title": "BRIN",
+                "timestamp": 402,
+                "summary": "BRIN stores one summary per block range. It is a fraction of the size of a B-tree and works when the column follows the physical order of the table, like a timestamp in a log."
+              },
+              {
+                "title": "Partial indexes",
+                "timestamp": 498,
+                "summary": "A partial index covers only the rows its WHERE clause selects. It stays small when queries only ever ask for one slice of the table, the open orders for instance."
+              },
+              {
+                "title": "Costs and EXPLAIN",
+                "timestamp": 590,
+                "summary": "Each index slows writes and takes disk space. EXPLAIN shows whether the planner uses an index, EXPLAIN ANALYZE runs the query and reports real timings, and pg_stat_user_indexes lists the indexes with zero scans."
+              }
+            ],
+            "action_items": [
+              "**Run EXPLAIN on the slowest query first.** It shows whether an index would be used at all.",
+              "**Look for indexes with zero scans.** pg_stat_user_indexes names them; each one costs writes for nothing."
+            ]
+          }
+        }
+      ]
     },
     {
       "source": "youtube",
@@ -41,7 +271,10 @@
       "transcript": "A context carries a deadline and a cancellation signal across API boundaries. Pass it as the first argument. Derive a child with WithTimeout when a call needs its own limit, and always call the cancel function. A goroutine that ignores ctx.Done keeps running after its caller has given up.",
       "summary": "## Overview\n\nHow `context.Context` carries deadlines and cancellation through a Go program.\n\n## Rules\n\n- Pass the context as the first argument.\n- Derive a child with `WithTimeout` for a call with its own limit.\n- Call the cancel function, also on the success path.\n\n## Pitfall\n\nA goroutine that does not select on `ctx.Done()` outlives its caller.",
       "metadata": {
-        "topics": ["go", "concurrency"],
+        "topics": [
+          "go",
+          "concurrency"
+        ],
         "key_points": [
           "Context is the first argument",
           "Every derived context has a cancel function that must be called",
@@ -66,9 +299,18 @@
       "transcript": "Mix equal weights of flour and water. Keep it warm. Every day discard half and feed it again with equal weights. After about a week it doubles within six hours of a feed, and then it is ready to bake with.",
       "summary": "## Overview\n\nA starter needs flour, water, warmth and a week of daily feeding.\n\n## Method\n\nEqual weights of flour and water; discard half and feed daily.\n\n## Ready when\n\nIt doubles within about six hours after a feed.",
       "metadata": {
-        "topics": ["cooking", "bread"],
-        "key_points": ["Equal weights of flour and water", "Discard half before every feed", "Ready when it doubles within six hours"],
-        "action_items": ["Feed the starter at the same time every day"]
+        "topics": [
+          "cooking",
+          "bread"
+        ],
+        "key_points": [
+          "Equal weights of flour and water",
+          "Discard half before every feed",
+          "Ready when it doubles within six hours"
+        ],
+        "action_items": [
+          "Feed the starter at the same time every day"
+        ]
       }
     },
     {
@@ -87,8 +329,14 @@
       "transcript": "Eine Wärmepumpe hebt Wärme aus der Umgebung auf ein höheres Temperaturniveau. Je geringer die Vorlauftemperatur, desto höher die Jahresarbeitszahl. Große Heizflächen erlauben eine niedrige Vorlauftemperatur.",
       "summary": "## Overview\n\nThe talk explains how a heat pump works and what decides its efficiency.\n\n## Efficiency\n\nThe lower the flow temperature, the higher the seasonal performance factor; large radiators allow a low flow temperature.",
       "metadata": {
-        "topics": ["energy", "heating"],
-        "key_points": ["Low flow temperature raises efficiency", "Radiator area decides the flow temperature"],
+        "topics": [
+          "energy",
+          "heating"
+        ],
+        "key_points": [
+          "Low flow temperature raises efficiency",
+          "Radiator area decides the flow temperature"
+        ],
         "action_items": []
       }
     },
@@ -106,12 +354,64 @@
       "summary_provider": "fixture",
       "summary_model": "fixture",
       "transcript": "HOST: This week, backups. GUEST: A backup you have never restored is a hope, not a backup. Schedule a restore test, measure how long it takes, and write the steps down while you do it.",
-      "summary": "## Overview\n\nThe hosts argue that a backup counts only once it has been restored.\n\n## Advice\n\n- Schedule regular restore tests.\n- Measure the restore time.\n- Write the restore steps down during the test.",
       "metadata": {
-        "topics": ["backups", "operations"],
-        "key_points": ["An untested backup is not a backup", "Restore time is a number to measure"],
-        "action_items": ["Schedule a quarterly restore test"]
-      }
+        "topics": [
+          "backups",
+          "operations"
+        ],
+        "key_points": [
+          "An untested backup is not a backup",
+          "Restore time is a number to measure"
+        ],
+        "action_items": [
+          "Schedule a quarterly restore test"
+        ]
+      },
+      "summaries": [
+        {
+          "level": "medium",
+          "structured": {
+            "in_short": "A backup counts only once it has been restored. The guest's advice is to schedule restore tests, time them, and write the steps down while doing one.",
+            "key_points": [
+              {
+                "claim": "An untested backup is a hope.",
+                "detail": "Only a restore shows that the data and the procedure both work.",
+                "timestamp": null
+              },
+              {
+                "claim": "Restore time is a number to measure.",
+                "detail": "It decides how long an outage lasts, and nobody knows it before the first test.",
+                "timestamp": null
+              },
+              {
+                "claim": "Write the runbook during the test.",
+                "detail": "The steps are only ever complete while someone is performing them.",
+                "timestamp": null
+              }
+            ],
+            "chapters": [
+              {
+                "title": "A backup is a restore",
+                "timestamp": null,
+                "summary": "The guest opens with the claim the episode turns on: a backup nobody has restored is a hope, not a backup. The host pushes back that checksums verify the files; the guest holds that they verify the copy, not the procedure."
+              },
+              {
+                "title": "Restore tests",
+                "timestamp": null,
+                "summary": "Schedule a restore test and treat its duration as a result. The measured time is the honest estimate of an outage."
+              },
+              {
+                "title": "The runbook",
+                "timestamp": null,
+                "summary": "Write the steps down while performing the test, not afterwards from memory."
+              }
+            ],
+            "action_items": [
+              "**Schedule a quarterly restore test.** Put the measured duration next to the backup job."
+            ]
+          }
+        }
+      ]
     },
     {
       "source": "podcast",
@@ -129,8 +429,12 @@
       "transcript": "HOST: One hundred episodes. We look back at the three topics listeners asked about most: monitoring, backups and on-call.",
       "summary": "## Overview\n\nAn anniversary episode revisiting the three most requested topics: monitoring, backups and on-call.",
       "metadata": {
-        "topics": ["operations"],
-        "key_points": ["Monitoring, backups and on-call were the most requested topics"],
+        "topics": [
+          "operations"
+        ],
+        "key_points": [
+          "Monitoring, backups and on-call were the most requested topics"
+        ],
         "action_items": []
       }
     }

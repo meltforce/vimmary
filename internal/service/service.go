@@ -104,6 +104,9 @@ type Service struct {
 	// apart from each other. The batch queue has its own pacing.
 	segMu   sync.Mutex
 	segLast time.Time
+
+	// depthJobs tracks the summaries the length control is writing.
+	depthJobs depthJobs
 }
 
 // New creates a new Service.
@@ -626,8 +629,10 @@ func (s *Service) HasKarakeepAPIKey(ctx context.Context, userID int) (bool, erro
 // getUserPrompt returns the user's custom prompt for one source and level, or
 // an empty string when the built-in default applies.
 func (s *Service) getUserPrompt(ctx context.Context, userID int, source, level string) string {
-	if level != "deep" {
-		level = "medium"
+	// user_prompts holds prompts for medium and deep only; the short depth
+	// always runs on the built-in prompt.
+	if level != summary.LevelMedium && level != summary.LevelDeep {
+		return ""
 	}
 	prompt, err := s.db.GetUserPrompt(ctx, userID, normalizeSource(source), level)
 	if err != nil {
