@@ -234,6 +234,10 @@ func (s *Server) handleSubmitEpisode(w http.ResponseWriter, r *http.Request) {
 	// it right away rather than polling for it to appear.
 	video, err := s.svc.SubmitEpisode(r.Context(), uid, body.EpisodeID, body.Level)
 	if err != nil {
+		if errors.Is(err, service.ErrInvalidDepth) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
 		s.writePodcastError(w, err, "submit episode failed")
 		return
 	}

@@ -1,0 +1,24 @@
+/* The episode handoff: the page cast2md's "Summarize in vimmary" button
+   opens (the last section of design/direction-2/mockups/Podcasts.dc.html). */
+
+.handoff { max-width: calc(760px + 2 * var(--page-pad-x)); }
+.handoff-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 24px; }
+/* The cover is a square here, not the 16:9 box of a list. */
+.thumb.handoff-cover { flex: none; width: 96px; aspect-ratio: 1; }
+.handoff-title { flex: 1 1 360px; min-width: 0; }
+.handoff-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: var(--ink-muted); }
+.handoff-meta strong { font-weight: 600; color: var(--ink); }
+.handoff-title h1 { margin: 8px 0 0; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+.handoff-head > .btn { flex: none; padding: 0 14px; }
+
+.handoff-block { margin-top: 28px; padding-top: 20px; border-top: var(--rule); }
+.notice.handoff-block { padding: 12px 14px; border-top: 0; }
+.handoff-block .field-hint { max-width: 60ch; margin: 10px 0 16px; font-size: 13px; line-height: 1.5; }
+.handoff-block > .label { margin: 0 0 10px; }
+.handoff-description {
+  margin: 0;
+  max-width: 68ch;
+  font: 400 17px/1.6 var(--font-read);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}

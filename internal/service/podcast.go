@@ -422,6 +422,16 @@ func (s *Service) GetEpisodePreview(ctx context.Context, userID, episodeID int) 
 // SubmitEpisode creates the row synchronously and enqueues the work, so the
 // caller can navigate to the row's page straight away.
 func (s *Service) SubmitEpisode(ctx context.Context, userID, episodeID int, level string) (*storage.Video, error) {
+	// A depth name or stored key; empty leaves the choice to the row or the
+	// service default. Anything else would only fail later, when the summary
+	// is stored under a level the table does not admit.
+	if level != "" {
+		known, ok := LevelForDepth(level)
+		if !ok {
+			return nil, fmt.Errorf("%w: %q (short, medium or long)", ErrInvalidDepth, level)
+		}
+		level = known
+	}
 	row, err := s.EnsureEpisodeRow(ctx, userID, episodeID, level)
 	if err != nil {
 		return nil, err

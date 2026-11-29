@@ -364,3 +364,21 @@ func TestResummarize_RewritesTheDepthAndTheRow(t *testing.T) {
 		t.Errorf("unknown depth: %v, want ErrInvalidDepth", err)
 	}
 }
+
+// A depth the table does not admit is refused before a row is made, rather
+// than failing when the finished summary is stored.
+func TestSubmitEpisode_RefusesAnUnknownDepth(t *testing.T) {
+	svc := newPollTestService(t, &fakeSource{})
+	_, err := svc.SubmitEpisode(context.Background(), 1, 4711, "enormous")
+	if !errors.Is(err, ErrInvalidDepth) {
+		t.Fatalf("error = %v, want ErrInvalidDepth", err)
+	}
+	var rows int
+	if err := svc.db.Pool.QueryRow(context.Background(),
+		`SELECT count(*) FROM videos WHERE source = 'podcast' AND external_id = '4711'`).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 0 {
+		t.Errorf("rows for the refused episode = %d, want 0", rows)
+	}
+}
