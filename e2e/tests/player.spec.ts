@@ -277,7 +277,8 @@ test("on a phone the player comes before the article and stays under the header"
   await page.goto(`/video/${id}?watch=1`);
   const frame = page.locator(".rp-frame");
   const inShort = page.getByRole("heading", { name: "In short" });
-  await expect(frame).toBeVisible();
+  // The frame holds the player once the timed transcript has arrived.
+  await expect(frame.getByTestId("yt-stub")).toBeAttached();
   expect((await frame.boundingBox())!.y).toBeLessThan((await inShort.boundingBox())!.y);
   await inShort.scrollIntoViewIfNeeded();
   await page.mouse.wheel(0, 1200);

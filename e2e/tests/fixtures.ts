@@ -9,6 +9,10 @@ export const test = base.extend<{ pageErrors: Error[] }>({
       const errors: Error[] = [];
       page.on("pageerror", (err) => errors.push(err));
       await use(errors);
+      // A page that polls can have a request inside a route handler when the
+      // test ends; without this the handler's fetch fails the finished test
+      // with "Response has been disposed".
+      await page.unrouteAll({ behavior: "ignoreErrors" });
       expect(errors.map((e) => e.message)).toEqual([]);
     },
     { auto: true },
