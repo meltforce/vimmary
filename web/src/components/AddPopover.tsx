@@ -1,0 +1,115 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { submitVideo } from "../api.ts";
+import { usePodcastsEnabled } from "../features.ts";
+import { useDismiss } from "../hooks/useDismiss.ts";
+import { ChevronRightIcon, MicIcon, PlusIcon } from "./icons.tsx";
+import { useShowToast } from "./Toast.tsx";
+
+/**
+ * The Add button and its popover: one URL field, and the way to a podcast
+ * subscription where cast2md is configured. Enter submits, Escape or a press
+ * outside closes.
+ */
+export default function AddPopover() {
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState("");
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
+  const podcasts = usePodcastsEnabled();
+  const queryClient = useQueryClient();
+  const showToast = useShowToast();
+
+  const close = () => setOpen(false);
+  useDismiss(wrapRef, open, close);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  const submit = useMutation({
+    mutationFn: (u: string) => submitVideo(u),
+    onSuccess: () => {
+      setUrl("");
+      setOpen(false);
+      for (const key of ["videos", "stats", "inbox"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      showToast("Queued. It appears in the list once the summary is ready.");
+    },
+  });
+
+  return (
+    <div ref={wrapRef} style={{ display: "contents" }}>
+      <button
+        type="button"
+        className="btn btn-primary btn-add"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => {
+          submit.reset();
+          setOpen((v) => !v);
+        }}
+      >
+        <PlusIcon size={14} />
+        Add
+      </button>
+      {open ? (
+        <div role="dialog" aria-label="Add" className="pop add-pop">
+          <form
+            className="field"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = url.trim();
+              if (t) submit.mutate(t);
+            }}
+          >
+            <label htmlFor={fieldId}>YouTube URL</label>
+            <div className="cmdline">
+              <input
+                id={fieldId}
+                ref={inputRef}
+                className="input"
+                type="url"
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://youtu.be/…"
+              />
+              <button type="submit" className="btn btn-primary" disabled={submit.isPending || !url.trim()}>
+                {submit.isPending ? "Adding…" : "Summarize"}
+              </button>
+            </div>
+            {submit.isError ? (
+              <p className="error" role="alert">
+                {(submit.error as Error).message}
+              </p>
+            ) : null}
+            <p className="note">
+              It is summarized in the background and joins the list once the summary is ready.
+            </p>
+          </form>
+          {podcasts ? (
+            <>
+              <div className="menu-sep" style={{ margin: "16px 0 6px" }} />
+              {/* Subscriptions live in Settings until the Podcasts view exists. */}
+              <Link to="/settings?tab=podcasts" className="add-pop-row" onClick={close}>
+                <span className="glyph">
+                  <MicIcon size={18} />
+                </span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span className="title">Subscribe to a podcast</span>
+                  <span className="sub">Episodes arrive from cast2md, already transcribed.</span>
+                </span>
+                <ChevronRightIcon />
+              </Link>
+            </>
+          ) : null}
+          <p className="foot">Karakeep bookmarks and followed channels arrive without this.</p>
+        </div>
+      ) : null}
+    </div>
+  );
+}

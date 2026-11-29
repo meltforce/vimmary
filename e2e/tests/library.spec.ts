@@ -28,7 +28,7 @@ test("opening a video shows its summary", async ({ page }) => {
 
 test("search narrows the library to the matching video", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Search summaries" }).fill("sourdough");
+  await page.getByRole("searchbox", { name: "Search" }).fill("sourdough");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\?q=sourdough$/);
   await expect(
@@ -49,8 +49,34 @@ for (const [path, heading] of [
   });
 }
 
-test("without application login the nav offers no sign-out", async ({ page }) => {
+test("the header carries the nav, and Add opens the URL field", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("navigation").getByRole("link", { name: "Settings" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const name of ["Today", "Inbox", "Channels"]) {
+    await expect(nav.getByRole("link", { name })).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("button", { name: "Add" }).click();
+  await expect(page.getByRole("dialog", { name: "Add" }).getByLabel("YouTube URL")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Add" })).toHaveCount(0);
+});
+
+test("without application login the account menu offers no sign-out", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Account, stats and settings" }).click();
+  const menu = page.getByRole("menu", { name: "Account" });
+  await expect(menu.getByRole("menuitem", { name: "Stats" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
+});
+
+test("on a phone the nav is a tab bar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await expect(nav).toHaveCount(1);
+  await expect(nav.getByRole("link", { name: /Inbox/ })).toBeVisible();
+  const box = await nav.boundingBox();
+  expect(box && box.y + box.height).toBeGreaterThan(800);
 });

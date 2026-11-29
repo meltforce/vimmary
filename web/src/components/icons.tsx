@@ -73,3 +73,185 @@ export function LogOutIcon(props: Props) {
     </Svg>
   );
 }
+
+/* ── Direction 2 glyphs ──────────────────────────────────────────────────────
+   Drawn for the mockups in design/direction-2/mockups; stroke 2 unless the
+   mockup says otherwise. */
+
+function Glyph({
+  size = 16,
+  className,
+  strokeWidth = 2,
+  children,
+}: Props & { strokeWidth?: number; children: React.ReactNode }) {
+  return (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function MagnifierIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </Glyph>
+  );
+}
+
+export function PlusIcon(props: Props) {
+  return (
+    <Glyph strokeWidth={2.4} {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Glyph>
+  );
+}
+
+export function PersonIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </Glyph>
+  );
+}
+
+export function BarsIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M5 20V11M12 20V4M19 20v-6" />
+    </Glyph>
+  );
+}
+
+export function SlidersIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </Glyph>
+  );
+}
+
+export function KeyIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="8" cy="15" r="4" />
+      <path d="M11 12l8-8M16 7l3 3" />
+    </Glyph>
+  );
+}
+
+export function PeopleIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M3 20c1-3.5 3.3-5 6-5s5 1.5 6 5" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c1.6.6 2.6 2.2 3 5" />
+    </Glyph>
+  );
+}
+
+export function FeedIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M5 19h.01" />
+      <path d="M5 12a7 7 0 0 1 7 7" />
+      <path d="M5 5a14 14 0 0 1 14 14" />
+    </Glyph>
+  );
+}
+
+export function SignOutIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M10 4H5v16h5" />
+      <path d="M14 8l4 4-4 4M18 12H9" />
+    </Glyph>
+  );
+}
+
+export function MicIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </Glyph>
+  );
+}
+
+export function ChevronRightIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M9 5l7 7-7 7" />
+    </Glyph>
+  );
+}
+
+export function CheckIcon(props: Props) {
+  return (
+    <Glyph strokeWidth={2.4} {...props}>
+      <path d="M5 12.5l4.5 4.5L19 7" />
+    </Glyph>
+  );
+}
+
+/** The warning triangle of "8 failed" and of an error toast. */
+export function WarningIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 4l9 16H3z" />
+      <path d="M12 10v4M12 17v.5" />
+    </Glyph>
+  );
+}
+
+export function CalendarIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <rect x="3.5" y="5" width="17" height="15" rx="2" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </Glyph>
+  );
+}
+
+export function InboxIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5" />
+      <path d="M5.5 5h13l2 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5.5z" />
+    </Glyph>
+  );
+}
+
+export function LibraryIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <rect x="3.5" y="4" width="4.5" height="16" rx="1" />
+      <rect x="10" y="4" width="4.5" height="16" rx="1" />
+      <path d="M16.5 6.2l3.4-1 3 13.6-3.4 1z" />
+    </Glyph>
+  );
+}
+
+export function BroadcastIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="2" />
+      <path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6" />
+    </Glyph>
+  );
+}
