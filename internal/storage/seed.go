@@ -48,6 +48,8 @@ type Fixtures struct {
 // detail_level instead of being given a second time.
 type FixtureVideo struct {
 	Video
+	// Read marks the row as opened, at its publication date.
+	Read      bool                `json:"read"`
 	Segments  []TranscriptSegment `json:"segments"`
 	Summaries []struct {
 		Level      string             `json:"level"`
@@ -110,6 +112,11 @@ func (db *DB) SeedFixtures(ctx context.Context, userID int) (bool, error) {
 		}
 		if _, err := tx.Exec(ctx, insertVideoSQL, v.insertArgs()...); err != nil {
 			return false, fmt.Errorf("insert fixture %q: %w", v.Title, err)
+		}
+		if fv.Read {
+			if _, err := tx.Exec(ctx, `UPDATE videos SET read_at = COALESCE(published_at, NOW()) WHERE id = $1`, v.ID); err != nil {
+				return false, fmt.Errorf("mark fixture read %q: %w", v.Title, err)
+			}
 		}
 		if len(fv.Segments) > 0 {
 			segments, err := json.Marshal(fv.Segments)

@@ -1,0 +1,1388 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import ReactMarkdown from "react-markdown";
+import {
+  deleteVideo,
+  ensureSummary,
+  fetchKarakeepStatus,
+  fetchProviders,
+  getSummary,
+  getVideo,
+  getVideoSegments,
+  markRead,
+  resummarizeVideo,
+  retryVideo,
+  transcribeVideo,
+  type Depth,
+  type DepthState,
+  type SummaryView,
+  type VideoDetail,
+} from "../api.ts";
+import ConfirmDialog from "../components/ConfirmDialog.tsx";
+import { Skel } from "../components/LoadingSkeleton.tsx";
+import Thumb from "../components/Thumb.tsx";
+import TranscriptPlayer from "../components/TranscriptPlayer.tsx";
+import { useShowToast } from "../components/Toast.tsx";
+import { Failed } from "../components/states.tsx";
+import {
+  ArrowRightIcon,
+  BookmarkIcon,
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ClockIcon,
+  CopyIcon,
+  DashedPlusIcon,
+  DotsIcon,
+  ExternalIcon,
+  LinesIcon,
+  NoCaptionsIcon,
+  PlayIcon,
+  RedoIcon,
+  SlidersIcon,
+  TrashIcon,
+} from "../components/icons.tsx";
+import { useDismiss } from "../hooks/useDismiss.ts";
+import { useMenuKeys } from "../hooks/useMenuKeys.ts";
+import { isInFlight, shortDate } from "../display.ts";
+import {
+  DEPTHS,
+  DEPTH_LABEL,
+  chapterId,
+  countWords,
+  currentChapter,
+  formatClock,
+  formatLength,
+  generationLine,
+  generationProgress,
+  lengthHint,
+  levelOf,
+  parseBlocks,
+  parseInline,
+  parseLegacyKeyPoint,
+} from "../reader.ts";
+import "./reader.css";
+
+/** The topics shown before "+N" reveals the rest. */
+const TOPICS_SHOWN = 3;
+
+/** Bold and code inside a summary field. */
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {parseInline(text).map((part, i) =>
+        part.strong ? <strong key={i}>{part.text}</strong> : part.code ? <code key={i}>{part.text}</code> : part.text,
+      )}
+    </>
+  );
+}
+
+function markdownOf(video: VideoDetail, view: SummaryView | undefined): string {
+  const lines = [`# ${video.title}`, "", `Channel: ${video.channel}`, `Date: ${new Date(video.created_at).toLocaleDateString()}`, ""];
+  if (view) lines.push(view.text, "");
+  const topics = video.metadata?.topics ?? [];
+  if (topics.length) lines.push("## Topics", "", topics.join(", "), "");
+  return lines.join("\n");
+}
+
+export default function ReaderPage() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const showToast = useShowToast();
+  const [params, setParams] = useSearchParams();
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
+  // The depth the reader picked while it was not stored yet; it opens by
+  // itself once it is.
+  const [wanted, setWanted] = useState<Depth | null>(null);
+
+  const { data: providers } = useQuery({ queryKey: ["providers"], queryFn: fetchProviders });
+  const { data: karakeep } = useQuery({ queryKey: ["settings", "karakeep"], queryFn: fetchKarakeepStatus });
+
+  const { data: video, isLoading, error } = useQuery({
+    queryKey: ["video", id],
+    queryFn: () => getVideo(id!),
+    enabled: !!id,
+    // The page updates itself while the row is in the queue or a depth is
+    // being written.
+    refetchInterval: (q) => {
+      const v = q.state.data;
+      if (!v) return false;
+      return isInFlight(v.status) || v.depths.some((d) => d.state === "generating") ? 2000 : false;
+    },
+  });
+
+  const stateOf = (depth: Depth): DepthState["state"] =>
+    video?.depths.find((d) => d.depth === depth)?.state ?? "missing";
+
+  const requested = params.get("depth") as Depth | null;
+  const selected: Depth =
+    video && requested && DEPTHS.includes(requested) && stateOf(requested) === "stored" ? requested : (video?.depth ?? "medium");
+
+  const otherDepth = useQuery({
+    queryKey: ["video-summary", id, selected],
+    queryFn: () => getSummary(id!, selected),
+    enabled: !!video && selected !== video.depth,
+    staleTime: Infinity,
+  });
+  const view: SummaryView | undefined = video && selected === video.depth ? video.structured : otherDepth.data;
+
+  const selectDepth = (depth: Depth) => {
+    const next = new URLSearchParams(params);
+    if (video && depth === video.depth) next.delete("depth");
+    else next.set("depth", depth);
+    setParams(next, { replace: true });
+  };
+
+  // The picked depth has been written: open it.
+  const wantedState = wanted ? stateOf(wanted) : null;
+  useEffect(() => {
+    if (!wanted || !wantedState) return;
+    if (wantedState === "stored") {
+      selectDepth(wanted);
+      setWanted(null);
+    } else if (wantedState === "failed") {
+      setWanted(null);
+    }
+    // Runs on the state of the wanted depth, not on the identity of the
+    // callbacks above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, wantedState]);
+
+  useEffect(() => {
+    if (video?.title) document.title = `${video.title} — vimmary`;
+    return () => {
+      document.title = "vimmary";
+    };
+  }, [video?.title]);
+
+  // Opening a finished summary marks it read. Nothing marks it unread again.
+  const unread = !!video && video.status === "completed" && !!video.summary && !video.read_at;
+  const read = useMutation({
+    mutationFn: () => markRead(id!),
+    onSuccess: () => {
+      queryClient.setQueryData<VideoDetail>(["video", id], (v) => (v ? { ...v, read_at: new Date().toISOString() } : v));
+      queryClient.invalidateQueries({ queryKey: ["videos"] });
+    },
+  });
+  useEffect(() => {
+    if (unread && read.isIdle) read.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unread, id]);
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["video", id] });
+
+  const ensure = useMutation({
+    mutationFn: (depth: Depth) => ensureSummary(id!, depth),
+    onSuccess: (state, depth) => {
+      if (state.state === "stored") selectDepth(depth);
+      else setWanted(depth);
+      refresh();
+    },
+    onError: (err) => showToast(`That depth could not be started: ${(err as Error).message}`),
+  });
+
+  const resummarize = useMutation({
+    mutationFn: (opts: { depth: Depth; language?: string; provider?: string }) =>
+      resummarizeVideo(id!, levelOf(opts.depth), opts.language, opts.provider),
+    onSuccess: (_r, opts) => {
+      setOptionsOpen(false);
+      queryClient.removeQueries({ queryKey: ["video-summary", id] });
+      refresh();
+      showToast(`Rewriting the ${DEPTH_LABEL[opts.depth].toLowerCase()} summary.`);
+    },
+    onError: (err) => showToast(`Resummarize failed: ${(err as Error).message}`),
+  });
+
+  const retry = useMutation({
+    mutationFn: () => retryVideo(id!),
+    onSuccess: () => {
+      refresh();
+      showToast("Queued for another attempt.");
+    },
+  });
+
+  const transcribe = useMutation({
+    mutationFn: () => transcribeVideo(id!),
+    onSuccess: () => {
+      refresh();
+      showToast("Queued for Voxtral transcription.");
+    },
+  });
+
+  const del = useMutation({
+    mutationFn: () => deleteVideo(id!),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["videos"] });
+      queryClient.invalidateQueries({ queryKey: ["stats"] });
+      navigate(video?.source === "podcast" ? "/podcasts" : "/");
+    },
+  });
+
+  if (isLoading) return <ReaderSkeleton />;
+
+  if (error || !video) {
+    return (
+      <div className="page reader-page">
+        <Link to="/" className="reader-back">
+          <ChevronLeftIcon size={14} />
+          Today
+        </Link>
+        <div style={{ marginTop: 24 }}>
+          <Failed
+            label="Error"
+            title="This summary could not be loaded."
+            error={error ? (error as Error).message : "No such summary."}
+            actions={
+              <Link to="/" className="btn">
+                Go to Today
+              </Link>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const isPodcast = video.source === "podcast";
+  const noun = isPodcast ? "episode" : "video";
+  const listPath = isPodcast ? "/podcasts" : "/";
+  const externalUrl = isPodcast ? (video.source_url ?? "") : `https://youtube.com/watch?v=${video.youtube_id}`;
+  const karakeepUrl =
+    !isPodcast && video.karakeep_bookmark_id && karakeep?.base_url
+      ? `${karakeep.base_url}/dashboard/preview/${video.karakeep_bookmark_id}`
+      : "";
+  const inFlight = isInFlight(video.status);
+  const failed = video.status === "failed" || video.status === "no_captions";
+  const watching = params.get("watch") === "1" && !failed && !!video.transcript;
+  const playable = !isPodcast && video.status === "completed" && !!video.transcript;
+
+  const openPlayer = (seconds?: number) => {
+    const next = new URLSearchParams(params);
+    next.set("watch", "1");
+    if (seconds !== undefined) next.set("t", String(seconds));
+    else next.delete("t");
+    setParams(next);
+  };
+  const closePlayer = () => {
+    const next = new URLSearchParams(params);
+    next.delete("watch");
+    next.delete("t");
+    setParams(next);
+  };
+
+  const copyMarkdown = () => {
+    navigator.clipboard.writeText(markdownOf(video, view));
+    showToast("Markdown copied.");
+  };
+
+  return (
+    <div className="page reader-page">
+      <div className="reader-head">
+        <div className="reader-crumbs">
+          <Link to={listPath} className="reader-back">
+            <ChevronLeftIcon size={14} />
+            {isPodcast ? "Podcasts" : "Today"}
+          </Link>
+          <span aria-hidden className="reader-slash">
+            /
+          </span>
+          <span className="reader-meta">
+            <span className="initial" aria-hidden>
+              {(video.channel || "?").slice(0, 1).toUpperCase()}
+            </span>
+            <Link to={`${listPath}?channel=${encodeURIComponent(video.channel)}`} className="reader-channel">
+              {video.channel || "Unknown channel"}
+            </Link>
+            <span aria-hidden>·</span>
+            <span>{isPodcast ? "Podcast" : "Video"}</span>
+            <span aria-hidden>·</span>
+            <span>{shortDate(video.created_at)}</span>
+            {video.duration_seconds ? (
+              <>
+                <span aria-hidden>·</span>
+                <span>{formatLength(video.duration_seconds)}</span>
+              </>
+            ) : null}
+            {inFlight ? (
+              <span className={`reader-status${video.status === "processing" ? " is-running" : ""}`}>
+                {video.status === "processing" ? <RedoIcon size={13} /> : <ClockIcon size={13} />}
+                {video.status === "processing" ? "running" : "queued"}
+              </span>
+            ) : null}
+          </span>
+        </div>
+        <div className="reader-actions">
+          {view ? (
+            <button type="button" className="btn is-wide-only" onClick={copyMarkdown}>
+              <CopyIcon size={14} />
+              Copy Markdown
+            </button>
+          ) : null}
+          {externalUrl ? (
+            <a className="btn is-wide-only" href={externalUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalIcon size={14} />
+              {isPodcast ? "Listen" : "YouTube"}
+            </a>
+          ) : null}
+          {karakeepUrl ? (
+            <a
+              className="btn is-wide-only"
+              href={karakeepUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open in Karakeep"
+            >
+              <BookmarkIcon size={14} />
+              Karakeep
+            </a>
+          ) : null}
+          <ReaderMenu
+            depth={selected}
+            canResummarize={!!video.transcript && !inFlight}
+            onCopy={view ? copyMarkdown : undefined}
+            externalUrl={externalUrl}
+            externalLabel={isPodcast ? "Listen at the source" : "Open on YouTube"}
+            karakeepUrl={karakeepUrl}
+            onResummarize={() => resummarize.mutate({ depth: selected })}
+            onOptions={() => setOptionsOpen(true)}
+            onDelete={() => setConfirmDelete(true)}
+          />
+        </div>
+      </div>
+
+      <h1 className="reader-title">{video.title || video.youtube_id || "Untitled"}</h1>
+
+      {failed ? (
+        <div className="reader-cols">
+          <FailureState
+            video={video}
+            busy={retry.isPending || transcribe.isPending}
+            onRetry={() => retry.mutate()}
+            onTranscribe={() => transcribe.mutate()}
+          />
+        </div>
+      ) : watching ? (
+        <WatchInterim video={video} seekTo={params.get("t")} onClose={closePlayer} />
+      ) : (
+        <div className="reader-cols">
+          <article className="reader-article">
+            {inFlight ? (
+              <div className="notice" role="status" style={{ marginBottom: 20 }}>
+                <RedoIcon />
+                <span>This {noun} is still being processed. The page updates itself.</span>
+              </div>
+            ) : null}
+
+            {video.summary ? (
+              <LengthControl
+                depths={video.depths}
+                selected={selected}
+                wanted={wanted}
+                readMinutes={view?.read_minutes}
+                busy={ensure.isPending}
+                onPick={(depth) => {
+                  if (stateOf(depth) === "stored") selectDepth(depth);
+                  else if (stateOf(depth) === "generating") setWanted(depth);
+                  else ensure.mutate(depth);
+                }}
+              />
+            ) : null}
+
+            {view?.format === "structured" ? <NarrowToc view={view} /> : null}
+
+            {view ? (
+              view.format === "structured" ? (
+                <StructuredSummary view={view} canSeek={playable} onSeek={openPlayer} youtubeId={video.youtube_id} />
+              ) : (
+                <ProseSummary video={video} view={view} canSeek={playable} onSeek={openPlayer} />
+              )
+            ) : otherDepth.isLoading ? (
+              <div style={{ marginTop: 28 }}>
+                {[96, 100, 88, 70].map((w, i) => (
+                  <div key={i} style={{ marginBottom: 12 }}>
+                    <Skel w={`${w}%`} h={20} />
+                  </div>
+                ))}
+              </div>
+            ) : !inFlight ? (
+              <p className="reader-none">No summary yet.</p>
+            ) : null}
+
+            {view ? (
+              <footer className="reader-foot">
+                <span>{generationLine(view)}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={resummarize.isPending || inFlight || !video.transcript}
+                  onClick={() => resummarize.mutate({ depth: selected })}
+                >
+                  <span className="is-narrow-only">
+                    <RedoIcon size={14} />
+                  </span>
+                  Resummarize<span className="is-narrow-only"> {DEPTH_LABEL[selected]}</span>
+                </button>
+              </footer>
+            ) : null}
+          </article>
+
+          <Rail
+            video={video}
+            view={view}
+            playable={playable}
+            onPlay={() => openPlayer()}
+            onSeek={openPlayer}
+            onTranscript={() => openPlayer()}
+          />
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete this ${noun}?`}
+        body="The summary, the transcript and the embedding are removed. The source is untouched, so it can be submitted again."
+        confirmLabel="Delete"
+        danger
+        busy={del.isPending}
+        onConfirm={() => del.mutate()}
+        onCancel={() => setConfirmDelete(false)}
+      />
+
+      {optionsOpen ? (
+        <ResummarizeDialog
+          initialDepth={selected}
+          language={video.language}
+          providers={providers?.providers ?? []}
+          defaultProvider={providers?.default ?? ""}
+          busy={resummarize.isPending}
+          error={resummarize.error as Error | null}
+          onSubmit={(opts) => resummarize.mutate(opts)}
+          onCancel={() => setOptionsOpen(false)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/* Loading paints the frame: the back link, the rule and the columns are there
+   at once, and only the text is placeholders of its own height. */
+function ReaderSkeleton() {
+  return (
+    <div className="page reader-page" aria-busy="true" aria-label="Loading the summary">
+      <div className="reader-head">
+        <div className="reader-crumbs">
+          <Link to="/" className="reader-back">
+            <ChevronLeftIcon size={14} />
+            Today
+          </Link>
+          <Skel w={180} h={12} />
+        </div>
+      </div>
+      <div style={{ marginTop: 18 }}>
+        <Skel w="70%" h={38} />
+      </div>
+      <div className="reader-cols" aria-hidden>
+        <div className="reader-article">
+          <Skel w={220} h={36} />
+          <div style={{ marginTop: 32 }}>
+            {[100, 96, 60].map((w, i) => (
+              <div key={i} style={{ marginBottom: 12 }}>
+                <Skel w={`${w}%`} h={24} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="reader-rail">
+          <span className="thumb" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── The `…` menu ─────────────────────────────────────────────────────────── */
+
+function ReaderMenu({
+  depth,
+  canResummarize,
+  onCopy,
+  externalUrl,
+  externalLabel,
+  karakeepUrl,
+  onResummarize,
+  onOptions,
+  onDelete,
+}: {
+  depth: Depth;
+  canResummarize: boolean;
+  onCopy?: () => void;
+  externalUrl: string;
+  externalLabel: string;
+  karakeepUrl: string;
+  onResummarize: () => void;
+  onOptions: () => void;
+  onDelete: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onKeyDown = useMenuKeys(menuRef);
+  useDismiss(wrapRef, open, () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  });
+  const run = (action: () => void) => () => {
+    setOpen(false);
+    action();
+  };
+
+  return (
+    <div ref={wrapRef} className="reader-menu-wrap">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="btn btn-icon"
+        aria-label="More: resummarize, delete"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <DotsIcon />
+      </button>
+      {open ? (
+        <div ref={menuRef} role="menu" aria-label="More" className="pop menu reader-menu" onKeyDown={onKeyDown}>
+          {/* Below 600px the three head-row buttons live here instead. */}
+          {onCopy ? (
+            <button type="button" role="menuitem" className="menu-item is-narrow-only" onClick={run(onCopy)}>
+              <CopyIcon />
+              Copy Markdown
+            </button>
+          ) : null}
+          {externalUrl ? (
+            <a
+              role="menuitem"
+              className="menu-item is-narrow-only"
+              href={externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+            >
+              <ExternalIcon />
+              {externalLabel}
+            </a>
+          ) : null}
+          {karakeepUrl ? (
+            <a
+              role="menuitem"
+              className="menu-item is-narrow-only"
+              href={karakeepUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+            >
+              <BookmarkIcon />
+              Open in Karakeep
+            </a>
+          ) : null}
+          <div className="menu-sep is-narrow-only" />
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item has-hint"
+            disabled={!canResummarize}
+            onClick={run(onResummarize)}
+          >
+            <RedoIcon />
+            <span>
+              Resummarize
+              <span className="hint">Regenerates {DEPTH_LABEL[depth]}, the depth on screen</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="menu-item has-hint"
+            disabled={!canResummarize}
+            onClick={run(onOptions)}
+          >
+            <SlidersIcon />
+            <span>
+              Resummarize with options…
+              <span className="hint">Depth, language, provider</span>
+            </span>
+          </button>
+          <div className="menu-sep" />
+          <button type="button" role="menuitem" className="menu-item is-danger" onClick={run(onDelete)}>
+            <TrashIcon />
+            Delete…
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ── Length control ───────────────────────────────────────────────────────── */
+
+function LengthControl({
+  depths,
+  selected,
+  wanted,
+  readMinutes,
+  busy,
+  onPick,
+}: {
+  depths: DepthState[];
+  selected: Depth;
+  wanted: Depth | null;
+  readMinutes?: number;
+  busy: boolean;
+  onPick: (depth: Depth) => void;
+}) {
+  const generating = depths.find((d) => d.state === "generating");
+  const failed = depths.find((d) => d.state === "failed");
+  const hint = lengthHint(depths);
+
+  return (
+    <>
+      <div className="length">
+        <div role="group" aria-label="Summary length" className="seg length-seg">
+          {depths.map((d) => {
+            const label = DEPTH_LABEL[d.depth];
+            const active = d.depth === selected;
+            if (d.state === "generating") {
+              return (
+                <button
+                  key={d.depth}
+                  type="button"
+                  aria-pressed={false}
+                  aria-busy="true"
+                  aria-label={`${label}, generating`}
+                  className="is-busy"
+                  onClick={() => onPick(d.depth)}
+                >
+                  <span className="length-name">
+                    {label}
+                    <RedoIcon size={14} className="spin" />
+                  </span>
+                  <span className="length-sub">generating</span>
+                </button>
+              );
+            }
+            if (d.state !== "stored") {
+              return (
+                <button
+                  key={d.depth}
+                  type="button"
+                  aria-pressed={false}
+                  aria-label={`${label}, not generated yet. Picking it generates a ${label.toLowerCase()} summary.`}
+                  disabled={busy}
+                  onClick={() => onPick(d.depth)}
+                >
+                  <span className="length-name">
+                    {label}
+                    <DashedPlusIcon size={14} />
+                  </span>
+                  <span className="length-sub">not generated</span>
+                </button>
+              );
+            }
+            return (
+              <button key={d.depth} type="button" aria-pressed={active} onClick={() => onPick(d.depth)}>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+        {readMinutes ? <span className="length-read">{readMinutes} min read</span> : null}
+      </div>
+
+      {generating ? (
+        <Generating state={generating} current={selected} opens={wanted === generating.depth} />
+      ) : hint ? (
+        <p className="length-hint">{hint}</p>
+      ) : null}
+
+      {failed && !generating ? (
+        <div className="length-failed" role="alert">
+          <p>
+            <strong>{DEPTH_LABEL[failed.depth]} was not written.</strong> Picking it tries again.
+          </p>
+          <pre className="quoted">{failed.error}</pre>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/** The progress of a depth being written. The current depth stays on screen. */
+function Generating({ state, current, opens }: { state: DepthState; current: Depth; opens: boolean }) {
+  const started = state.started_at ? new Date(state.started_at).getTime() : Date.now();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const elapsed = Math.max(0, Math.round((now - started) / 1000));
+  const label = DEPTH_LABEL[state.depth];
+
+  return (
+    <div role="status" className="generating">
+      <div className="generating-row">
+        <span className="generating-bar" aria-hidden>
+          <span style={{ width: `${generationProgress(state.depth, elapsed) * 100}%` }} />
+        </span>
+        <span className="generating-label">
+          Generating {label} · {formatClock(elapsed)}
+        </span>
+      </div>
+      <p>
+        {DEPTH_LABEL[current]} stays here meanwhile. {label} {opens ? "opens when it is done and" : "can be picked when it is done and"} is kept
+        afterwards.
+      </p>
+    </div>
+  );
+}
+
+/* ── The article ──────────────────────────────────────────────────────────── */
+
+/** A timestamp that opens the player there. A modified click keeps the link's
+ * own target, the video on YouTube at that second. */
+function Stamp({
+  seconds,
+  small,
+  youtubeId,
+  onSeek,
+}: {
+  seconds: number;
+  small?: boolean;
+  youtubeId?: string;
+  onSeek: (seconds: number) => void;
+}) {
+  const label = formatClock(seconds);
+  return (
+    <a
+      className={small ? "ts is-sm" : "ts"}
+      href={youtubeId ? `https://youtube.com/watch?v=${youtubeId}&t=${seconds}` : "#"}
+      aria-label={`Jump to ${label}`}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        onSeek(seconds);
+      }}
+    >
+      {small ? null : <PlayIcon />}
+      {label}
+    </a>
+  );
+}
+
+function ThingsToTry({ items }: { items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="try" className="reader-section">
+      <h2 id="try">Things to try</h2>
+      <ul className="reader-list">
+        {items.map((item, i) => (
+          <li key={i}>
+            <ArrowRightIcon />
+            <p>
+              <Inline text={item} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function StructuredSummary({
+  view,
+  canSeek,
+  onSeek,
+  youtubeId,
+}: {
+  view: SummaryView;
+  canSeek: boolean;
+  onSeek: (seconds: number) => void;
+  youtubeId: string;
+}) {
+  const keyPoints = view.key_points ?? [];
+  const chapters = view.chapters ?? [];
+  const retold = chapters.some((c) => c.summary.trim() !== "");
+
+  return (
+    <>
+      <section aria-labelledby="short" className="reader-short">
+        <h2 id="short" className="label is-accent">
+          In short
+        </h2>
+        <p>{view.in_short}</p>
+      </section>
+
+      {keyPoints.length > 0 ? (
+        <section aria-labelledby="keys" className="reader-section">
+          <h2 id="keys">Key points</h2>
+          <ol className="reader-list">
+            {keyPoints.map((k, i) => (
+              <li key={i}>
+                <p>
+                  <strong>{k.claim}</strong> {k.detail}
+                </p>
+                {canSeek && k.timestamp !== null ? (
+                  <Stamp seconds={k.timestamp} youtubeId={youtubeId} onSeek={onSeek} />
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {retold ? (
+        <section aria-labelledby="chap" className="reader-section reader-chapters">
+          <h2 id="chap">Chapter by chapter</h2>
+          {chapters.map((c, i) => (
+            <div key={i} id={chapterId(i)} className="chapter">
+              <span className="chapter-no" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <div className="chapter-body">
+                <div className="chapter-head">
+                  <h3>{c.title}</h3>
+                  {canSeek && c.timestamp !== null ? (
+                    <Stamp seconds={c.timestamp} small youtubeId={youtubeId} onSeek={onSeek} />
+                  ) : null}
+                </div>
+                {parseBlocks(c.summary).map((block, j) =>
+                  block.kind === "quote" ? (
+                    <blockquote key={j}>
+                      <Inline text={block.text} />
+                    </blockquote>
+                  ) : (
+                    <p key={j}>
+                      <Inline text={block.text} />
+                    </p>
+                  ),
+                )}
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
+      <ThingsToTry items={view.action_items ?? []} />
+
+      {view.references?.length ? (
+        <section aria-labelledby="refs" className="reader-section">
+          <h2 id="refs">References</h2>
+          <ul className="reader-refs">
+            {view.references.map((r, i) => (
+              <li key={i}>
+                <Inline text={r} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+/* A summary from before the structured format: one prose block as the model
+   wrote it, then its key points and action items from the row's metadata. */
+function ProseSummary({
+  video,
+  view,
+  canSeek,
+  onSeek,
+}: {
+  video: VideoDetail;
+  view: SummaryView;
+  canSeek: boolean;
+  onSeek: (seconds: number) => void;
+}) {
+  // The metadata belongs to the row's own summary, not to another depth.
+  const own = view.depth === video.depth;
+  const keyPoints = own ? (video.metadata?.key_points ?? []) : [];
+  const actionItems = own ? (video.metadata?.action_items ?? []) : [];
+
+  return (
+    <>
+      <div className="reader-prose">
+        <ReactMarkdown>{view.text}</ReactMarkdown>
+      </div>
+      {keyPoints.length > 0 ? (
+        <section aria-labelledby="keys" className="reader-section">
+          <h2 id="keys">Key points</h2>
+          <ol className="reader-list">
+            {keyPoints.map((raw, i) => {
+              const { text, seconds } = parseLegacyKeyPoint(raw);
+              return (
+                <li key={i}>
+                  <p>
+                    <Inline text={text} />
+                  </p>
+                  {canSeek && seconds !== null ? (
+                    <Stamp seconds={seconds} youtubeId={video.youtube_id} onSeek={onSeek} />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ) : null}
+      <ThingsToTry items={actionItems} />
+    </>
+  );
+}
+
+/* ── The rail ─────────────────────────────────────────────────────────────── */
+
+function Rail({
+  video,
+  view,
+  playable,
+  onPlay,
+  onSeek,
+  onTranscript,
+}: {
+  video: VideoDetail;
+  view: SummaryView | undefined;
+  playable: boolean;
+  onPlay: () => void;
+  onSeek: (seconds: number) => void;
+  onTranscript: () => void;
+}) {
+  const isPodcast = video.source === "podcast";
+  const listPath = isPodcast ? "/podcasts" : "/";
+  const chapters = view?.format === "structured" ? (view.chapters ?? []) : [];
+  const retold = chapters.some((c) => c.summary.trim() !== "");
+  const topics = video.metadata?.topics ?? [];
+  const [allTopics, setAllTopics] = useState(false);
+  const shownTopics = allTopics ? topics : topics.slice(0, TOPICS_SHOWN);
+  const words = useMemo(() => countWords(video.transcript), [video.transcript]);
+  const current = useCurrentChapter(retold ? chapters.length : 0, view?.depth);
+  const artLabel = isPodcast ? `Cover of ${video.channel}` : `Still from ${video.title}`;
+
+  return (
+    <aside aria-label={isPodcast ? "Episode and navigation" : "Video and navigation"} className="reader-rail">
+      <div className="rail-player">
+        {playable ? (
+          <a
+            href="?watch=1"
+            aria-label="Play the video here, with the transcript following along"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              onPlay();
+            }}
+          >
+            <Thumb source={video.source} src={video.thumbnail_url} label={artLabel} durationSeconds={video.duration_seconds}>
+              <span className="thumb-play" aria-hidden>
+                <PlayIcon size={18} />
+              </span>
+            </Thumb>
+          </a>
+        ) : (
+          <Thumb source={video.source} src={video.thumbnail_url} label={artLabel} durationSeconds={video.duration_seconds} />
+        )}
+        {playable ? <p>Plays here with the transcript following along.</p> : null}
+        {video.transcript ? (
+          <a
+            className="rail-transcript"
+            href="?watch=1"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+              e.preventDefault();
+              onTranscript();
+            }}
+          >
+            <LinesIcon size={14} />
+            Transcript
+            <span>{words.toLocaleString()} words</span>
+          </a>
+        ) : null}
+      </div>
+
+      {chapters.length > 0 ? (
+        <nav aria-label="Chapters" className="rail-chapters">
+          <h2 className="label">Chapters</h2>
+          <ol>
+            {chapters.map((c, i) => {
+              const stamp = c.timestamp !== null ? formatClock(c.timestamp) : String(i + 1).padStart(2, "0");
+              // With the chapters retold below, a row scrolls to its chapter.
+              // At the short depth there is nothing to scroll to, so it
+              // opens the player at the chapter's start where it can.
+              if (retold) {
+                return (
+                  <li key={i}>
+                    <a href={`#${chapterId(i)}`} aria-current={i === current ? "true" : undefined}>
+                      <span>{stamp}</span>
+                      {c.title}
+                    </a>
+                  </li>
+                );
+              }
+              return (
+                <li key={i}>
+                  {playable && c.timestamp !== null ? (
+                    <a
+                      href={`?watch=1&t=${c.timestamp}`}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        onSeek(c.timestamp!);
+                      }}
+                    >
+                      <span>{stamp}</span>
+                      {c.title}
+                    </a>
+                  ) : (
+                    <span className="rail-chapter-plain">
+                      <span>{stamp}</span>
+                      {c.title}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      ) : null}
+
+      {topics.length > 0 ? (
+        <div>
+          <h2 className="label">Topics</h2>
+          <div className="rail-topics">
+            {shownTopics.map((t) => (
+              <Link key={t} to={`${listPath}?topic=${encodeURIComponent(t)}`} className="chip">
+                {t}
+              </Link>
+            ))}
+            {topics.length > shownTopics.length ? (
+              <button
+                type="button"
+                className="rail-more"
+                aria-label={`Show ${topics.length - shownTopics.length} more topics`}
+                onClick={() => setAllTopics(true)}
+              >
+                +{topics.length - shownTopics.length}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {video.related?.length ? (
+        <div>
+          <h2 className="label">Related in your library</h2>
+          <ul className="rail-related">
+            {video.related.map((r) => (
+              <li key={r.id}>
+                <Link to={`/${r.source === "podcast" ? "podcast" : "video"}/${r.id}`}>
+                  <span>{r.title}</span>
+                  <span>
+                    {r.channel} · shares “{r.topic}”
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+/* On a phone the chapter list is a row under the length control that opens
+   in place: the rail is below the article there, out of reach while reading. */
+function NarrowToc({ view }: { view: SummaryView }) {
+  const chapters = view.chapters ?? [];
+  const retold = chapters.some((c) => c.summary.trim() !== "");
+  const current = useCurrentChapter(retold ? chapters.length : 0, view.depth);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  if (!retold) return null;
+  return (
+    <details ref={detailsRef} className="toc-narrow">
+      <summary>
+        <span className="label">Chapters</span>
+        <span className="toc-count">{chapters.length}</span>
+        <span className="toc-current">{chapters[current]?.title}</span>
+        <ChevronDownIcon />
+      </summary>
+      <nav aria-label="Chapters" className="rail-chapters">
+        <ol>
+          {chapters.map((c, i) => (
+            <li key={i}>
+              <a
+                href={`#${chapterId(i)}`}
+                aria-current={i === current ? "true" : undefined}
+                onClick={() => detailsRef.current?.removeAttribute("open")}
+              >
+                <span>{c.timestamp !== null ? formatClock(c.timestamp) : String(i + 1).padStart(2, "0")}</span>
+                {c.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  );
+}
+
+/** Which chapter the reader is in, following the scroll position. */
+function useCurrentChapter(count: number, depth: Depth | undefined): number {
+  const [current, setCurrent] = useState(0);
+  useEffect(() => {
+    if (count === 0) return;
+    const measure = () => {
+      const tops: number[] = [];
+      for (let i = 0; i < count; i++) {
+        const el = document.getElementById(chapterId(i));
+        if (el) tops.push(el.getBoundingClientRect().top);
+      }
+      // Just under the sticky header: the chapter a jump lands on is the
+      // current one, however short it is.
+      const header = document.querySelector("header.header");
+      const line = (header ? header.getBoundingClientRect().bottom : 0) + 48;
+      const at = currentChapter(tops, line);
+      setCurrent(Math.max(0, at));
+    };
+    measure();
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, [count, depth]);
+  return current;
+}
+
+/* ── Failed and no captions ───────────────────────────────────────────────── */
+
+/* The article is replaced rather than pushed down: on a failure the error is
+   the content, quoted as the server recorded it. */
+function FailureState({
+  video,
+  busy,
+  onRetry,
+  onTranscribe,
+}: {
+  video: VideoDetail;
+  busy: boolean;
+  onRetry: () => void;
+  onTranscribe: () => void;
+}) {
+  const noCaptions = video.status === "no_captions";
+  const retryButton = (primary: boolean) => (
+    <button type="button" className={primary ? "btn btn-primary" : "btn"} disabled={busy} onClick={onRetry}>
+      Try again
+    </button>
+  );
+  const transcribeButton = (primary: boolean) =>
+    video.source === "youtube" ? (
+      <button type="button" className={primary ? "btn btn-primary" : "btn"} disabled={busy} onClick={onTranscribe}>
+        Transcribe with Voxtral
+      </button>
+    ) : null;
+
+  if (noCaptions) {
+    return (
+      <Failed
+        label="No captions"
+        icon={<NoCaptionsIcon size={14} />}
+        title="YouTube has no transcript for this one."
+        error={video.error_message || undefined}
+        actions={
+          <>
+            {transcribeButton(true)}
+            {retryButton(false)}
+          </>
+        }
+      >
+        Voxtral can transcribe the audio instead. It costs a transcription call and takes about as long as the video.
+      </Failed>
+    );
+  }
+  return (
+    <Failed
+      title="This summary did not finish."
+      error={video.error_message || "No message was recorded."}
+      actions={
+        <>
+          {retryButton(true)}
+          {transcribeButton(false)}
+        </>
+      }
+    />
+  );
+}
+
+/* ── Resummarize with options ─────────────────────────────────────────────── */
+
+function ResummarizeDialog({
+  initialDepth,
+  language,
+  providers,
+  defaultProvider,
+  busy,
+  error,
+  onSubmit,
+  onCancel,
+}: {
+  initialDepth: Depth;
+  language?: string;
+  providers: string[];
+  defaultProvider: string;
+  busy: boolean;
+  error: Error | null;
+  onSubmit: (opts: { depth: Depth; language?: string; provider?: string }) => void;
+  onCancel: () => void;
+}) {
+  const [depth, setDepth] = useState<Depth>(initialDepth);
+  const [lang, setLang] = useState("");
+  const [provider, setProvider] = useState("");
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onCancel]);
+
+  return (
+    <div className="dialog-backdrop" onClick={onCancel}>
+      <div
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="resum-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 id="resum-title" className="dialog-title">
+          Summarize again
+        </h2>
+        <p className="dialog-body">
+          The transcript is reused; the summary at the chosen depth is rewritten and becomes the one lists and search
+          show.
+        </p>
+        <div className="field" style={{ marginTop: 16 }}>
+          <label id="resum-depth">Depth</label>
+          <div role="group" aria-labelledby="resum-depth" className="seg">
+            {DEPTHS.map((d) => (
+              <button key={d} type="button" aria-pressed={d === depth} onClick={() => setDepth(d)}>
+                {DEPTH_LABEL[d]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="field" style={{ marginTop: 14 }}>
+          <label htmlFor="resum-lang">Language</label>
+          <select id="resum-lang" className="select" value={lang} onChange={(e) => setLang(e.target.value)}>
+            <option value="">Auto ({language || "unknown"})</option>
+            <option value="en">English</option>
+            <option value="de">German</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+          </select>
+        </div>
+        {providers.length > 1 ? (
+          <div className="field" style={{ marginTop: 14 }}>
+            <label htmlFor="resum-provider">Provider</label>
+            <select id="resum-provider" className="select" value={provider} onChange={(e) => setProvider(e.target.value)}>
+              <option value="">Default ({defaultProvider})</option>
+              {providers.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {error ? <p className="field-error">{error.message}</p> : null}
+        <div className="dialog-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => onSubmit({ depth, language: lang || undefined, provider: provider || undefined })}
+          >
+            {busy ? "Working…" : "Summarize"}
+          </button>
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── The player, until it moves into the rail ─────────────────────────────── */
+
+/* Step 4 of the redesign puts the video and its transcript into the rail and
+   leaves the article in place. Until then the player keeps the layout it had,
+   in place of the article. */
+function WatchInterim({ video, seekTo, onClose }: { video: VideoDetail; seekTo: string | null; onClose: () => void }) {
+  const initial = seekTo !== null && seekTo !== "" && !Number.isNaN(Number(seekTo)) ? Number(seekTo) : null;
+  const [seekTarget, setSeekTarget] = useState<number | null>(initial);
+  useEffect(() => setSeekTarget(initial), [initial]);
+
+  // The timed transcript loads only when the player can use it: on a video
+  // from before the segments column this is the server's one InnerTube fetch.
+  const segments = useQuery({
+    queryKey: ["video-segments", video.id],
+    queryFn: () => getVideoSegments(video.id),
+    enabled: video.source === "youtube" && video.status === "completed",
+    staleTime: Infinity,
+    retry: false,
+  });
+
+  let body: ReactNode;
+  if (segments.data?.available) {
+    body = (
+      <TranscriptPlayer
+        youtubeId={video.youtube_id}
+        segments={segments.data.segments}
+        seekTarget={seekTarget}
+        onSeekHandled={() => setSeekTarget(null)}
+      />
+    );
+  } else {
+    body = (
+      <>
+        <p className="label" style={{ marginBottom: 10 }}>
+          {countWords(video.transcript).toLocaleString()} words
+          {segments.isLoading ? " · loading timed transcript…" : ""}
+        </p>
+        {segments.isError ? (
+          <p className="reader-none" style={{ marginBottom: 10 }}>
+            The timed transcript could not be fetched.{" "}
+            <button type="button" className="btn btn-ghost" onClick={() => segments.refetch()}>
+              Try again
+            </button>
+          </p>
+        ) : null}
+        <div className="reader-transcript">{video.transcript}</div>
+      </>
+    );
+  }
+
+  return (
+    <div className="reader-watch">
+      <button type="button" className="backlink" onClick={onClose}>
+        <ChevronLeftIcon size={14} />
+        Back to the summary
+      </button>
+      <div className="detail-page is-player">
+        <div className="detail-content">{body}</div>
+      </div>
+    </div>
+  );
+}

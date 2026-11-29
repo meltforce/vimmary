@@ -107,7 +107,12 @@ type VideoDetail struct {
 	Depths []DepthState `json:"depths"`
 	// Structured is nil while the row has no summary.
 	Structured *SummaryView `json:"structured,omitempty"`
+	// Related are up to three other rows of the library that share a topic.
+	Related []storage.RelatedVideo `json:"related,omitempty"`
 }
+
+// relatedLimit is how many related rows a reading view shows.
+const relatedLimit = 3
 
 // depthJob is one running or failed generation of a secondary depth.
 type depthJob struct {
@@ -267,7 +272,24 @@ func (s *Service) VideoDetail(ctx context.Context, userID int, id uuid.UUID) (*V
 	for _, level := range summary.Levels {
 		detail.Depths = append(detail.Depths, s.depthState(video, level, views[level]))
 	}
+	if video.Status == "completed" {
+		// A convenience of the reading view; its failure costs the list, not
+		// the summary.
+		related, err := s.db.ListRelated(ctx, userID, id, relatedLimit)
+		if err != nil {
+			s.log.Warn("related rows unavailable", "video_id", id, "error", err)
+		}
+		detail.Related = related
+	}
 	return detail, nil
+}
+
+// MarkRead records that the user opened a summary in the reading view. MCP
+// has no counterpart on purpose: get_video is an agent looking something up,
+// and clearing the unread mark there would hide summaries from the person
+// who has not seen them.
+func (s *Service) MarkRead(ctx context.Context, userID int, id uuid.UUID) error {
+	return s.db.MarkVideoRead(ctx, userID, id)
 }
 
 func (s *Service) depthState(video *storage.Video, level string, view *SummaryView) DepthState {
@@ -342,7 +364,15 @@ func (s *Service) EnsureSummary(ctx context.Context, userID int, id uuid.UUID, d
 		go func() {
 			// Detached from the request: the reader may close the page and
 			// find the depth stored on the next visit.
-			_, err := s.summarizeAndStore(context.Background(), summarizeRequest{
+			bg := context.Background()
+			// A job that finished between this request's look at the stored
+			// depths and its start has already written the depth; writing it
+			// again would be a second model call for nothing.
+			if _, err := s.db.GetSummary(bg, userID, id, level); err == nil {
+				s.depthJobs.finish(key, nil)
+				return
+			}
+			_, err := s.summarizeAndStore(bg, summarizeRequest{
 				userID:     userID,
 				video:      video,
 				transcript: video.Transcript,

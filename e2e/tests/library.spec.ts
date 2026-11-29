@@ -23,7 +23,7 @@ test("opening a video shows its summary", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Fixture: Context cancellation in Go", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Overview", level: 2 })).toBeVisible();
+  await expect(page.getByRole("article").getByRole("heading", { name: "Overview", level: 2 })).toBeVisible();
 });
 
 test("search narrows the library to the matching video", async ({ page }) => {

@@ -29,6 +29,11 @@
   --scrim: rgba(26, 25, 23, 0.5);
   --shadow-pop: 0 18px 40px rgba(26, 25, 23, 0.16);
   --shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.25);
+  /* The ground behind artwork and the text on it. The same in both themes:
+     a thumbnail is a dark block before its image arrives either way. */
+  --media: #1a1917;
+  --on-media: #ffffff;
+  --media-badge: rgba(0, 0, 0, 0.6);
 
   --font-ui: "Inter Variable", Inter, system-ui, sans-serif;
   --font-display: "Libre Franklin Variable", "Libre Franklin", "Inter Variable", sans-serif;
@@ -858,3 +863,85 @@ a.chip:hover, button.chip:hover { background: var(--line-strong); color: var(--i
    stands for. No spinner. */
 .skel { display: inline-block; border-radius: 4px; background: var(--fill); vertical-align: baseline; }
 .skel-block { display: block; }
+
+/* ── Artwork ─────────────────────────────────────────────────────────────── */
+
+/* Every preview is one 16:9 box. A podcast's square cover sits centred in it
+   and the bands left and right show the same artwork enlarged and blurred, so
+   mixed rows keep one column for their titles to align to. */
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-media);
+  background: var(--media);
+  color: var(--on-media);
+}
+.thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb.is-cover > .thumb-blur {
+  inset: -22%;
+  width: 144%;
+  height: 144%;
+  filter: blur(14px) saturate(1.1) brightness(0.72);
+}
+.thumb.is-cover > .thumb-art {
+  inset: 0 auto 0 50%;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+/* A cover that is missing or did not load: the accent square with the
+   microphone, on bands of the same accent. */
+.thumb.is-cover.is-blank { background: color-mix(in srgb, var(--accent) 60%, var(--media)); }
+.thumb.is-cover > .thumb-art.is-blank {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.thumb-dur {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--media-badge);
+  color: var(--on-media);
+  font: 400 12px/1.3 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.thumb.is-sm { border-radius: var(--r-control); }
+.thumb.is-sm .thumb-dur { right: 6px; bottom: 6px; padding: 1px 5px; font-size: 11px; }
+.thumb-play {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The channel's initial where there is no avatar. */
+.initial {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.initial.is-md { width: 24px; height: 24px; }

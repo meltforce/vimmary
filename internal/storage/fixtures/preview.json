@@ -281,7 +281,8 @@
           "Goroutines must watch ctx.Done()"
         ],
         "action_items": []
-      }
+      },
+      "read": true
     },
     {
       "source": "youtube",
@@ -311,7 +312,8 @@
         "action_items": [
           "Feed the starter at the same time every day"
         ]
-      }
+      },
+      "read": true
     },
     {
       "source": "youtube",
@@ -338,7 +340,8 @@
           "Radiator area decides the flow temperature"
         ],
         "action_items": []
-      }
+      },
+      "read": true
     },
     {
       "source": "podcast",
@@ -436,7 +439,8 @@
           "Monitoring, backups and on-call were the most requested topics"
         ],
         "action_items": []
-      }
+      },
+      "read": true
     }
   ],
   "channels": [

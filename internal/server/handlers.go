@@ -259,6 +259,30 @@ func (s *Server) handleGetVideoSegments(w http.ResponseWriter, r *http.Request) 
 	})
 }
 
+// handleMarkRead records that the reading view opened a summary. 404 covers
+// a row that is not the user's and one that is not finished yet.
+func (s *Server) handleMarkRead(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
+	}
+	if err := s.svc.MarkRead(r.Context(), uid, id); err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no finished summary with this ID"})
+			return
+		}
+		s.log.Error("mark read failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "mark read failed"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "read"})
+}
+
 func (s *Server) handleResummarize(w http.ResponseWriter, r *http.Request) {
 	uid, ok := mustUserID(w, r)
 	if !ok {

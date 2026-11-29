@@ -255,3 +255,116 @@ export function BroadcastIcon(props: Props) {
     </Glyph>
   );
 }
+
+export function ChevronLeftIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M15 5l-7 7 7 7" />
+    </Glyph>
+  );
+}
+
+export function CopyIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <rect x="8" y="8" width="12" height="12" rx="2" />
+      <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+    </Glyph>
+  );
+}
+
+export function ExternalIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </Glyph>
+  );
+}
+
+export function BookmarkIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M6 3h12v18l-6-4-6 4z" />
+    </Glyph>
+  );
+}
+
+export function DotsIcon({ size = 16, className }: Props) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <circle cx="5" cy="12" r="1.7" />
+      <circle cx="12" cy="12" r="1.7" />
+      <circle cx="19" cy="12" r="1.7" />
+    </svg>
+  );
+}
+
+/** Resummarize, and anything that is running. */
+export function RedoIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M21 12a9 9 0 1 1-3-6.7" />
+      <path d="M21 4v5h-5" />
+    </Glyph>
+  );
+}
+
+export function TrashIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+    </Glyph>
+  );
+}
+
+export function PlayIcon({ size = 9, className }: Props) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M6 3.5v17l15-8.5z" />
+    </svg>
+  );
+}
+
+export function LinesIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 6h16M4 10h16M4 14h10M4 18h7" />
+    </Glyph>
+  );
+}
+
+export function ArrowRightIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Glyph>
+  );
+}
+
+export function ClockIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </Glyph>
+  );
+}
+
+/** A depth that has not been written: picking it writes one. */
+export function DashedPlusIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
+      <path d="M12 8v8M8 12h8" />
+    </Glyph>
+  );
+}
+
+export function NoCaptionsIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M7 12h3M7 15h6M3 3l18 18" />
+    </Glyph>
+  );
+}
