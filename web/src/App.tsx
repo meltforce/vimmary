@@ -1,15 +1,16 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useSearchParams } from "react-router-dom";
 import { Suspense, lazy } from "react";
 import ErrorBoundary from "./components/ErrorBoundary.tsx";
 import Layout from "./components/Layout.tsx";
 import { Skel } from "./components/LoadingSkeleton.tsx";
 import { useFeaturesResolved, usePodcastsEnabled } from "./features.ts";
+import { libraryPath } from "./library.ts";
 
 const TodayPage = lazy(() => import("./pages/TodayPage.tsx"));
-const VideoListPage = lazy(() => import("./pages/VideoListPage.tsx"));
+const LibraryPage = lazy(() => import("./pages/LibraryPage.tsx"));
+const SearchPage = lazy(() => import("./pages/SearchPage.tsx"));
 const ReaderPage = lazy(() => import("./pages/ReaderPage.tsx"));
 const InboxPage = lazy(() => import("./pages/InboxPage.tsx"));
-const PodcastListPage = lazy(() => import("./pages/PodcastListPage.tsx"));
 const PodcastNewPage = lazy(() => import("./pages/PodcastNewPage.tsx"));
 const PodcastsPage = lazy(() => import("./pages/PodcastsPage.tsx"));
 const ChannelsPage = lazy(() => import("./pages/ChannelsPage.tsx"));
@@ -32,6 +33,16 @@ function Loading() {
   );
 }
 
+function PodcastsRedirect() {
+  const [params] = useSearchParams();
+  const to = libraryPath({
+    type: "podcasts",
+    channel: params.get("channel") ?? undefined,
+    topic: params.get("topic") ?? undefined,
+  });
+  return <Navigate to={to} replace />;
+}
+
 export default function App() {
   const podcasts = usePodcastsEnabled();
   const featuresResolved = useFeaturesResolved();
@@ -42,9 +53,8 @@ export default function App() {
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<TodayPage />} />
-            {/* The list with its search and filters; restyled as the Library in a
-                later step of the redesign. */}
-            <Route path="/library" element={<VideoListPage />} />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/search" element={<SearchPage />} />
             <Route path="/video/:id" element={<ReaderPage />} />
             <Route path="/inbox" element={<InboxPage />} />
             {/* Without cast2md the podcast routes are not registered at all, so
@@ -53,7 +63,9 @@ export default function App() {
                 catch-all below does the redirect. */}
             {podcasts && (
               <>
-                <Route path="/podcasts" element={<PodcastListPage />} />
+                {/* The podcast list is the Library with its type filter; the
+                    old address stays for bookmarks and the Channels page. */}
+                <Route path="/podcasts" element={<PodcastsRedirect />} />
                 <Route path="/podcasts/new" element={<PodcastNewPage />} />
                 {/* The shows view. It takes /podcasts once the episode list
                     there has gone into the merged feed. */}

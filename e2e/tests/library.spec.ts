@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect, withFeatures } from "./fixtures.ts";
 
 // The preview fixtures: internal/storage/fixtures/preview.json.
@@ -8,34 +9,272 @@ const videoTitles = [
   "Fixture: Vortrag über Wärmepumpen",
 ];
 
-test("the library lists the fixture videos and no podcast episodes", async ({ page }) => {
+const episodeTitles = ["Fixture Weekly 101: Backups that restore", "Fixture Weekly 100: A hundred episodes"];
+
+const feed = (page: Page) => page.locator(".lib-feed");
+const rail = (page: Page) => page.getByRole("complementary", { name: "Filters" });
+const active = (page: Page) => page.getByRole("region", { name: "Active filters" });
+const rowTitles = (page: Page) => feed(page).locator(".feed-row h3");
+
+// Every list request the page makes, so a test can say what the API was asked.
+function listRequests(page: Page): URL[] {
+  const seen: URL[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/v1/videos") seen.push(url);
+  });
+  return seen;
+}
+
+/* ── The Library ─────────────────────────────────────────────────────────── */
+
+test("the library lists the finished summaries of both sources under a month heading, with the count", async ({ page }) => {
+  await withFeatures(page, { podcasts: true });
+  const requests = listRequests(page);
   await page.goto("/library");
-  for (const title of videoTitles) {
-    await expect(page.getByRole("heading", { name: title, level: 3 })).toBeVisible();
+  for (const title of [...videoTitles, ...episodeTitles]) {
+    await expect(feed(page).getByRole("heading", { name: title, level: 3 })).toBeVisible();
   }
-  await expect(page.getByRole("heading", { name: /Fixture Weekly/ })).toHaveCount(0);
+  await expect(feed(page).getByRole("heading", { level: 2 }).first()).toHaveText(/^[A-Z][a-z]+ \d{4}$/);
+  await expect(active(page)).toContainText("6 items · page 1 of 1");
+  await expect(page.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
+  // The endpoint's default is videos only, so the page names the source, and
+  // it asks for finished rows.
+  const asked = requests.find((u) => u.searchParams.has("limit"))!;
+  expect(asked.searchParams.get("source")).toBe("all");
+  expect(asked.searchParams.get("status")).toBe("completed");
+  expect(asked.searchParams.get("limit")).toBe("20");
 });
 
-test("opening a video shows its summary", async ({ page }) => {
+test("without cast2md the library lists videos only and has no type filter", async ({ page }) => {
   await page.goto("/library");
-  await page.getByRole("link", { name: /Context cancellation in Go/ }).click();
-  await expect(page).toHaveURL(/\/video\/[0-9a-f-]{36}$/);
-  await expect(
-    page.getByRole("heading", { name: "Fixture: Context cancellation in Go", level: 1 }),
-  ).toBeVisible();
-  await expect(page.getByRole("article").getByRole("heading", { name: "Overview", level: 2 })).toBeVisible();
+  await expect(rowTitles(page)).toHaveCount(4);
+  await expect(feed(page).getByRole("heading", { name: /Fixture Weekly/ })).toHaveCount(0);
+  await expect(rail(page).getByRole("group", { name: "Type" })).toHaveCount(0);
+  await expect(rail(page).getByRole("group", { name: "Read state" })).toBeVisible();
 });
 
-test("search narrows the library to the matching video", async ({ page }) => {
-  // From any page: the header's field searches the library.
-  await page.goto("/");
-  await page.getByRole("searchbox", { name: "Search" }).fill("sourdough");
+test("a library row says channel, type, date and a language other than English, and opens the reading view", async ({ page }) => {
+  await page.goto("/library");
+  const german = feed(page).getByRole("link", { name: /Vortrag über Wärmepumpen/ });
+  await expect(german).toContainText("Fixture Haustechnik");
+  await expect(german).toContainText(/Video · [A-Z][a-z]{2} \d{1,2} · German/);
+  const english = feed(page).getByRole("link", { name: /Context cancellation in Go/ });
+  await expect(english).not.toContainText("English");
+  await english.click();
+  await expect(page).toHaveURL(/\/video\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { name: "Fixture: Context cancellation in Go", level: 1 })).toBeVisible();
+});
+
+test("the type filter narrows the library to podcasts and lives in the URL", async ({ page }) => {
+  await withFeatures(page, { podcasts: true });
+  await page.goto("/library");
+  await rail(page).getByRole("group", { name: "Type" }).getByRole("button", { name: "Podcasts" }).click();
+  await expect(page).toHaveURL(/\/library\?type=podcasts$/);
+  await expect(rowTitles(page)).toHaveText(episodeTitles);
+  await expect(active(page).getByRole("button", { name: "Remove type filter: Podcasts" })).toBeVisible();
+  await expect(active(page)).toContainText("2 of 6 · page 1 of 1");
+  // The URL alone restores the view.
+  await page.goto("/library?type=videos");
+  await expect(rowTitles(page)).toHaveCount(4);
+  await expect(rail(page).getByRole("group", { name: "Type" }).getByRole("button", { name: "Videos" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("channel and topic filters combine, show as chips, and a chip removes only its own filter", async ({ page }) => {
+  await page.goto("/library");
+  await rail(page).getByRole("button", { name: /^Fixture Engineering/ }).click();
+  await expect(page).toHaveURL(/\/library\?channel=Fixture\+Engineering$/);
+  await expect(rowTitles(page)).toHaveCount(2);
+
+  await rail(page).getByRole("button", { name: "All 10 topics" }).click();
+  await rail(page).getByRole("button", { name: /^postgres/ }).click();
+  await expect(page).toHaveURL(/\/library\?channel=Fixture\+Engineering&topic=postgres$/);
+  await expect(rowTitles(page)).toHaveText([videoTitles[0]]);
+  await expect(rail(page).getByRole("button", { name: /^postgres/ })).toHaveAttribute("aria-pressed", "true");
+
+  await active(page).getByRole("button", { name: "Remove channel filter: Fixture Engineering" }).click();
+  await expect(page).toHaveURL(/\/library\?topic=postgres$/);
+  await expect(active(page).getByRole("button", { name: "Remove topic filter: postgres" })).toBeVisible();
+
+  await active(page).getByRole("button", { name: "Clear all" }).click();
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(rowTitles(page)).toHaveCount(4);
+  await expect(active(page)).toContainText("No filters.");
+});
+
+test("the read-state, added and language filters go to the API as read, added and language", async ({ page }) => {
+  const requests = listRequests(page);
+  await page.goto("/library");
+  await rail(page).getByRole("group", { name: "Read state" }).getByRole("button", { name: "Unread" }).click();
+  await expect(page).toHaveURL(/\/library\?read=unread$/);
+  await rail(page).getByRole("group", { name: "Added" }).getByRole("button", { name: "Month" }).click();
+  await expect(page).toHaveURL(/\/library\?read=unread&added=month$/);
+  await expect.poll(() => requests.some((u) => u.searchParams.get("read") === "unread" && u.searchParams.get("added") === "month")).toBe(true);
+  await expect(active(page).getByRole("button", { name: "Remove read state filter: Unread" })).toBeVisible();
+  await expect(active(page).getByRole("button", { name: "Remove added filter: Last month" })).toBeVisible();
+
+  // The language filter against the fixture data: one German summary.
+  await page.goto("/library?lang=de");
+  await expect(rowTitles(page)).toHaveText(["Fixture: Vortrag über Wärmepumpen"]);
+  await expect(rail(page).getByRole("group", { name: "Summary language" }).getByRole("button", { name: "German" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(requests.some((u) => u.searchParams.get("language") === "de")).toBe(true);
+});
+
+test("rows of two months stand under two month headings", async ({ page }) => {
+  await page.route(/\/api\/v1\/videos\?/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.videos.forEach((v: { created_at: string }, i: number) => {
+      v.created_at = i < 2 ? "2026-11-20T12:00:00Z" : "2026-10-15T12:00:00Z";
+    });
+    await route.fulfill({ response, json: body });
+  });
+  await page.goto("/library");
+  await expect(feed(page).getByRole("heading", { level: 2 })).toHaveText(["November 2026", "October 2026"]);
+  await expect(feed(page).locator(".lib-month").nth(0).getByRole("heading", { level: 3 })).toHaveCount(2);
+  await expect(feed(page).locator(".lib-month").nth(1).getByRole("heading", { level: 3 })).toHaveCount(2);
+});
+
+test("a library longer than twenty rows has a pager that asks for the next twenty and writes the page into the URL", async ({ page }) => {
+  // The six fixture rows stand for every page of a library of forty-five.
+  await page.route(/\/api\/v1\/videos\?/, async (route) => {
+    const url = new URL(route.request().url());
+    url.searchParams.delete("offset");
+    const response = await route.fetch({ url: url.toString() });
+    await route.fulfill({ response, json: { ...(await response.json()), total: 45 } });
+  });
+  const requests = listRequests(page);
+  await page.goto("/library");
+  const pager = page.getByRole("navigation", { name: "Pages" });
+  await expect(pager).toContainText("Page 1 of 3 · 20 per page");
+  await expect(pager.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await pager.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/\/library\?page=2$/);
+  await expect(pager).toContainText("Page 2 of 3");
+  await expect.poll(() => requests.some((u) => u.searchParams.get("offset") === "20")).toBe(true);
+  await page.goto("/library?page=3");
+  await expect(page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Next" })).toBeDisabled();
+});
+
+test("the fixture library fits one page and shows no pager", async ({ page }) => {
+  await page.goto("/library");
+  await expect(rowTitles(page)).toHaveCount(4);
+  await expect(page.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
+});
+
+test("filters that match nothing say so, and Clear filters brings the list back", async ({ page }) => {
+  await page.goto("/library?topic=no-such-topic");
+  await expect(page.getByRole("heading", { name: "Nothing matches these filters.", level: 3 })).toBeVisible();
+  await expect(rowTitles(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(page).toHaveURL(/\/library$/);
+  await expect(rowTitles(page)).toHaveCount(4);
+});
+
+test("an empty library says so instead of offering to clear filters", async ({ page }) => {
+  await page.route(/\/api\/v1\/videos\?/, (route) => route.fulfill({ json: { videos: [], total: 0 } }));
+  await page.goto("/library");
+  await expect(page.getByRole("heading", { name: "No summaries yet.", level: 3 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
+});
+
+test("the library head counts the library and the unread rows, and links failures to the Inbox", async ({ page }) => {
+  await page.route("**/api/v1/stats*", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({ response, json: { ...body, unread_count: 7, by_status: { ...body.by_status, completed: 544, failed: 3 } } });
+  });
+  await page.goto("/library");
+  const status = page.locator(".phead-status");
+  await expect(status).toContainText("544 in library");
+  await expect(status).toContainText("7 unread");
+  await expect(status.getByRole("link", { name: "3 failed, in the Inbox" })).toHaveAttribute("href", "/inbox?view=failed");
+});
+
+test("while the list loads the library shows a skeleton, and a failed load an error with Retry", async ({ page }) => {
+  let fail = true;
+  let release: () => void = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/api\/v1\/videos\?/, async (route) => {
+    if (fail) {
+      await held;
+      await route.fulfill({ status: 500, json: { error: "database is away" } });
+    } else {
+      await route.continue();
+    }
+  });
+  await page.goto("/library");
+  await expect(page.getByLabel("Loading the library")).toHaveAttribute("aria-busy", "true");
+  release();
+  const alert = feed(page).getByRole("alert");
+  await expect(alert).toBeVisible({ timeout: 20_000 });
+  fail = false;
+  await alert.getByRole("button", { name: "Retry" }).click();
+  await expect(rowTitles(page)).toHaveCount(4);
+});
+
+test("the library foot links the Atom feeds and the Inbox", async ({ page }) => {
+  await withFeatures(page, { podcasts: true });
+  await page.goto("/library");
+  const foot = page.locator(".lib-foot");
+  await expect(foot.getByRole("link", { name: "Videos" })).toHaveAttribute("href", /\/feed\/atom\/[0-9a-f]+$/);
+  await expect(foot.getByRole("link", { name: "Podcasts" })).toHaveAttribute("href", /\/feed\/atom\/[0-9a-f]+\/podcasts$/);
+  await expect(foot.getByRole("link", { name: "All" })).toHaveAttribute("href", /\/feed\/atom\/[0-9a-f]+\/all$/);
+  await expect(foot.getByRole("link", { name: "Inbox" })).toHaveAttribute("href", "/inbox");
+});
+
+test("links from before the redesign land where their content went", async ({ page }) => {
+  await withFeatures(page, { podcasts: true });
+  await page.goto("/library?q=sourdough");
+  await expect(page).toHaveURL(/\/search\?q=sourdough$/);
+  await page.goto("/library?status=failed");
+  await expect(page).toHaveURL(/\/inbox\?view=failed$/);
+  await page.goto("/podcasts?channel=Fixture%20Weekly");
+  await expect(page).toHaveURL(/\/library\?type=podcasts&channel=Fixture%20Weekly$/);
+  await expect(rowTitles(page)).toHaveText(episodeTitles);
+});
+
+test("on a phone the library's filters open under a Filters button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/library");
+  await expect(rowTitles(page)).toHaveCount(4);
+  await expect(rail(page)).toBeHidden();
+  const button = page.getByRole("button", { name: "Filters" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(rail(page)).toBeVisible();
+  expect((await rail(page).boundingBox())!.y).toBeLessThan((await rowTitles(page).first().boundingBox())!.y);
+  await rail(page).getByRole("button", { name: /^Fixture Kitchen/ }).click();
+  await expect(rowTitles(page)).toHaveText(["Fixture: Sourdough starter from scratch"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+/* ── The shell ───────────────────────────────────────────────────────────── */
+
+test("the header's search field submits to the Search view from any page", async ({ page }) => {
+  await page.goto("/stats");
+  await page.getByRole("searchbox", { name: "Search", exact: true }).fill("sourdough");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/library\?q=sourdough$/);
-  await expect(
-    page.getByRole("heading", { name: "Fixture: Sourdough starter from scratch" }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: videoTitles[0] })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/search\?q=sourdough$/);
+  await expect(page.getByRole("heading", { name: "“sourdough”", level: 1 })).toBeVisible();
+  // On the Search view the field shows the query it ran.
+  await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveValue("sourdough");
+});
+
+test("on a phone the header has a search icon that opens the Search view with its field focused", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toBeHidden();
+  await page.getByRole("link", { name: "Search summaries and transcripts" }).click();
+  await expect(page).toHaveURL(/\/search$/);
+  await expect(page.getByRole("searchbox", { name: "Search the library" })).toBeFocused();
 });
 
 for (const [path, heading] of [

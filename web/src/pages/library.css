@@ -1,0 +1,141 @@
+/* The Library (design/direction-2/mockups/Library.dc.html). Its rows are the
+   feed rows of vimmary.css in their compact size. Search (search.css) uses
+   the rail rules below as well, so both import this file. */
+
+.lib-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 44px;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+}
+.lib-active-lead { font-size: 13px; color: var(--ink-muted); }
+.lib-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px 0 10px;
+  border: 0;
+  border-radius: var(--r-chip);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 13px;
+}
+.lib-chip > span { color: var(--ink-3); }
+.lib-chip > strong { font-weight: 600; }
+.lib-chip:hover { background: var(--line-strong); }
+.lib-clear, .lib-more {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lib-more { min-height: 36px; margin-top: 6px; padding: 0; }
+.lib-count { margin-left: auto; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.lib-filters-btn { display: none; }
+
+.lib-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 56px; margin-top: 20px; }
+.lib-feed { flex: 999 1 560px; min-width: 0; }
+/* First in the document so a phone has the filters above the list; to the
+   right of it on a wide window. */
+.lib-rail {
+  order: 2;
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: var(--rail-home-max);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.lib-rail .label { margin: 0 0 8px; }
+.lib-seg-tight > button { padding: 0 12px; }
+
+.lib-facets { margin: 0; padding: 0; list-style: none; }
+.lib-facets button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+}
+.lib-facets.is-channels button { min-height: 38px; }
+.lib-facets button:hover .lib-facet-name { text-decoration: underline; }
+.lib-facet-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lib-facet-count { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+/* The chosen one is an ink bar that reaches a little past the column. */
+.lib-facets button[aria-pressed="true"] {
+  width: calc(100% + 20px);
+  margin: 0 -10px;
+  padding: 0 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+}
+.lib-facets button[aria-pressed="true"] .lib-facet-count { font-weight: 400; color: var(--on-ink); }
+.lib-facets button[aria-pressed="true"] .initial { background: var(--on-ink); color: var(--ink); }
+.lib-more-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 6px; }
+.lib-more-row .lib-more { margin-top: 0; }
+.lib-manage { display: flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 500; }
+
+.lib-month { margin-top: 36px; }
+.lib-month.is-first { margin-top: 8px; }
+
+.lib-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+.lib-pager > span { margin-right: auto; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.lib-pager .btn { min-height: 40px; padding: 0 16px; }
+.lib-pager .btn:disabled { border-color: var(--line); background: transparent; color: var(--ink-muted); opacity: 1; }
+
+.lib-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: var(--rule);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.lib-foot > a { font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.lib-foot-note { margin-left: auto; }
+.lib-foot-note a { font-weight: 500; }
+
+@media (max-width: 767px) {
+  .lib-active { gap: 8px 10px; padding: 10px 0; }
+  .lib-count { margin-left: 0; flex: 1; }
+  .lib-filters-btn { display: inline-flex; min-height: 44px; margin-left: auto; }
+  .lib-filters-btn.is-open, .lib-filters-btn.is-open:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--on-ink);
+    font-weight: 600;
+  }
+  .lib-chip, .lib-clear { min-height: 40px; }
+
+  .lib-cols { display: block; margin-top: 0; }
+  /* The filters open under the bar instead of standing beside the list. */
+  .lib-rail { display: none; max-width: none; gap: 20px; padding: 16px 0 20px; border-bottom: 1px solid var(--line-strong); }
+  .lib-rail.is-open { display: flex; }
+  .lib-rail .seg > button { height: 40px; }
+  .lib-facets button, .lib-facets.is-channels button { min-height: 44px; border-bottom: var(--rule); border-radius: 0; font-size: 15px; }
+  .lib-facets button[aria-pressed="true"] { width: 100%; margin: 0; border-radius: var(--r-control); }
+  .lib-more, .lib-manage { min-height: 44px; }
+
+  .lib-month, .lib-month.is-first { margin-top: 24px; }
+  .lib-foot-note { margin-left: 0; flex-basis: 100%; }
+}

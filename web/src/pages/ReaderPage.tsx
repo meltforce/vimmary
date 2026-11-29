@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { libraryPath } from "../library.ts";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -268,7 +269,7 @@ export default function ReaderPage() {
   const noun = isPodcast ? "episode" : "video";
   // Where the list filtered by a channel lives. Episodes keep their own list
   // until the Library has a type filter.
-  const listPath = isPodcast ? "/podcasts" : "/library";
+  const listType = isPodcast ? ("podcasts" as const) : undefined;
   const externalUrl = isPodcast ? (video.source_url ?? "") : `https://youtube.com/watch?v=${video.youtube_id}`;
   const karakeepUrl =
     !isPodcast && video.karakeep_bookmark_id && karakeep?.base_url
@@ -323,7 +324,7 @@ export default function ReaderPage() {
             <span className="initial" aria-hidden>
               {(video.channel || "?").slice(0, 1).toUpperCase()}
             </span>
-            <Link to={`${listPath}?channel=${encodeURIComponent(video.channel)}`} className="reader-channel">
+            <Link to={libraryPath({ type: listType, channel: video.channel })} className="reader-channel">
               {video.channel || "Unknown channel"}
             </Link>
             <span aria-hidden>·</span>
@@ -1071,7 +1072,7 @@ function Rail({
   onChapter: (index: number) => void;
 }) {
   const isPodcast = video.source === "podcast";
-  const listPath = isPodcast ? "/podcasts" : "/library";
+  const listType = isPodcast ? ("podcasts" as const) : undefined;
   const chapters = view?.format === "structured" ? (view.chapters ?? []) : [];
   const retold = chapters.some((c) => c.summary.trim() !== "");
   const topics = video.metadata?.topics ?? [];
@@ -1104,7 +1105,7 @@ function Rail({
             onChapter={(i) => onChapter(i < 0 ? -1 : (timed[i]?.index ?? -1))}
           />
         </div>
-        <RailTopics topics={topics} listPath={listPath} />
+        <RailTopics topics={topics} listType={listType} />
         <RailRelated related={video.related} />
       </aside>
     );
@@ -1222,13 +1223,13 @@ function Rail({
         </nav>
       ) : null}
 
-      <RailTopics topics={topics} listPath={listPath} />
+      <RailTopics topics={topics} listType={listType} />
       <RailRelated related={video.related} />
     </aside>
   );
 }
 
-function RailTopics({ topics, listPath }: { topics: string[]; listPath: string }) {
+function RailTopics({ topics, listType }: { topics: string[]; listType?: "podcasts" }) {
   const [all, setAll] = useState(false);
   if (topics.length === 0) return null;
   const shown = all ? topics : topics.slice(0, TOPICS_SHOWN);
@@ -1237,7 +1238,7 @@ function RailTopics({ topics, listPath }: { topics: string[]; listPath: string }
       <h2 className="label">Topics</h2>
       <div className="rail-topics">
         {shown.map((t) => (
-          <Link key={t} to={`${listPath}?topic=${encodeURIComponent(t)}`} className="chip">
+          <Link key={t} to={libraryPath({ type: listType, topic: t })} className="chip">
             {t}
           </Link>
         ))}

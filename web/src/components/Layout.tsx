@@ -37,14 +37,14 @@ interface NavItem {
 }
 
 /**
- * The header's search field. It submits to the Library's `?q=`; ⌘K or Ctrl+K
- * focuses it from anywhere.
+ * The header's search field. It submits to the Search view; ⌘K or Ctrl+K
+ * focuses it from anywhere. A phone has the icon beside it instead.
  */
 function HeaderSearch() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const current = location.pathname === "/library" ? (params.get("q") ?? "") : "";
+  const current = location.pathname === "/search" ? (params.get("q") ?? "") : "";
   const [value, setValue] = useState(current);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -71,7 +71,7 @@ function HeaderSearch() {
       onSubmit={(e) => {
         e.preventDefault();
         const q = value.trim();
-        navigate(q ? `/library?q=${encodeURIComponent(q)}` : "/library");
+        navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
       }}
     >
       <label className="header-search">
@@ -124,6 +124,10 @@ export default function Layout({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <HeaderSearch />
+          {/* The phone's way to search: the field is on the Search view. */}
+          <Link to="/search" className="header-iconlink" aria-label="Search summaries and transcripts">
+            <MagnifierIcon size={20} />
+          </Link>
           <div className="header-actions">
             <AddPopover />
             <AccountMenu />

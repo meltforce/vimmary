@@ -134,12 +134,6 @@ export interface HybridMatch {
   created_at: string;
 }
 
-export interface SearchResponse {
-  count: number;
-  results: HybridMatch[];
-  warnings?: string[];
-}
-
 /** A run of a passage's text; the matching runs are the search term. */
 export interface PassagePart {
   text: string;
@@ -386,17 +380,6 @@ export interface SegmentsResponse {
  * an InnerTube round-trip for videos summarized before segments existed. */
 export function getVideoSegments(id: string): Promise<SegmentsResponse> {
   return fetchJSON(`/api/v1/videos/${id}/segments`);
-}
-
-export function searchVideos(
-  query: string,
-  limit?: number,
-  source?: ContentSource | "all"
-): Promise<SearchResponse> {
-  const params = new URLSearchParams({ q: query });
-  if (limit) params.set("limit", String(limit));
-  if (source) params.set("source", source);
-  return fetchJSON(`/api/v1/search?${params}`);
 }
 
 export async function deleteVideo(id: string): Promise<void> {

@@ -53,6 +53,30 @@ http_checks() {
   expect_json "$base/api/v1/search?q=Postgres" '.count >= 1' \
     "/api/v1/search finds a fixture by keyword"
   expect_json "$base/api/v1/stats" '.total_count >= 1' "/api/v1/stats counts the rows"
+  expect_json "$base/api/v1/stats" '.unread_count >= 0' "/api/v1/stats counts the unread rows"
+  # The Library's filters. A fresh row is unread only until someone opens it,
+  # so the check is that the filter holds, not that it finds something.
+  expect_json "$base/api/v1/videos?source=all&read=unread" 'all(.videos[]; .read_at == null)' \
+    "/api/v1/videos?read=unread lists no row that was opened"
+  # The fixture rows carry fixed dates, so a window can be empty; the check is
+  # that it is accepted and never wider than the whole list.
+  local everything
+  everything=$(get "$base/api/v1/videos?source=all" | jq -r '.total')
+  expect_json "$base/api/v1/videos?source=all&added=week" ".total >= 0 and .total <= $everything" \
+    "/api/v1/videos?added=week answers with a subset of the list"
+  [[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/api/v1/videos?added=decade")" == 400 ]] ||
+    fail "an unknown added window is not answered with 400"
+  echo "ok   an unknown added window is a 400"
+  # Search with passages: the hit says where the term stands and carries the
+  # passage with the term marked.
+  expect_json "$base/api/v1/search?q=postgres&source=all&passages=3" \
+    '.total_items >= 1 and .term.term == "postgres" and any(.results[]; .passage_count >= 1 and any(.passages[]; any(.parts[]; .match == true)))' \
+    "/api/v1/search?passages= returns marked passages and the term's figures"
+  local hit
+  hit=$(get "$base/api/v1/search?q=postgres&source=all&passages=1" | jq -r '.results[0].id')
+  expect_json "$base/api/v1/videos/$hit/passages?q=postgres" \
+    '.passage_count >= 1 and (.passages | length) == .passage_count' \
+    "/api/v1/videos/{id}/passages lists every passage of one row"
   local id
   id=$(get "$base/api/v1/videos" | jq -r '.videos[0].id')
   expect_json "$base/api/v1/videos/$id" \

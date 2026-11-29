@@ -278,21 +278,6 @@ test("the share target's answer is shown on Today and taken out of the URL", asy
   await expect(page).toHaveURL(/\/$/);
 });
 
-test("the old list lives on at /library with its filters, and leads on to the episode list", async ({ page }) => {
-  await withFeatures(page, { podcasts: true });
-  await page.goto("/library?topic=postgres");
-  await expect(page.getByRole("heading", { name: STRUCTURED })).toBeVisible();
-  await expect(page.getByRole("heading", { name: PROSE })).toHaveCount(0);
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Library" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Podcasts" })).toHaveCount(0);
-  await page.getByRole("link", { name: /Podcast episodes/ }).click();
-  await expect(page).toHaveURL(/\/podcasts$/);
-  await expect(page.getByRole("heading", { name: new RegExp(EPISODE) })).toBeVisible();
-});
-
 test("on a phone the type control and a Filters button stand above the feed, and rows keep a small thumbnail", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await withFeatures(page, { podcasts: true });

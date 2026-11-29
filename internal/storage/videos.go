@@ -74,16 +74,16 @@ type VideoMatch struct {
 }
 
 type VideoStats struct {
-	TotalCount           int            `json:"total_count"`
-	TotalDurationSeconds int64          `json:"total_duration_seconds"`
+	TotalCount           int   `json:"total_count"`
+	TotalDurationSeconds int64 `json:"total_duration_seconds"`
 	// UnreadCount is the finished rows nobody opened yet.
-	UnreadCount          int            `json:"unread_count"`
-	ByStatus             map[string]int `json:"by_status"`
-	BySource             map[string]int `json:"by_source"`
-	ByChannel            []ChannelCount `json:"by_channel"`
-	TopTopics            []TopicCount   `json:"top_topics"`
-	DailyActivity        []DailyCount   `json:"daily_activity"`
-	SummaryTokens        TokenTotals    `json:"summary_tokens"`
+	UnreadCount   int            `json:"unread_count"`
+	ByStatus      map[string]int `json:"by_status"`
+	BySource      map[string]int `json:"by_source"`
+	ByChannel     []ChannelCount `json:"by_channel"`
+	TopTopics     []TopicCount   `json:"top_topics"`
+	DailyActivity []DailyCount   `json:"daily_activity"`
+	SummaryTokens TokenTotals    `json:"summary_tokens"`
 }
 
 // TokenTotals is what the summaries now stored for a user's rows cost to
