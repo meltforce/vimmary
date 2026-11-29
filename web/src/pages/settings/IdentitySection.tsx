@@ -22,6 +22,7 @@ export default function IdentitySection() {
 
   return (
     <Section
+      id="identity"
       title="Identity"
       subtitle={
         auth.enabled
@@ -47,30 +48,15 @@ export default function IdentitySection() {
         label="Podcasts"
         value={podcasts ? "cast2md is configured" : "cast2md is not configured"}
       />
-      <Row label="Appearance">
-        <span className="seg">
+      <Row label={<span id="l-appearance">Appearance</span>} top>
+        <div role="group" aria-labelledby="l-appearance" className="seg">
           {THEMES.map((t) => (
-            <label key={t.value} className="seg-opt">
-              <input
-                type="radio"
-                name="theme"
-                value={t.value}
-                checked={theme === t.value}
-                onChange={() => setTheme(t.value)}
-              />
+            <button key={t.value} type="button" aria-pressed={theme === t.value} onClick={() => setTheme(t.value)}>
               {t.label}
-            </label>
+            </button>
           ))}
-        </span>
-        <p
-          style={{
-            font: "400 12px var(--font-body)",
-            color: "var(--color-neutral-600)",
-            margin: "8px 0 0",
-          }}
-        >
-          Auto follows the system setting. The choice is stored in this browser.
-        </p>
+        </div>
+        <p className="field-hint">Auto follows the system setting. The choice is stored in this browser.</p>
       </Row>
     </Section>
   );

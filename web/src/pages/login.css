@@ -1,0 +1,89 @@
+/* Sign in (design/direction-2/mockups/Login.dc.html). One column, the page
+   head's label, title and heavy rule, then whatever the instance offers. */
+
+.login {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 56px var(--page-pad-x) 80px;
+}
+.login-col { max-width: 420px; }
+.login h1 {
+  margin: 6px 0 0;
+  padding-bottom: 20px;
+  border-bottom: var(--rule-heavy);
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* What happened before the form: a refusal in accent, a sign-out in ink. The
+   icon and the wording say which; the rule's colour only repeats it. */
+.login-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 10px 0 10px 14px;
+  border-left: 2px solid var(--ink);
+  color: var(--ink);
+}
+.login-note.is-error { padding-block: 12px; border-left-color: var(--accent); }
+.login-note > svg { flex: none; margin-top: 2px; }
+.login-note.is-error > svg { color: var(--accent); }
+.login-note p { margin: 0; font-size: 14px; line-height: 1.5; }
+.login-note strong { font-weight: 600; }
+
+.login-oidc {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.login-oidc + .login-oidc { margin-top: 10px; }
+
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 0 20px;
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+
+.login-form { display: flex; flex-direction: column; gap: 16px; }
+.login-form.is-first { margin-top: 24px; }
+.login-field { display: flex; flex-direction: column; gap: 6px; }
+.login-field label { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.login-field .input { min-height: 44px; border-radius: var(--r-control); font-size: 15px; }
+.login-field .input[aria-invalid="true"] { border-width: 1.5px; }
+.login-error { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; color: var(--accent); }
+.login-submit { justify-content: center; min-height: 44px; margin-top: 4px; border-radius: var(--r-field); font-size: 14px; font-weight: 600; }
+.login-submit:disabled { opacity: 0.55; }
+
+.login-handover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.login-handover p { margin: 0; max-width: 34ch; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.login-handover strong { font-weight: 600; }
+
+.login-wait { display: flex; align-items: center; gap: 10px; margin-top: 24px; font-size: 14px; color: var(--ink-2); }
+.login-wait-bar { display: flex; width: 120px; height: 3px; border-radius: 2px; background: var(--fill); overflow: hidden; }
+.login-wait-bar > span { width: 40%; height: 3px; background: var(--ink); }
+.login-loading { margin-top: 24px; }
+
+@media (max-width: 767px) {
+  .login { padding: 32px 20px 48px; }
+  .login h1 { font-size: 40px; }
+}

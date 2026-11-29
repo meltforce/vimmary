@@ -81,6 +81,19 @@ type VideoStats struct {
 	ByChannel            []ChannelCount `json:"by_channel"`
 	TopTopics            []TopicCount   `json:"top_topics"`
 	DailyActivity        []DailyCount   `json:"daily_activity"`
+	SummaryTokens        TokenTotals    `json:"summary_tokens"`
+}
+
+// TokenTotals is what the summaries now stored for a user's rows cost to
+// write: every row's own summary, and every further depth stored for its
+// content. A summary that Resummarize replaced is not in it — only the tokens
+// of the latest write are kept — so this is the cost of what is stored, not
+// of everything ever generated. Content shared with another user counts for
+// each of them, as it does in every other figure.
+type TokenTotals struct {
+	Input     int64 `json:"input"`
+	Output    int64 `json:"output"`
+	Summaries int   `json:"summaries"`
 }
 
 type ChannelCount struct {
@@ -1067,6 +1080,35 @@ func (db *DB) GetStats(ctx context.Context, userID int, source string) (*VideoSt
 		stats.DailyActivity = append(stats.DailyActivity, dc)
 	}
 	rows.Close()
+
+	// Summary tokens. The row's own summary is counted from the row, which an
+	// older image also writes; the depth table adds the levels beside it. The
+	// row's own level is left out of the table's share, because SaveSummary
+	// writes that summary to both places.
+	if err := db.Pool.QueryRow(ctx, `
+		WITH mine AS (
+			SELECT source, external_id, detail_level, COALESCE(summary, '') AS summary,
+			       summary_input_tokens, summary_output_tokens
+			FROM videos
+			WHERE user_id = $1`+srcClause+`
+		), own AS (
+			SELECT COALESCE(SUM(summary_input_tokens), 0) AS input,
+			       COALESCE(SUM(summary_output_tokens), 0) AS output,
+			       COUNT(*) AS n
+			FROM mine WHERE summary <> ''
+		), beside AS (
+			SELECT COALESCE(SUM(s.input_tokens), 0) AS input,
+			       COALESCE(SUM(s.output_tokens), 0) AS output,
+			       COUNT(*) AS n
+			FROM video_summaries s
+			JOIN mine m ON m.source = s.source AND m.external_id = s.external_id
+			WHERE m.summary = '' OR s.level <> m.detail_level
+		)
+		SELECT own.input + beside.input, own.output + beside.output, own.n + beside.n
+		FROM own, beside`,
+		userID, sourceArg).Scan(&stats.SummaryTokens.Input, &stats.SummaryTokens.Output, &stats.SummaryTokens.Summaries); err != nil {
+		return nil, fmt.Errorf("summary tokens: %w", err)
+	}
 
 	if stats.ByChannel == nil {
 		stats.ByChannel = []ChannelCount{}

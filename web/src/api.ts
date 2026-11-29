@@ -163,6 +163,9 @@ export interface VideoStats {
   by_channel: ChannelCount[];
   top_topics: TopicCount[];
   daily_activity: DailyCount[];
+  /** What the summaries now stored cost to write: each row's own, plus every
+   * further depth stored for it. Replaced summaries are not in it. */
+  summary_tokens: { input: number; output: number; summaries: number };
 }
 
 // API functions

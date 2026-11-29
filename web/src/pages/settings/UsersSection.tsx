@@ -1,3 +1,4 @@
+import { WarningIcon } from "../../components/icons.tsx";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -78,14 +79,14 @@ function UserList() {
 
   if (users.error) {
     return (
-      <Section title="Users" subtitle={subtitle}>
-        <SectionError error={users.error as Error} />
+      <Section id="users" title="Users" scope="admin" subtitle={subtitle}>
+        <SectionError error={users.error as Error} onRetry={() => users.refetch()} />
       </Section>
     );
   }
   if (!users.data) {
     return (
-      <Section title="Users" subtitle={subtitle}>
+      <Section id="users" title="Users" scope="admin" subtitle={subtitle}>
         <SectionLoading />
       </Section>
     );
@@ -95,28 +96,37 @@ function UserList() {
   const actionError = update.error ?? savePw.error ?? remove.error;
 
   return (
-    <Section title="Users" subtitle={subtitle}>
+    <Section id="users" title="Users" scope="admin" subtitle={subtitle}>
       {users.data.users.map((u) => {
         const self = u.id === me;
         const disabled = Boolean(u.disabled_at);
         return (
           <Row
             key={u.id}
-            label={u.login}
+            top
+            label={
+              <span className="suser">
+                <span className="suser-login">{u.login}</span>
+                {u.is_admin ? <span className="tag tag-neutral">Admin</span> : null}
+                {self ? <span className="tag tag-outline">You</span> : null}
+                {disabled ? (
+                  <span className="tag tag-outline suser-disabled">
+                    <WarningIcon size={12} />
+                    Disabled
+                  </span>
+                ) : null}
+              </span>
+            }
             value={
-              <span style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                {u.is_admin ? <span className="tag tag-accent">Admin</span> : null}
-                {disabled ? <span className="tag tag-outline">Disabled</span> : null}
-                {self ? <span className="tag tag-neutral">You</span> : null}
-                <span style={{ fontSize: 13, color: "var(--color-text-2)" }}>
-                  {methodsOf(u)} · {u.items} items · last seen {shortDate(u.last_seen)}
-                </span>
+              <span className="srow-meta">
+                {methodsOf(u)} · <span className="mono">{u.items}</span> items · last seen {shortDate(u.last_seen)}
+                {u.id === 1 ? " · built-in, acts for MCP stdio, cannot be deleted" : ""}
               </span>
             }
           >
             {pwFor === u.id ? (
               <form
-                style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginTop: 8 }}
+                className="srow-controls"
                 onSubmit={(e) => {
                   e.preventDefault();
                   savePw.mutate({ id: u.id, password: pw });
@@ -127,17 +137,18 @@ function UserList() {
                   type="password"
                   autoComplete="new-password"
                   placeholder="New password, 12+ characters"
+                  aria-label={`New password for ${u.login}`}
                   value={pw}
                   onChange={(e) => setPw(e.target.value)}
-                  style={{ width: 260 }}
+                  style={{ flex: "1 1 220px", maxWidth: 300 }}
                   autoFocus
                 />
-                <button type="submit" className="btn btn-primary" disabled={!pw || busy}>
+                <button type="submit" className="btn" disabled={!pw || busy}>
                   {savePw.isPending ? "Saving…" : "Save"}
                 </button>
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn"
                   onClick={() => {
                     setPwFor(null);
                     setPw("");
@@ -147,10 +158,10 @@ function UserList() {
                 </button>
               </form>
             ) : (
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+              <div className="srow-controls">
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn"
                   disabled={busy}
                   onClick={() => {
                     savePw.reset();
@@ -164,7 +175,7 @@ function UserList() {
                   <>
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="btn"
                       disabled={busy}
                       onClick={() => update.mutate({ id: u.id, change: { disabled: !disabled } })}
                     >
@@ -172,7 +183,7 @@ function UserList() {
                     </button>
                     <button
                       type="button"
-                      className="btn btn-secondary"
+                      className="btn"
                       disabled={busy}
                       onClick={() => update.mutate({ id: u.id, change: { is_admin: !u.is_admin } })}
                     >
@@ -240,10 +251,12 @@ function CreateUser() {
 
   return (
     <Section
+      id="new-user"
       title="New user"
+      scope="admin"
       subtitle="A password account. The username is also the login shown in vimmary; hand the password over yourself."
     >
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="srow-form">
         <Row label="Username">
           <input
             className="input"
@@ -252,11 +265,11 @@ function CreateUser() {
             spellCheck={false}
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            style={{ maxWidth: 320 }}
+            aria-label="Username"
             required
           />
         </Row>
-        <Row label="Password">
+        <Row label="Password" top>
           <input
             className="input"
             type="password"
@@ -264,7 +277,7 @@ function CreateUser() {
             minLength={12}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            style={{ maxWidth: 320 }}
+            aria-label="Password"
             required
           />
           <p className="field-hint">At least 12 characters.</p>
@@ -302,14 +315,14 @@ function PolicyForm({ providerName }: { providerName: string }) {
   const subtitle = `Who gets an account on a first ${providerName} login. Accounts you create here, and logins already linked, are not affected.`;
   if (policy.error) {
     return (
-      <Section title="New accounts" subtitle={subtitle}>
+      <Section id="new-accounts" title="New accounts" scope="admin" subtitle={subtitle}>
         <SectionError error={policy.error as Error} />
       </Section>
     );
   }
   if (!policy.data) {
     return (
-      <Section title="New accounts" subtitle={subtitle}>
+      <Section id="new-accounts" title="New accounts" scope="admin" subtitle={subtitle}>
         <SectionLoading />
       </Section>
     );
@@ -319,33 +332,32 @@ function PolicyForm({ providerName }: { providerName: string }) {
   const dirty = draft !== null;
 
   return (
-    <Section title="New accounts" subtitle={subtitle}>
-      <Row label="Rule">
-        <span className="seg">
+    <Section id="new-accounts" title="New accounts" scope="admin" subtitle={subtitle}>
+      <Row label={<span id="l-account-rule">Rule</span>}>
+        <div role="group" aria-labelledby="l-account-rule" className="seg">
           {(
             [
               ["closed", "Admin creates accounts"],
               ["oidc_auto", `First ${providerName} login creates one`],
             ] as const
           ).map(([mode, label]) => (
-            <label key={mode} className="seg-opt">
-              <input
-                type="radio"
-                name="account-policy"
-                value={mode}
-                checked={current.mode === mode}
-                onChange={() => setDraft({ ...current, mode })}
-              />
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={current.mode === mode}
+              onClick={() => setDraft({ ...current, mode })}
+            >
               {label}
-            </label>
+            </button>
           ))}
-        </span>
+        </div>
       </Row>
       {current.mode === "oidc_auto" ? (
-        <Row label="Email domains">
+        <Row label="Email domains" top>
           <input
             className="input"
             placeholder="example.com, example.org"
+            aria-label="Email domains"
             value={current.domains}
             onChange={(e) => setDraft({ ...current, domains: e.target.value })}
             style={{ maxWidth: 420 }}

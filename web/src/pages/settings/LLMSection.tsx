@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchLLMSettings, updateLLMSettings } from "../../api.ts";
 import { useIsAdmin } from "../../features.ts";
-import { Row, Section } from "./primitives.tsx";
+import { Hidden, Row, Section } from "./primitives.tsx";
 
 /**
  * The service-wide API keys and the summary provider. They used to come from
@@ -57,26 +57,27 @@ export default function LLMSection() {
       label={label}
       value={
         editing === which ? undefined : configured ? (
-          <span className="mono">••••••••••••</span>
+          <Hidden label="Configured, hidden" />
         ) : (
-          <span style={{ color: "var(--color-neutral-600)" }}>Not configured</span>
+          <span className="srow-absent">Not configured</span>
         )
       }
     >
       {editing === which ? (
-        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+        <div className="srow-controls">
           <input
             type="password"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Paste key"
             className="input"
-            style={{ width: 220 }}
+            aria-label={label}
+            style={{ flex: "1 1 200px", maxWidth: 280 }}
             autoFocus
           />
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn"
             disabled={!draft || save.isPending}
             onClick={() =>
               save.mutate(
@@ -88,7 +89,7 @@ export default function LLMSection() {
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn"
             onClick={() => {
               setEditing(null);
               setDraft("");
@@ -98,10 +99,10 @@ export default function LLMSection() {
           </button>
         </div>
       ) : (
-        <div style={{ display: "flex", gap: 6 }}>
+        <>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn"
             onClick={() => {
               setEditing(which);
               setDraft("");
@@ -112,7 +113,7 @@ export default function LLMSection() {
           {configured && clearable ? (
             <button
               type="button"
-              className="btn btn-danger"
+              className="btn"
               disabled={save.isPending}
               onClick={() =>
                 save.mutate(
@@ -123,15 +124,17 @@ export default function LLMSection() {
               Remove
             </button>
           ) : null}
-        </div>
+        </>
       )}
     </Row>
   );
 
   return (
     <Section
+      id="llm"
       title="LLM providers"
-      subtitle="Service-wide and visible to admins only. The Mistral key also serves podcast transcription, and embeddings when the embedding model is mistral-embed; the Anthropic key may be left empty."
+      scope="admin"
+      subtitle="Service-wide. The Mistral key also serves podcast transcription, and embeddings when the embedding model is mistral-embed; the Anthropic key may be left empty. A key works as soon as it is saved."
     >
       {keyRow("mistral", "Mistral key", llm.mistral_configured, false)}
       {llm.anthropic_gateway ? (
@@ -147,9 +150,10 @@ export default function LLMSection() {
         keyRow("anthropic", "Anthropic key", llm.anthropic_configured, true)
       )}
       <Row label="Embedding model" value={<span className="mono">{llm.embedding_model}</span>} />
-      <Row label="Summary provider">
+      <Row label="Summary provider" top>
         <select
           className="select"
+          aria-label="Summary provider"
           style={{ width: "auto", minWidth: 180 }}
           value={llm.provider}
           disabled={save.isPending}
@@ -158,6 +162,7 @@ export default function LLMSection() {
           {llm.mistral_configured ? <option value="mistral">Mistral</option> : null}
           {llm.anthropic_configured ? <option value="claude">Claude</option> : null}
         </select>
+        <p className="field-hint">Only providers with a key are offered.</p>
         {save.error ? <p className="field-error">{(save.error as Error).message}</p> : null}
       </Row>
     </Section>

@@ -12,7 +12,7 @@ import { CopyButton, Row, Section, SectionError, SectionLoading } from "./primit
  */
 export default function RSSSection() {
   const podcastsEnabled = usePodcastsEnabled();
-  const { data: feed, isLoading, error } = useQuery({
+  const { data: feed, isLoading, error, refetch } = useQuery({
     queryKey: ["settings", "feed"],
     queryFn: fetchFeedInfo,
   });
@@ -31,22 +31,13 @@ export default function RSSSection() {
     : [];
 
   return (
-    <Section title="Feed" subtitle={subtitle}>
+    <Section id="feed" title="Feed" subtitle={subtitle}>
       {isLoading ? <SectionLoading /> : null}
-      {error ? <SectionError error={error as Error} /> : null}
+      {error ? <SectionError error={error as Error} onRetry={() => refetch()} /> : null}
       {variants.map((v) => (
-        <Row key={v.label} label={v.label}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span className="mono" style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {v.url}
-            </span>
-            <CopyButton text={v.url} />
-          </div>
-          {v.hint ? (
-            <p style={{ font: "400 12px var(--font-body)", color: "var(--color-neutral-600)", margin: "6px 0 0" }}>
-              {v.hint}
-            </p>
-          ) : null}
+        <Row key={v.label} label={v.label} value={v.url} mono top={Boolean(v.hint)}>
+          <CopyButton text={v.url} />
+          {v.hint ? <p className="field-hint">{v.hint}</p> : null}
         </Row>
       ))}
     </Section>

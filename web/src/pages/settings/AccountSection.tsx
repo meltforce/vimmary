@@ -70,14 +70,14 @@ export default function AccountSection() {
 
   if (account.error) {
     return (
-      <Section title="Account" subtitle="How you sign in to vimmary.">
-        <SectionError error={account.error as Error} />
+      <Section id="account" title="Account" subtitle="How you sign in to vimmary.">
+        <SectionError error={account.error as Error} onRetry={() => account.refetch()} />
       </Section>
     );
   }
   if (!account.data) {
     return (
-      <Section title="Account" subtitle="How you sign in to vimmary.">
+      <Section id="account" title="Account" subtitle="How you sign in to vimmary.">
         <SectionLoading />
       </Section>
     );
@@ -91,6 +91,7 @@ export default function AccountSection() {
   return (
     <>
       <Section
+        id="account"
         title="Account"
         subtitle={
           method === "tailscale"
@@ -104,10 +105,23 @@ export default function AccountSection() {
           <Row label="Session">
             <button
               type="button"
-              className="btn btn-secondary"
+              className="btn"
               disabled={signOut.isPending}
               onClick={() => signOut.mutate()}
             >
+              <svg
+                width={14}
+                height={14}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />
+              </svg>
               {signOut.isPending ? "Signing out…" : "Sign out"}
             </button>
             {signOut.error ? <p className="field-error">{(signOut.error as Error).message}</p> : null}
@@ -117,6 +131,7 @@ export default function AccountSection() {
 
       {hasPassword ? (
         <Section
+          id="password"
           title="Password"
           subtitle={
             acct.password_username
@@ -130,28 +145,30 @@ export default function AccountSection() {
 
       {hasOIDC ? (
         <Section
+          id="linked"
+          navTitle="Linked logins"
           title={`Linked ${oidcName} logins`}
           subtitle={`Each login listed here signs you in to this account. Linking takes you to ${oidcName} and back.`}
         >
           {acct.identities.length === 0 ? (
-            <Row label="Linked" value={<span style={{ color: "var(--color-neutral-600)" }}>None</span>} />
+            <Row label="Linked" value={<span className="srow-absent">None</span>} />
           ) : (
             acct.identities.map((id) => (
               <Row key={`${id.issuer} ${id.subject}`} label={id.email || id.subject}>
-                <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                  <span style={{ fontSize: 13, color: "var(--color-text-2)" }}>
+                <>
+                  <span className="srow-meta srow-text">
                     Linked {shortDate(id.created_at)} · <span className="mono">{new URL(id.issuer).host}</span>
                   </span>
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn"
                     disabled={!id.can_unlink || unlink.isPending}
                     title={id.can_unlink ? undefined : "This is your only way to sign in."}
                     onClick={() => unlink.mutate({ issuer: id.issuer, subject: id.subject })}
                   >
                     Unlink
                   </button>
-                </div>
+                </>
               </Row>
             ))
           )}
@@ -160,34 +177,35 @@ export default function AccountSection() {
             {/* A form POST rather than fetch: the answer is a redirect to the
                 provider, which only a navigation follows. */}
             <form method="post" action="/account/link-oidc">
-              <button type="submit" className="btn btn-secondary">
+              <button type="submit" className="btn">
                 Link a {oidcName} login
               </button>
             </form>
+            <p className="field-hint">Unlink is unavailable on the last way you can sign in.</p>
           </Row>
         </Section>
       ) : null}
 
-      <Section title="Sessions" subtitle="Every browser signed in to this account. Revoking one signs it out.">
+      <Section id="sessions" title="Sessions" subtitle="Every browser signed in to this account. Revoking one signs it out.">
         {acct.sessions.length === 0 ? (
-          <Row label="Active" value={<span style={{ color: "var(--color-neutral-600)" }}>None</span>} />
+          <Row label="Active" value={<span className="srow-absent">None</span>} />
         ) : (
           acct.sessions.map((s) => (
             <Row key={s.id} label={describeAgent(s.user_agent)}>
-              <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13, color: "var(--color-text-2)" }}>
-                  {s.current ? <span className="tag tag-accent" style={{ marginRight: 8 }}>This browser</span> : null}
+              <>
+                <span className="srow-meta srow-text">
+                  {s.current ? <span className="tag tag-neutral" style={{ marginRight: 8 }}>This browser</span> : null}
                   Last used {when(s.last_used_at)} · <span className="mono">{s.client_ip}</span>
                 </span>
                 <button
                   type="button"
-                  className="btn btn-danger"
+                  className="btn"
                   disabled={revoke.isPending}
                   onClick={() => revoke.mutate(s)}
                 >
                   {s.current ? "Sign out" : "Revoke"}
                 </button>
-              </div>
+              </>
             </Row>
           ))
         )}
@@ -219,7 +237,7 @@ function PasswordChange() {
   };
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} className="srow-form">
       <Row label="Current">
         <input
           className="input"
@@ -227,7 +245,6 @@ function PasswordChange() {
           autoComplete="current-password"
           value={current}
           onChange={(e) => setCurrent(e.target.value)}
-          style={{ maxWidth: 320 }}
           required
         />
       </Row>
@@ -239,7 +256,6 @@ function PasswordChange() {
           minLength={12}
           value={next}
           onChange={(e) => setNext(e.target.value)}
-          style={{ maxWidth: 320 }}
           required
         />
       </Row>
@@ -250,7 +266,6 @@ function PasswordChange() {
           autoComplete="new-password"
           value={repeat}
           onChange={(e) => setRepeat(e.target.value)}
-          style={{ maxWidth: 320 }}
           required
         />
         {mismatch ? <p className="field-error">The passwords do not match.</p> : null}
@@ -258,7 +273,7 @@ function PasswordChange() {
       <Row label="">
         <button
           type="submit"
-          className="btn btn-primary"
+          className="btn"
           disabled={change.isPending || !current || !next || mismatch}
         >
           {change.isPending ? "Saving…" : "Change password"}
