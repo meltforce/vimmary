@@ -368,3 +368,30 @@ export function NoCaptionsIcon(props: Props) {
     </Glyph>
   );
 }
+
+export function ChevronUpIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="m6 15 6-6 6 6" />
+    </Glyph>
+  );
+}
+
+export function XIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Glyph>
+  );
+}
+
+/** Marks the chapter that is playing. */
+export function PauseBarsIcon({ size = 12, className }: Props) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <rect x="3" y="9" width="4" height="12" rx="1" />
+      <rect x="10" y="3" width="4" height="18" rx="1" />
+      <rect x="17" y="12" width="4" height="9" rx="1" />
+    </svg>
+  );
+}

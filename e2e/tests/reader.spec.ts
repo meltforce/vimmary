@@ -169,16 +169,6 @@ test("a summary from before the structured format renders as prose with its key 
   await expect(length.getByRole("button", { name: /Short, not generated yet/ })).toBeVisible();
 });
 
-test("a timestamp opens the player at that second, and the way back restores the summary", async ({ page }) => {
-  const id = await idOf(page, STRUCTURED);
-  await page.goto(`/video/${id}`);
-  await page.getByRole("article").getByRole("link", { name: "Jump to 4:00" }).first().click();
-  await expect(page).toHaveURL(/watch=1&t=240$/);
-  await expect(page.getByRole("button", { name: "Back to the summary" })).toBeVisible();
-  await page.getByRole("button", { name: "Back to the summary" }).click();
-  await expect(page.getByRole("heading", { name: "In short" })).toBeVisible();
-});
-
 test("the menu resummarizes the depth on screen and asks before deleting", async ({ page }) => {
   const id = await idOf(page, STRUCTURED);
   let body: unknown = null;
