@@ -252,7 +252,9 @@ func parseSummaryJSON(text string, duration int) (*Summary, error) {
 		Chapters    []rawChapter      `json:"chapters"`
 		Topics      []string          `json:"topics"`
 		ActionItems []string          `json:"action_items"`
-		References  []string          `json:"references"`
+		People      []Person          `json:"people"`
+		Disagree    []rawDisagreement `json:"disagreements"`
+		References  []Reference       `json:"references"`
 	}
 	if err := json.Unmarshal([]byte(cleaned), &raw); err != nil {
 		// No JSON at all — treat the whole response as the summary text.
@@ -311,7 +313,34 @@ func parseSummaryJSON(text string, duration int) (*Summary, error) {
 		KeyPoints:   points,
 		Chapters:    make([]Chapter, 0, len(raw.Chapters)),
 		ActionItems: sum.ActionItems,
-		References:  raw.References,
+	}
+	for _, p := range raw.People {
+		if name := strings.TrimSpace(p.Name); name != "" {
+			st.People = append(st.People, Person{Name: name, Role: strings.TrimSpace(p.Role)})
+		}
+	}
+	for _, d := range raw.Disagree {
+		// A disagreement needs its question and two sides; anything less is
+		// one person's opinion, which the chapters already carry.
+		dis := Disagreement{Question: strings.TrimSpace(d.Question)}
+		for _, p := range d.Positions {
+			if strings.TrimSpace(p.Speaker) == "" || strings.TrimSpace(p.Position) == "" {
+				continue
+			}
+			dis.Positions = append(dis.Positions, Position{
+				Speaker:   strings.TrimSpace(p.Speaker),
+				Position:  strings.TrimSpace(p.Position),
+				Timestamp: parseTimestamp(p.Timestamp, duration),
+			})
+		}
+		if dis.Question != "" && len(dis.Positions) >= 2 {
+			st.Disagreements = append(st.Disagreements, dis)
+		}
+	}
+	for _, r := range raw.References {
+		if text := strings.TrimSpace(r.Text); text != "" {
+			st.References = append(st.References, Reference{Text: text, Kind: strings.ToLower(strings.TrimSpace(r.Kind))})
+		}
 	}
 	for _, c := range raw.Chapters {
 		if strings.TrimSpace(c.Title) == "" {
@@ -326,6 +355,15 @@ func parseSummaryJSON(text string, duration int) (*Summary, error) {
 	sum.Structured = st
 	sum.Text = st.Markdown()
 	return sum, nil
+}
+
+type rawDisagreement struct {
+	Question  string `json:"question"`
+	Positions []struct {
+		Speaker   string          `json:"speaker"`
+		Position  string          `json:"position"`
+		Timestamp json.RawMessage `json:"timestamp"`
+	} `json:"positions"`
 }
 
 type rawChapter struct {

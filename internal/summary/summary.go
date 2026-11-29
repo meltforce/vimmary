@@ -2,6 +2,7 @@ package summary
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -45,15 +46,64 @@ type Chapter struct {
 	Summary   string `json:"summary"`
 }
 
+// Person is someone who speaks in a conversation, with what they are there
+// as: "Host", "Guest · sleep researcher".
+type Person struct {
+	Name string `json:"name"`
+	Role string `json:"role"`
+}
+
+// Position is what one speaker holds on a question the conversation left
+// open.
+type Position struct {
+	Speaker   string `json:"speaker"`
+	Position  string `json:"position"`
+	Timestamp *int   `json:"timestamp"`
+}
+
+// Disagreement is a question on which the speakers did not come to agree,
+// with each side as that speaker put it.
+type Disagreement struct {
+	Question  string     `json:"question"`
+	Positions []Position `json:"positions"`
+}
+
+// Reference is something the conversation mentioned: a person, book, paper,
+// tool, company or link. Kind is one lowercase word and may be empty.
+type Reference struct {
+	Text string `json:"text"`
+	Kind string `json:"kind,omitempty"`
+}
+
+// UnmarshalJSON also reads a reference stored as a plain string, which is
+// what summaries written before references had a kind carry.
+func (r *Reference) UnmarshalJSON(data []byte) error {
+	var plain string
+	if err := json.Unmarshal(data, &plain); err == nil {
+		*r = Reference{Text: plain}
+		return nil
+	}
+	type alias Reference
+	var obj alias
+	if err := json.Unmarshal(data, &obj); err != nil {
+		return err
+	}
+	*r = Reference(obj)
+	return nil
+}
+
 // Structured is a summary in the format the reading view lays out: what the
 // source says in two or three sentences, the claims with their timestamps, and
-// the source chapter by chapter.
+// the source chapter by chapter. People, Disagreements and References are
+// what a conversation adds; a video summary leaves them empty.
 type Structured struct {
-	InShort     string     `json:"in_short"`
-	KeyPoints   []KeyPoint `json:"key_points"`
-	Chapters    []Chapter  `json:"chapters"`
-	ActionItems []string   `json:"action_items"`
-	References  []string   `json:"references,omitempty"`
+	InShort       string         `json:"in_short"`
+	KeyPoints     []KeyPoint     `json:"key_points"`
+	Chapters      []Chapter      `json:"chapters"`
+	ActionItems   []string       `json:"action_items"`
+	People        []Person       `json:"people,omitempty"`
+	Disagreements []Disagreement `json:"disagreements,omitempty"`
+	References    []Reference    `json:"references,omitempty"`
 }
 
 // Summary holds the generated summary and extracted metadata.
@@ -177,10 +227,29 @@ func (s *Structured) Markdown() string {
 		}
 		return " (" + FormatTimestamp(*t) + ")"
 	}
+	if len(s.People) > 0 {
+		b.WriteString("\n\n## In this conversation\n")
+		for _, p := range s.People {
+			if role := strings.TrimSpace(p.Role); role != "" {
+				fmt.Fprintf(&b, "\n- **%s**, %s", strings.TrimSpace(p.Name), role)
+			} else {
+				fmt.Fprintf(&b, "\n- **%s**", strings.TrimSpace(p.Name))
+			}
+		}
+	}
 	if len(s.KeyPoints) > 0 {
 		b.WriteString("\n\n## Key points\n")
 		for _, k := range s.KeyPoints {
 			fmt.Fprintf(&b, "\n- **%s** %s%s", strings.TrimSpace(k.Claim), strings.TrimSpace(k.Detail), stamp(k.Timestamp))
+		}
+	}
+	if len(s.Disagreements) > 0 {
+		b.WriteString("\n\n## Where they disagree")
+		for _, d := range s.Disagreements {
+			fmt.Fprintf(&b, "\n\n### %s\n", strings.TrimSpace(d.Question))
+			for _, p := range d.Positions {
+				fmt.Fprintf(&b, "\n- **%s:** %s%s", strings.TrimSpace(p.Speaker), strings.TrimSpace(p.Position), stamp(p.Timestamp))
+			}
 		}
 	}
 	retold := false
@@ -205,7 +274,11 @@ func (s *Structured) Markdown() string {
 	if len(s.References) > 0 {
 		b.WriteString("\n\n## References\n")
 		for _, r := range s.References {
-			fmt.Fprintf(&b, "\n- %s", strings.TrimSpace(r))
+			if r.Kind != "" {
+				fmt.Fprintf(&b, "\n- %s (%s)", strings.TrimSpace(r.Text), r.Kind)
+			} else {
+				fmt.Fprintf(&b, "\n- %s", strings.TrimSpace(r.Text))
+			}
 		}
 	}
 	return b.String()

@@ -82,6 +82,9 @@ Data model
 - `content` is NULL for a prose summary: an old row, or a custom prompt still
   in the `{"text": ...}` format. The short depth has no custom prompt
   (`user_prompts` allows `medium` and `deep` only).
+- A conversation's summary also carries `people`, `disagreements` and typed
+  `references` (podcast prompts only). A disagreement is kept only with its
+  question and two sides. A reference stored as a plain string still reads.
 - Timestamps in a summary come from the time markers the prompt gets with
   `transcript_segments`; a podcast or Voxtral transcript has none, and the
   model is told to answer null rather than invent one.

@@ -411,6 +411,43 @@
             ],
             "action_items": [
               "**Schedule a quarterly restore test.** Put the measured duration next to the backup job."
+            ],
+            "people": [
+              {
+                "name": "Mara Lind",
+                "role": "Host"
+              },
+              {
+                "name": "Jonas Keller",
+                "role": "Guest · storage engineer"
+              }
+            ],
+            "disagreements": [
+              {
+                "question": "Do checksums make a restore test unnecessary?",
+                "positions": [
+                  {
+                    "speaker": "Mara Lind",
+                    "position": "Mostly. A verified checksum shows the copy is intact, and that covers the failure she has actually seen.",
+                    "timestamp": null
+                  },
+                  {
+                    "speaker": "Jonas Keller",
+                    "position": "No. A checksum verifies the copy, not the procedure; only a restore shows that someone can bring the service back.",
+                    "timestamp": null
+                  }
+                ]
+              }
+            ],
+            "references": [
+              {
+                "text": "The 3-2-1 backup rule",
+                "kind": "rule"
+              },
+              {
+                "text": "restic",
+                "kind": "tool"
+              }
             ]
           }
         }

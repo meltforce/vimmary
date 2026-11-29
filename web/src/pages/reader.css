@@ -172,7 +172,62 @@ ul.reader-list > li { gap: 14px; }
 .chapter-body blockquote { padding-left: 16px; border-left: 2px solid var(--ink); color: var(--ink); }
 .chapter-body strong { font-weight: 600; color: var(--ink); }
 
-.reader-refs { margin: 8px 0 0; padding-left: 18px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+/* What a conversation adds: who speaks, where they did not agree, what they
+   mentioned (Podcast-Reader.dc.html). */
+.reader-people { margin-top: 32px; }
+.reader-people h2 { margin: 0 0 6px; }
+.reader-people ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 40px; }
+.reader-people li { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.reader-people li > span:last-child { display: flex; flex-direction: column; gap: 1px; }
+.person-initials {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.person-initials.is-first { background: var(--ink); color: var(--on-ink); }
+.person-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.person-role { font-size: 13px; color: var(--ink-muted); }
+.reader-people + .reader-section { margin-top: 40px; }
+
+.reader-disagree > h2 { margin: 0; }
+.disagree-note { margin: 6px 0 0; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.reader-disagree h3 { margin: 20px 0 0; font: 600 16px/1.4 var(--font-ui); letter-spacing: 0; color: var(--ink); }
+.disagree-sides { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 4px; }
+.disagree-sides > div { flex: 1 1 260px; min-width: 0; padding: 14px 0; border-bottom: var(--rule); }
+.disagree-speaker { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; }
+.disagree-speaker > span { font-size: 14px; font-weight: 600; color: var(--ink); }
+.disagree-sides p { margin: 8px 0 0; font: 400 17px/1.6 var(--font-read); color: var(--ink-2); }
+
+.chapter-body blockquote { padding: 2px 0 2px 18px; font-size: 20px; line-height: 1.5; }
+
+.reader-refs { margin: 0; padding: 0; list-style: none; }
+.reader-refs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 0;
+  border-bottom: var(--rule);
+  font-size: 15px;
+  color: var(--ink);
+}
+.reader-refs li > span:first-child { flex: 1 1 240px; }
+.reader-refs strong { font-weight: 600; }
+.ref-kind { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+
+.rail-facts { display: grid; grid-template-columns: auto 1fr; gap: 0 16px; margin: 0; font-size: 14px; }
+.rail-facts dt { padding: 7px 0; border-bottom: var(--rule); color: var(--ink-muted); }
+.rail-facts dd { margin: 0; padding: 7px 0; border-bottom: var(--rule); color: var(--ink); font-variant-numeric: tabular-nums; }
+.rail-facts a { font-weight: 500; color: var(--ink); }
+.rail-facts a:hover { text-decoration: underline; }
 
 /* A summary from before the structured format: the model's own prose. */
 .reader-prose {

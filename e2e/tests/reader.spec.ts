@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures.ts";
+import { test, expect, withFeatures } from "./fixtures.ts";
 
 // The fixture with structured summaries at short and medium, long missing,
 // and a timed transcript; and one that is prose, as rows from before the
@@ -301,4 +301,68 @@ test("related rows are listed in the rail with the topic they share", async ({ p
   const link = rail.getByRole("link", { name: new RegExp(PROSE) });
   await expect(link).toContainText("Fixture Engineering · shares “harness”");
   await expect(link).toHaveAttribute("href", `/video/${other}`);
+});
+
+// ── A conversation ─────────────────────────────────────────────────────────
+
+const EPISODE = "Fixture Weekly 101: Backups that restore";
+
+// The conversation fields are put into the answer here: in CI the database
+// was seeded by the previous image, whose fixture episode has none.
+const conversation = {
+  people: [
+    { name: "Mara Lind", role: "Host" },
+    { name: "Jonas Keller", role: "Guest · storage engineer" },
+  ],
+  disagreements: [
+    {
+      question: "Do checksums make a restore test unnecessary?",
+      positions: [
+        { speaker: "Mara Lind", position: "Mostly. A verified checksum shows the copy is intact.", timestamp: null },
+        { speaker: "Jonas Keller", position: "No. A checksum verifies the copy, not the procedure.", timestamp: null },
+      ],
+    },
+  ],
+  references: [{ text: "restic", kind: "tool" }, { text: "The 3-2-1 backup rule" }],
+};
+
+test("an episode is laid out as a conversation: who speaks, where they disagree, segments, takeaways, mentions", async ({
+  page,
+}) => {
+  // The fixture instance has no cast2md; without the flag the episode route
+  // is not registered.
+  await withFeatures(page, { podcasts: true });
+  const list = await (await page.request.get("/api/v1/videos?source=podcast")).json();
+  const id = list.videos.find((v: { title: string }) => v.title === EPISODE).id;
+  await patchDetail(page, id, (detail) => ({
+    ...detail,
+    structured: { ...(detail.structured as object), ...conversation },
+  }));
+  await page.goto(`/podcast/${id}`);
+
+  const article = page.getByRole("article");
+  await expect(article.getByRole("heading", { name: "In this conversation" })).toBeVisible();
+  await expect(article.getByText("Jonas Keller").first()).toBeVisible();
+  await expect(article.getByText("Guest · storage engineer")).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Where they disagree" })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Do checksums make a restore test unnecessary?" })).toBeVisible();
+  await expect(article.getByText("No. A checksum verifies the copy, not the procedure.")).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Segment by segment" })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Chapter by chapter" })).toHaveCount(0);
+  await expect(article.getByRole("heading", { name: "Takeaways" })).toBeVisible();
+  await expect(article.getByRole("heading", { name: "Mentioned" })).toBeVisible();
+  await expect(article.locator(".reader-refs li").first()).toContainText("restic");
+  await expect(article.locator(".reader-refs li").first()).toContainText("tool");
+  // No timing comes from cast2md, so nothing offers a jump.
+  await expect(article.getByRole("link", { name: /^Jump to/ })).toHaveCount(0);
+
+  const rail = page.getByRole("complementary", { name: "Episode and navigation" });
+  await expect(rail.getByRole("img", { name: "Cover of Fixture Weekly" })).toBeVisible();
+  await expect(rail.getByRole("link", { name: /Play/ })).toHaveCount(0);
+  await expect(rail.getByText("Episode", { exact: true })).toBeVisible();
+  await expect(rail.locator(".rail-facts")).toContainText("Show");
+  await expect(rail.locator(".rail-facts")).toContainText("Fixture Weekly");
+  await expect(rail.locator(".rail-facts")).toContainText("55:20");
+  await expect(rail.getByRole("navigation", { name: "Segments" }).getByRole("link")).toHaveCount(3);
+  await expect(page.getByRole("link", { name: "Listen" })).toHaveAttribute("href", /cast2md\.invalid\/episodes\/fixture-episode-101/);
 });

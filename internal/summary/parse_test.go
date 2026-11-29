@@ -1,6 +1,7 @@
 package summary
 
 import (
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -176,5 +177,83 @@ func TestParseSummaryJSON_TruncatedStructured(t *testing.T) {
 	cut := structuredAnswer[:len(structuredAnswer)/2]
 	if _, err := parseSummaryJSON(cut, 0); !errors.Is(err, errTruncatedJSON) {
 		t.Fatalf("err = %v, want errTruncatedJSON", err)
+	}
+}
+
+const conversationAnswer = `{
+  "in_short": "Sleep is when memory is made.",
+  "key_points": [{"claim": "Deep sleep replays the day.", "detail": "That is what moves it into long-term memory.", "timestamp": null}],
+  "chapters": [{"title": "Sleep is active work", "timestamp": null, "summary": "The brain switches tasks."}],
+  "people": [
+    {"name": "Jana Weber", "role": "Host"},
+    {"name": " Lukas Brandt ", "role": "Guest · sleep researcher"},
+    {"name": "", "role": "dropped: no name"}
+  ],
+  "disagreements": [
+    {"question": "Does REM sleep help you learn facts?", "positions": [
+      {"speaker": "Lukas Brandt", "position": "Yes, indirectly.", "timestamp": null},
+      {"speaker": "Jana Weber", "position": "Not measurably.", "timestamp": "49:05"}
+    ]},
+    {"question": "One-sided", "positions": [{"speaker": "Jana Weber", "position": "Only her view."}]},
+    {"question": "", "positions": []}
+  ],
+  "references": [
+    {"text": "Matthew Walker, Why We Sleep", "kind": "Book"},
+    "A study given as a plain string",
+    {"text": " ", "kind": "paper"}
+  ],
+  "action_items": [],
+  "topics": ["sleep"]
+}`
+
+// What a conversation adds to the format: who speaks, where they did not
+// agree, and what they mentioned.
+func TestParseSummaryJSON_Conversation(t *testing.T) {
+	sum, err := parseSummaryJSON(conversationAnswer, 4000)
+	if err != nil {
+		t.Fatalf("parseSummaryJSON: %v", err)
+	}
+	st := sum.Structured
+	if st == nil {
+		t.Fatal("Structured is nil")
+	}
+	if len(st.People) != 2 || st.People[1].Name != "Lukas Brandt" || st.People[1].Role != "Guest · sleep researcher" {
+		t.Errorf("people = %+v, want the two with a name, trimmed", st.People)
+	}
+	// One side alone is an opinion, not a disagreement.
+	if len(st.Disagreements) != 1 || len(st.Disagreements[0].Positions) != 2 {
+		t.Fatalf("disagreements = %+v, want the one with two sides", st.Disagreements)
+	}
+	if ts := st.Disagreements[0].Positions[1].Timestamp; ts == nil || *ts != 2945 {
+		t.Errorf("position timestamp = %v, want 2945", ts)
+	}
+	if ts := st.Disagreements[0].Positions[0].Timestamp; ts != nil {
+		t.Errorf("null timestamp = %d, want nil", *ts)
+	}
+	if len(st.References) != 2 || st.References[0].Kind != "book" || st.References[1] != (Reference{Text: "A study given as a plain string"}) {
+		t.Errorf("references = %+v, want the kind lowercased and the plain string kept", st.References)
+	}
+	for _, want := range []string{
+		"## In this conversation",
+		"- **Lukas Brandt**, Guest · sleep researcher",
+		"## Where they disagree",
+		"### Does REM sleep help you learn facts?",
+		"- **Jana Weber:** Not measurably. (49:05)",
+		"- Matthew Walker, Why We Sleep (book)",
+	} {
+		if !strings.Contains(sum.Text, want) {
+			t.Errorf("markdown is missing %q:\n%s", want, sum.Text)
+		}
+	}
+}
+
+// A summary stored before references had a kind carries them as strings.
+func TestReference_ReadsAStoredString(t *testing.T) {
+	var st Structured
+	if err := json.Unmarshal([]byte(`{"in_short":"x","references":["Old style",{"text":"New style","kind":"tool"}]}`), &st); err != nil {
+		t.Fatal(err)
+	}
+	if len(st.References) != 2 || st.References[0].Text != "Old style" || st.References[1].Kind != "tool" {
+		t.Errorf("references = %+v", st.References)
 	}
 }

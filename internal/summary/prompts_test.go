@@ -50,6 +50,19 @@ func TestBuiltInPromptsAskForTheStructuredFormat(t *testing.T) {
 	if !strings.Contains(DefaultPromptFor("podcast", "deep"), `"references"`) {
 		t.Error("podcast deep prompt should ask for references")
 	}
+	// Who speaks and where they disagree belongs to every depth of a
+	// conversation, and to no video summary.
+	for _, level := range Levels {
+		podcast, video := DefaultPromptFor("podcast", level), DefaultPromptFor("youtube", level)
+		for _, field := range []string{`"people"`, `"disagreements"`} {
+			if !strings.Contains(podcast, field) {
+				t.Errorf("podcast/%s prompt is missing %s", level, field)
+			}
+			if strings.Contains(video, field) {
+				t.Errorf("youtube/%s prompt asks for %s", level, field)
+			}
+		}
+	}
 	if strings.Contains(DefaultPromptFor("youtube", "deep"), `"references"`) {
 		t.Error("video prompts carry no references field")
 	}
