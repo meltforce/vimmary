@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Reading view (phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; -webkit-font-smoothing: antialiased">
+
+<header style="position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 4px; padding: 8px 12px 8px 20px; background: #F4F3EF; border-bottom: 1px solid #E2E0D9">
+<a href="Mobile-Today.dc.html" style="margin-right: auto; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<a href="Search.dc.html" aria-label="Search summaries and transcripts" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></a>
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; margin-left: 2px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</header>
+
+<main style="flex: 1; box-sizing: border-box; padding: 8px 20px 40px">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<a href="Mobile-Today.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding-right: 8px; font-size: 14px; color: #5F5D57; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Today</a>
+<div style="position: relative">
+<sc-if value="{{ menuClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" aria-controls="reader-menu" aria-label="More: copy Markdown, YouTube, Karakeep, resummarize, delete" onClick="{{ toggleMenu }}" style="width: 44px; height: 44px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#1A1917"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg></button></sc-if>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" aria-controls="reader-menu" aria-label="Close menu" onClick="{{ toggleMenu }}" style="width: 44px; height: 44px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+<div id="reader-menu" role="menu" aria-label="Summary actions" style="position: absolute; right: 0; top: 52px; z-index: 20; width: 260px; box-sizing: border-box; padding: 6px; background: #FFFFFF; border: 1px solid #D5D2C9; border-radius: 12px; box-shadow: 0 12px 32px rgba(26,25,23,0.18)">
+<button type="button" role="menuitem" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #1A1917; font-size: 15px; font-weight: 500; text-align: left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy Markdown</button>
+<a href="#" role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 8px; color: #1A1917; font-size: 15px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg>Open on YouTube</a>
+<a href="#" role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 8px; color: #1A1917; font-size: 15px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"></path></svg>Open in Karakeep</a>
+<div aria-hidden="true" style="height: 1px; margin: 6px 8px; background: #E2E0D9"></div>
+<a href="Overlays.dc.html" role="menuitem" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 8px; color: #1A1917; font-size: 15px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 5v6h-6"></path></svg><span style="flex: 1">Resummarize…</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">Medium</span></a>
+<button type="button" role="menuitem" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #C4321A; font-size: 15px; font-weight: 500; text-align: left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Delete…</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 13px; color: #5F5D57">
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span>
+<a href="Channels.dc.html" style="display: flex; align-items: center; min-height: 32px; font-weight: 600; color: #1A1917; text-decoration: none">Sarah Simionescu</a>
+<span aria-hidden="true">·</span><span>Video</span><span aria-hidden="true">·</span><span>Nov 29</span><span aria-hidden="true">·</span><span>7 min</span>
+</div>
+
+<h1 style="margin: 10px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em">I reverse engineered Grok Bot, Muse, Instinct and more, here is everything I learned.</h1>
+
+<div style="margin-top: 20px">
+<a href="Reader-Player.dc.html" aria-label="Play video with the transcript following along" style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border-radius: 12px; background: #1A1917; text-decoration: none">
+<span style="position: absolute; left: 12px; top: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #A8A59C">video thumbnail</span>
+<span aria-hidden="true" style="width: 52px; height: 52px; border-radius: 50%; background: #C4321A; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M7 4v16l14-8z"></path></svg></span>
+<span style="position: absolute; right: 10px; bottom: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 4px">7:16</span>
+</a>
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #5F5D57">Plays here with the transcript following along.</p>
+</div>
+
+<div style="margin-top: 24px; padding-top: 20px; border-top: 2px solid #1A1917">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div role="group" aria-label="Summary length" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-if value="{{ shortOn }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ pickShort }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Short</button></sc-if>
+<sc-if value="{{ shortOff }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ pickShort }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button></sc-if>
+<sc-if value="{{ medOn }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="true" onClick="{{ pickMedium }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Medium</button></sc-if>
+<sc-if value="{{ medOff }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="false" onClick="{{ pickMedium }}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Medium</button></sc-if>
+<sc-if value="{{ longMissing }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" aria-label="Long, not generated yet. Selecting it generates it." onClick="{{ pickLong }}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Long</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1; color: #5F5D57">not generated</span></button></sc-if>
+<sc-if value="{{ longBusyOn }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" aria-label="Long, generating" onClick="{{ pickLong }}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 13px; font-weight: 600">Long</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1; color: #A8A59C">generating</span></button></sc-if>
+<sc-if value="{{ longBusyOff }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="false" aria-label="Long, generating" onClick="{{ pickLong }}" style="height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="font-size: 13px; font-weight: 500">Long</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1; color: #5F5D57">generating</span></button></sc-if>
+</div>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; text-align: right">{{ readTime }}</span>
+</div>
+
+<sc-if value="{{ pending }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin-top: 14px; padding-bottom: 14px; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #1A1917"><span>Generating the long summary</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57">summarizing</span></div>
+<div aria-hidden="true" style="height: 4px; margin: 10px 0 8px; border-radius: 2px; background: #E7E5DE; overflow: hidden"><div style="width: 38%; height: 4px; border-radius: 2px; background: #1A1917"></div></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5F5D57">Medium stays here until Long is ready. Once generated, Long is kept and switching to it is instant.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ showChapters }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 16px; border-top: 1px solid #E2E0D9; border-bottom: 1px solid #E2E0D9">
+<sc-if value="{{ tocClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" aria-controls="toc" onClick="{{ toggleToc }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0; background: transparent; color: #1A1917; text-align: left"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Chapters</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">8</span><span style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: #33312D">From chatbot to agent</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></button></sc-if>
+<sc-if value="{{ tocOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" aria-controls="toc" onClick="{{ toggleToc }}" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0; border: 0; background: transparent; color: #1A1917; text-align: left"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Chapters</span><span style="flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">8</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg></button>
+<nav id="toc" aria-label="Chapters" style="padding-bottom: 12px">
+<ol style="margin: 0; padding: 0; list-style: none; border-left: 1px solid #D5D2C9">
+<li><a href="#ch-01" aria-current="true" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; margin-left: -1px; border-left: 2px solid #C4321A; font-size: 15px; font-weight: 600; color: #1A1917; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57">0:00</span>From chatbot to agent</a></li>
+<li><a href="#ch-02" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">0:52</span>The harness</a></li>
+<li><a href="#ch-03" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">1:30</span>Three tool types</a></li>
+<li><a href="#ch-04" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">2:25</span>Auth for many apps</a></li>
+<li><a href="#ch-05" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3:10</span>Channels</a></li>
+<li><a href="#ch-06" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">4:00</span>Memory</a></li>
+<li><a href="#ch-07" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">5:35</span>Proactivity</a></li>
+<li><a href="#ch-08" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; font-size: 15px; color: #33312D; text-decoration: none"><span style="flex: none; width: 34px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">6:20</span>Permissions</a></li>
+</ol>
+</nav>
+</sc-if>
+</div>
+</sc-if>
+
+<article>
+
+<section aria-labelledby="short" style="margin-top: 24px">
+<h2 id="short" style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C4321A">In short</h2>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 22px; line-height: 1.42; letter-spacing: -0.01em; color: #1A1917">An always-on bot is an LLM in a loop with a harness around it: context plus tools. The video walks through the tool types, channels, memory, proactivity and permissions that popular open- and closed-source agents share.</p>
+</section>
+
+<section aria-labelledby="keys" style="margin-top: 36px">
+<h2 id="keys" style="margin: 0 0 4px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Key points</h2>
+<ol style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Chat becomes an agent by looping.</strong> Output goes back into the model until it emits a stop token.</p>
+<button type="button" aria-label="Jump to 0:00" style="flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>0:00</button>
+</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">The harness is context management plus tools.</strong> Everything the model sees is context.</p>
+<button type="button" aria-label="Jump to 0:52" style="flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>0:52</button>
+</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Popular bots combine three tool types.</strong> Terminal or sandbox, browser, and direct API access via MCP or CLI, which is fastest.</p>
+<button type="button" aria-label="Jump to 1:30" style="flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>1:30</button>
+</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Proactivity is scheduling.</strong> Cron-style wake-ups or events make a bot act without being asked.</p>
+<button type="button" aria-label="Jump to 5:35" style="flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>5:35</button>
+</li>
+</ol>
+</section>
+
+<sc-if value="{{ showChapters }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="chap" style="margin-top: 40px">
+<h2 id="chap" style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Chapter by chapter</h2>
+
+<div id="ch-01" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">01</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">From chatbot to agent</h3><button type="button" aria-label="Jump to 0:00" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0:00</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">The core is an LLM. Feeding output back into the next prompt gives you chat; looping until the model emits a stop token gives you an agent.</p>
+</div>
+</div>
+
+<div id="ch-02" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">02</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">The harness</h3><button type="button" aria-label="Jump to 0:52" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0:52</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Context management plus tools is what is called the harness.</p>
+</div>
+</div>
+
+<div id="ch-03" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">03</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Three tool types</h3><button type="button" aria-label="Jump to 1:30" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">1:30</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">A terminal, local or a sandbox such as E2B or exe.dev, lets the agent do almost anything. A browser is slower because it has to load and iterate on pages. Direct API access through MCP or CLI is fastest.</p>
+</div>
+</div>
+
+<div id="ch-04" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">04</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Auth for many apps</h3><button type="button" aria-label="Jump to 2:25" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">2:25</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Composio handles auth for 1,700+ apps and uses search and execute [chapter text continues].</p>
+</div>
+</div>
+
+<div id="ch-05" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">05</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Channels</h3><button type="button" aria-label="Jump to 3:10" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">3:10</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Channels like iMessage (Photon Spectrum, Linq) and CopilotKit [chapter text continues].</p>
+</div>
+</div>
+
+<div id="ch-06" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">06</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Memory</h3><button type="button" aria-label="Jump to 4:00" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">4:00</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Memory combines auto-loaded context with search tools. OpenClaw's memory uses files such as SOUL.md, IDENTITY.md and USER.md.</p>
+</div>
+</div>
+
+<div id="ch-07" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">07</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Proactivity</h3><button type="button" aria-label="Jump to 5:35" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">5:35</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Proactivity comes from cron-style scheduled wake-ups or events.</p>
+</div>
+</div>
+
+<div id="ch-08" style="display: flex; gap: 12px; padding-top: 24px">
+<span aria-hidden="true" style="flex: none; width: 22px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 11px">08</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin-bottom: 4px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Permissions</h3><button type="button" aria-label="Jump to 6:20" style="display: flex; align-items: center; height: 40px; padding: 0 4px; border: 0; background: transparent; color: #1A1917"><span style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">6:20</span></button></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Permissions can be limited with sandboxed accounts and OAuth scopes.</p>
+</div>
+</div>
+</section>
+</sc-if>
+
+<footer style="margin-top: 40px; padding-top: 14px; border-top: 1px solid #E2E0D9; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; color: #5F5D57">Medium · claude-sonnet-5-5 · 3.0k in / 1.5k out · Nov 29, 07:28</span>
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: transparent; color: #1A1917; font-size: 14px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 5v6h-6"></path></svg>Resummarize Medium</a>
+</footer>
+</article>
+
+<div style="margin-top: 40px">
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Topics</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="Library.dc.html" style="display: flex; align-items: center; min-height: 36px; box-sizing: border-box; font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 12px; text-decoration: none">ai agents</a>
+<a href="Library.dc.html" style="display: flex; align-items: center; min-height: 36px; box-sizing: border-box; font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 12px; text-decoration: none">automation</a>
+<a href="Library.dc.html" style="display: flex; align-items: center; min-height: 36px; box-sizing: border-box; font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 12px; text-decoration: none">open-source</a>
+</div>
+</div>
+
+<div style="margin-top: 32px">
+<h2 style="margin: 0 0 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Related in your library</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li><a href="Mobile-Reader.dc.html" style="display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none"><span style="font-size: 15px; font-weight: 500; line-height: 1.35; color: #1A1917">[Related summary title]</span><span style="font-size: 12px; color: #5F5D57">[Channel] · shares “harness”</span></a></li>
+<li><a href="Mobile-Reader.dc.html" style="display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none"><span style="font-size: 15px; font-weight: 500; line-height: 1.35; color: #1A1917">[Related summary title]</span><span style="font-size: 12px; color: #5F5D57">[Channel] · shares “MCP”</span></a></li>
+</ul>
+</div>
+
+</div>
+</main>
+
+<nav aria-label="Main" style="position: sticky; bottom: 0; z-index: 10; display: flex; box-sizing: border-box; padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); background: #F4F3EF; border-top: 1px solid #D5D2C9">
+<a href="Mobile-Today.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; font-size: 12px; font-weight: 500; color: #4A4843; text-decoration: none"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 8px; color: #4A4843"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg></span>Today</a>
+<a href="Mobile-Inbox.dc.html" aria-label="Inbox, 7 new" style="position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; font-size: 12px; font-weight: 500; color: #4A4843; text-decoration: none"><span aria-hidden="true" style="position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 8px; color: #4A4843"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5h5l1.5 2.5h4l1.5-2.5h5"></path><path d="M5.5 5h13l2 8.5V19a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-5.5z"></path></svg><span style="position: absolute; top: -2px; right: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px; border: 2px solid #F4F3EF">7</span></span>Inbox</a>
+<a href="Library.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; font-size: 12px; font-weight: 500; color: #4A4843; text-decoration: none"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 8px; color: #4A4843"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="4.5" height="16" rx="1"></rect><rect x="10" y="4" width="4.5" height="16" rx="1"></rect><path d="M16.5 6.2l3.4-1 3 13.6-3.4 1z"></path></svg></span>Library</a>
+<a href="Channels.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; font-size: 12px; font-weight: 500; color: #4A4843; text-decoration: none"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 8px; color: #4A4843"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"></circle><path d="M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"></path></svg></span>Channels</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { depth: 'medium', longPending: false, tocOpen: false, menuOpen: false };
+  }
+  renderVals() {
+    var s = this.state || {};
+    var depth = s.depth || 'medium';
+    var pending = !!s.longPending;
+    var toc = !!s.tocOpen;
+    var menu = !!s.menuOpen;
+    var self = this;
+    return {
+      shortOn: depth === 'short', shortOff: depth !== 'short',
+      medOn: depth === 'medium', medOff: depth !== 'medium',
+      longMissing: !pending,
+      longBusyOn: pending && depth === 'long',
+      longBusyOff: pending && depth !== 'long',
+      pending: pending,
+      pickShort: function () { self.setState({ depth: 'short' }); },
+      pickMedium: function () { self.setState({ depth: 'medium' }); },
+      pickLong: function () { self.setState({ depth: 'long', longPending: true }); },
+      showChapters: depth !== 'short',
+      readTime: depth === 'short' ? '1 min read' : '2 min read',
+      tocOpen: toc, tocClosed: !toc,
+      toggleToc: function () { self.setState({ tocOpen: !toc }); },
+      menuOpen: menu, menuClosed: !menu,
+      toggleMenu: function () { self.setState({ menuOpen: !menu }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

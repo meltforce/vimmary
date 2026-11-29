@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Podcasts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Library</a>
+<a href="Channels.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D9; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 24px clamp(20px, 4vw, 56px) 80px">
+
+<a href="Channels.dc.html" style="display: inline-flex; align-items: center; gap: 4px; min-height: 36px; font-size: 13px; font-weight: 500; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Channels</a>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 6px; padding-bottom: 20px; border-bottom: 2px solid #1A1917">
+<div>
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Shows from cast2md</div>
+<h1 style="margin: 6px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Podcasts</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; color: #4A4843">
+<span>4 subscribed</span>
+<span>3 more in cast2md</span>
+<a href="#row-lage" style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>1 poll failed</a>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">62 episodes · 48 h</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; margin-top: 28px">
+
+<div style="flex: 999 1 560px; min-width: 0">
+
+<form aria-labelledby="h-subscribe" style="padding-bottom: 28px; border-bottom: 1px solid #D5D2C9">
+<h2 id="h-subscribe" style="margin: 0 0 14px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">Subscribe to a show</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px">
+<label style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #1A1917">Show in cast2md
+<select style="height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit">
+<option>Darknet Diaries · 22 of 160 transcribed</option>
+<option>Acquired · 5 of 220 transcribed</option>
+<option>The Changelog · 0 of 610 transcribed</option>
+</select>
+</label>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span id="l-depth-new" style="font-size: 13px; font-weight: 500; color: #1A1917">Summary depth</span>
+<div role="group" aria-labelledby="l-depth-new" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="false" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button>
+<button type="button" aria-pressed="true" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Medium</button>
+<button type="button" aria-pressed="false" style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Long</button>
+</div>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #1A1917">Summarize now
+<select style="height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit">
+<option>none</option>
+<option>last 1</option>
+<option>last 3</option>
+<option selected>last 5</option>
+<option>last 10</option>
+<option>last 25</option>
+</select>
+</label>
+<button type="submit" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Subscribe</button>
+</div>
+<p style="margin: 12px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: #5F5D57">Only shows cast2md already has are listed; a new feed is added in cast2md first. Subscribing summarizes the chosen number of recent episodes now and takes the newest of them as the watermark, so later polls start after it.</p>
+</form>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 36px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Subscribed · 4<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<ul style="margin: 0; padding: 0; list-style: none">
+
+<li style="display: flex; gap: 20px; padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Tiefenschärfe cover" style="flex: none; width: 72px; height: 72px; border-radius: 8px; background: #C4321A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px">
+<div style="min-width: 0">
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Library.dc.html" style="color: #1A1917; text-decoration: none">Tiefenschärfe</a></h3>
+<div style="margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">148 of 212 transcribed in cast2md · 31 summarized here · polled Nov 29, 07:15</div>
+</div>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unsubscribe</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span id="l-depth-tief" style="font-size: 12px; color: #5F5D57">Depth</span>
+<div role="group" aria-labelledby="l-depth-tief" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button>
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Medium</button>
+<button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Long</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5F5D57">On subscribe
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option>none</option><option>last 1</option><option>last 3</option><option selected>last 5</option><option>last 10</option><option>last 25</option></select>
+</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px">
+<label style="display: flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Backfill size</span>
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select>
+</label>
+<button type="button" title="Summarize the newest completed episodes without moving the watermark" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<span aria-hidden="true" style="width: 1px; height: 22px; margin: 0 6px; background: #D5D2C9"></span>
+<button type="button" onClick="{{ askSummarize }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">148</span></button>
+<button type="button" onClick="{{ askTranscribe }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">64</span></button>
+</div>
+<p style="display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #4A4843"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Backfill: 3 queued · 2 skipped</p>
+<sc-if value="{{ showSummarize }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Confirm summarize all" style="margin-top: 14px; padding: 4px 0 4px 16px; border-left: 2px solid #1A1917">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1A1917">Summarize the whole feed?</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #33312D">148 episodes have a transcript in cast2md. Each one costs a model call.</p>
+<div style="display: flex; gap: 8px; margin-top: 10px">
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Go ahead</button>
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Cancel</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ showTranscribe }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Confirm transcribe all" style="margin-top: 14px; padding: 4px 0 4px 16px; border-left: 2px solid #1A1917">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #1A1917">Transcribe the whole feed?</p>
+<p style="margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: #33312D">cast2md downloads and transcribes 64 episodes. They arrive here as they finish.</p>
+<div style="display: flex; gap: 8px; margin-top: 10px">
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Go ahead</button>
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Cancel</button>
+</div>
+</div>
+</sc-if>
+</div>
+</li>
+
+<li id="row-lage" style="display: flex; gap: 20px; padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Lage der Nation cover" style="flex: none; width: 72px; height: 72px; border-radius: 8px; background: #1A1917; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px">
+<div style="min-width: 0">
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Library.dc.html" style="color: #1A1917; text-decoration: none">Lage der Nation</a></h3>
+<div style="margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">96 of 410 transcribed in cast2md · 18 summarized here · polled Nov 29, 06:45</div>
+</div>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unsubscribe</button>
+</div>
+<p style="display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: #1A1917"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg><span><span style="font-weight: 600">Last poll failed:</span> cast2md answered 502 Bad Gateway. The poller tries again next interval.</span></p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span id="l-depth-lage" style="font-size: 12px; color: #5F5D57">Depth</span>
+<div role="group" aria-labelledby="l-depth-lage" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button>
+<button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Medium</button>
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Long</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5F5D57">On subscribe
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option>none</option><option>last 1</option><option selected>last 3</option><option>last 5</option><option>last 10</option><option>last 25</option></select>
+</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px">
+<label style="display: flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Backfill size</span>
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select>
+</label>
+<button type="button" title="Summarize the newest completed episodes without moving the watermark" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<span aria-hidden="true" style="width: 1px; height: 22px; margin: 0 6px; background: #D5D2C9"></span>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">96</span></button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">314</span></button>
+</div>
+</div>
+</li>
+
+<li style="display: flex; gap: 20px; padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Logbuch:Netzpolitik cover" style="flex: none; width: 72px; height: 72px; border-radius: 8px; background: #1A1917; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px">
+<div style="min-width: 0">
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Library.dc.html" style="color: #1A1917; text-decoration: none">Logbuch:Netzpolitik</a></h3>
+<div style="margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">12 of 380 transcribed in cast2md · 0 summarized here · never polled</div>
+</div>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unsubscribe</button>
+</div>
+<p style="display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: #4A4843"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span>The first poll has not completed. The poller retries within a poll interval.</span></p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span id="l-depth-logbuch" style="font-size: 12px; color: #5F5D57">Depth</span>
+<div role="group" aria-labelledby="l-depth-logbuch" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button>
+<button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Medium</button>
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Long</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5F5D57">On subscribe
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option>none</option><option selected>last 1</option><option>last 3</option><option>last 5</option><option>last 10</option><option>last 25</option></select>
+</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px">
+<label style="display: flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Backfill size</span>
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select>
+</label>
+<button type="button" title="Summarize the newest completed episodes without moving the watermark" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<span aria-hidden="true" style="width: 1px; height: 22px; margin: 0 6px; background: #D5D2C9"></span>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">12</span></button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">368</span></button>
+</div>
+</div>
+</li>
+
+<li style="display: flex; gap: 20px; padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Hard Fork cover" style="flex: none; width: 72px; height: 72px; border-radius: 8px; background: #1A1917; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px">
+<div style="min-width: 0">
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Library.dc.html" style="color: #1A1917; text-decoration: none">Hard Fork</a></h3>
+<div style="margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">41 of 41 transcribed in cast2md · 13 summarized here · polled Nov 29, 07:15</div>
+</div>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unsubscribe</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span id="l-depth-fork" style="font-size: 12px; color: #5F5D57">Depth</span>
+<div role="group" aria-labelledby="l-depth-fork" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Short</button>
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Medium</button>
+<button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Long</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 12px; color: #5F5D57">On subscribe
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>none</option><option>last 1</option><option>last 3</option><option>last 5</option><option>last 10</option><option>last 25</option></select>
+</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px">
+<label style="display: flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Backfill size</span>
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select>
+</label>
+<button type="button" title="Summarize the newest completed episodes without moving the watermark" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<span aria-hidden="true" style="width: 1px; height: 22px; margin: 0 6px; background: #D5D2C9"></span>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">41</span></button>
+<button type="button" disabled title="cast2md has transcribed every episode" style="height: 36px; padding: 0 14px; border: 1px solid #E2E0D9; border-radius: 8px; background: transparent; color: #8A877F; font-size: 13px; font-weight: 500; cursor: default">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0</span></button>
+</div>
+</div>
+</li>
+
+</ul>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 40px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">In cast2md, not subscribed · 3<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<ul style="margin: 0; padding: 0; list-style: none">
+
+<li style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Darknet Diaries cover" style="flex: none; width: 48px; height: 48px; border-radius: 8px; background: #4A4843; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 600; color: #1A1917">Darknet Diaries</div>
+<div style="margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">22 of 160 transcribed in cast2md · 0 summarized here</div>
+<details open style="margin-top: 10px">
+<summary style="display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 500; color: #1A1917; cursor: pointer">Summarize without subscribing</summary>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px">
+<label style="display: flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Backfill size</span>
+<select style="height: 36px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-family: inherit"><option selected>last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select>
+</label>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">22</span></button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">138</span></button>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: #5F5D57">Transcribed episodes reach vimmary only through the poll of a subscribed show.</p>
+</details>
+</div>
+<button type="button" style="flex: none; align-self: flex-start; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Subscribe</button>
+</li>
+
+<li style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="Acquired cover" style="flex: none; width: 48px; height: 48px; border-radius: 8px; background: #4A4843; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 600; color: #1A1917">Acquired</div>
+<div style="margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">5 of 220 transcribed in cast2md · 0 summarized here</div>
+<details style="margin-top: 6px">
+<summary style="display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 500; color: #1A1917; cursor: pointer">Summarize without subscribing</summary>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px">
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill last 5</button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all 5</button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all 215</button>
+</div>
+</details>
+</div>
+<button type="button" style="flex: none; align-self: flex-start; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Subscribe</button>
+</li>
+
+<li style="display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<div role="img" aria-label="The Changelog cover" style="flex: none; width: 48px; height: 48px; border-radius: 8px; background: #4A4843; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 15px; font-weight: 600; color: #1A1917">The Changelog</div>
+<div style="margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">0 of 610 transcribed in cast2md · 0 summarized here</div>
+<details style="margin-top: 6px">
+<summary style="display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 500; color: #1A1917; cursor: pointer">Summarize without subscribing</summary>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px">
+<button type="button" disabled style="height: 36px; padding: 0 14px; border: 1px solid #E2E0D9; border-radius: 8px; background: transparent; color: #8A877F; font-size: 13px; font-weight: 500; cursor: default">Summarize all 0</button>
+<button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all 610</button>
+</div>
+</details>
+</div>
+<button type="button" style="flex: none; align-self: flex-start; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Subscribe</button>
+</li>
+
+</ul>
+</div>
+
+<aside aria-label="About podcasts" style="flex: 1 1 240px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+<div>
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Episodes</h2>
+<dl style="display: flex; gap: 28px; margin: 0">
+<div><dt style="font-size: 12px; color: #5F5D57">summarized</dt><dd style="margin: 4px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 24px; font-weight: 600; color: #1A1917">62</dd></div>
+<div><dt style="font-size: 12px; color: #5F5D57">runtime</dt><dd style="margin: 4px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 24px; font-weight: 600; color: #1A1917">48 h</dd></div>
+</dl>
+<a href="Library.dc.html" style="display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 500; text-decoration: none">All episodes in the Library</a>
+</div>
+
+<div>
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Atom feed</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A4843">Episode summaries only. The token in the URL is the only access control.</p>
+<a href="Settings.dc.html" style="display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 500; text-decoration: none">Open the podcast feed</a>
+</div>
+
+<div>
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">How it works</h2>
+<ul style="margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: #33312D">
+<li style="padding: 8px 0; border-top: 1px solid #E2E0D9">cast2md transcribes; vimmary summarizes what it has finished and never downloads audio.</li>
+<li style="padding: 8px 0; border-top: 1px solid #E2E0D9">A subscribed show is polled; each episode past the watermark is summarized at the show's depth.</li>
+<li style="padding: 8px 0; border-top: 1px solid #E2E0D9"><span style="font-weight: 600">Backfill</span> and <span style="font-weight: 600">Summarize all</span> never move the watermark.</li>
+<li style="padding: 8px 0; border-top: 1px solid #E2E0D9"><span style="font-weight: 600">Transcribe all</span> is the one action that makes cast2md work. Its results arrive through the poll.</li>
+<li style="padding: 8px 0; border-top: 1px solid #E2E0D9; border-bottom: 1px solid #E2E0D9">cast2md's “Summarize in vimmary” button opens the episode handoff below.</li>
+</ul>
+</div>
+
+</aside>
+</div>
+
+<section aria-labelledby="h-handoff" style="margin-top: 64px; padding-top: 20px; border-top: 2px solid #1A1917">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Episode handoff · /podcasts/new?episode=…</div>
+<p style="margin: 8px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: #5F5D57">A separate route, opened from cast2md. An episode summarized before opens its summary instead of this page.</p>
+
+<div style="max-width: 760px; margin-top: 28px">
+<div style="display: flex; flex-wrap: wrap; gap: 20px 24px; align-items: flex-start">
+<div role="img" aria-label="Tiefenschärfe cover" style="flex: none; width: 96px; height: 96px; border-radius: 8px; background: #C4321A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="flex: 1 1 360px; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; color: #5F5D57"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C4321A">New summary</span><span aria-hidden="true">·</span><span style="font-weight: 600; color: #1A1917">Tiefenschärfe</span><span aria-hidden="true">·</span><span>1 h 04 min</span><span aria-hidden="true">·</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">2026-11-28</span></div>
+<h2 style="margin: 8px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; color: #1A1917">Episode 113: What dreams are for</h2>
+</div>
+<a href="#cast2md-episode" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none; box-sizing: border-box">Open in cast2md<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path></svg></a>
+</div>
+
+<div style="margin-top: 28px; padding-top: 22px; border-top: 1px solid #E2E0D9">
+<span id="l-depth-episode" style="display: block; font-size: 13px; font-weight: 500; color: #1A1917">Summary depth</span>
+<div role="group" aria-labelledby="l-depth-episode" style="display: inline-flex; margin-top: 8px; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<button type="button" aria-pressed="false" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Short</button>
+<button type="button" aria-pressed="true" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Medium</button>
+<button type="button" aria-pressed="false" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">Long</button>
+</div>
+<p style="margin: 10px 0 0; max-width: 62ch; font-size: 13px; line-height: 1.5; color: #5F5D57">Medium is the service default. A longer summary costs more tokens and takes longer; a three-hour episode is worth the difference, a twenty-minute one usually is not.</p>
+<button type="button" style="margin-top: 18px; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Summarize this episode</button>
+</div>
+
+<div style="margin-top: 22px; padding: 4px 0 4px 16px; border-left: 2px solid #1A1917">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">If cast2md is not done</div>
+<p style="display: flex; align-items: flex-start; gap: 8px; margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: #1A1917"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 3px"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg><span>cast2md has not finished transcribing this episode (status: <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px">transcribing</span>). Come back once it is done. Depth and the summarize button are hidden in this state.</span></p>
+</div>
+
+<section aria-labelledby="h-fromfeed" style="margin-top: 36px">
+<h3 id="h-fromfeed" style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">From the feed</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.6; color: #33312D">Why do we dream at all? This episode follows the research from Freud's couch to the sleep lab: what REM sleep does to emotional memories, why nightmares cluster under stress, and what lucid dreamers have taught researchers about the sleeping brain.</p>
+</section>
+</div>
+</section>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { confirm: null };
+  }
+  renderVals() {
+    var confirm = (this.state && this.state.confirm) || null;
+    var self = this;
+    return {
+      showSummarize: confirm === 'summarize',
+      showTranscribe: confirm === 'transcribe',
+      askSummarize: function () { self.setState({ confirm: 'summarize' }); },
+      askTranscribe: function () { self.setState({ confirm: 'transcribe' }); },
+      closeConfirm: function () { self.setState({ confirm: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

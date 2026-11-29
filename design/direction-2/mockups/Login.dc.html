@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 56px clamp(20px, 4vw, 56px) 80px">
+
+<div style="display: flex; flex-wrap: wrap; gap: 56px 96px; align-items: flex-start">
+
+<div style="flex: 1 1 360px; max-width: 420px; min-width: 0">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">vimmary.meltrocker.net</div>
+<h1 style="margin: 6px 0 0; padding-bottom: 20px; border-bottom: 2px solid #1A1917; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Sign in</h1>
+
+<div role="alert" style="display: flex; align-items: flex-start; gap: 10px; margin-top: 24px; padding: 12px 0 12px 14px; border-left: 2px solid #C4321A">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C4321A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #1A1917"><strong style="font-weight: 600">Sign-in failed.</strong> The sign-in provider refused the request.</p>
+</div>
+
+<a href="Main.dc.html" style="box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; margin-top: 24px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"></path></svg>Sign in with tsidp</a>
+
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 14px; margin: 28px 0 20px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57"><span style="flex: 1; height: 1px; background: #D5D2C9"></span>or with a password<span style="flex: 1; height: 1px; background: #D5D2C9"></span></div>
+
+<form style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="login-username" style="font-size: 13px; font-weight: 600; color: #4A4843">Username</label>
+<input id="login-username" autocomplete="username" autocapitalize="none" spellcheck="false" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 15px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="login-password" style="font-size: 13px; font-weight: 600; color: #4A4843">Password</label>
+<input id="login-password" type="password" autocomplete="current-password" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 15px">
+</div>
+<button type="submit" disabled="disabled" style="height: 44px; margin-top: 4px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-weight: 600; opacity: 0.55">Sign in</button>
+</form>
+
+</div>
+
+<aside aria-label="Other states of this page" style="flex: 1 1 320px; max-width: 520px; min-width: 0">
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Other states<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<div style="padding: 20px 0; border-bottom: 1px solid #E2E0D9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Wrong password · under the field</div>
+<div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px; max-width: 360px">
+<label for="s-pw" style="font-size: 13px; font-weight: 600; color: #4A4843">Password</label>
+<input id="s-pw" type="password" value="hunter2hunter" aria-invalid="true" aria-describedby="s-pw-err" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border: 1.5px solid #C4321A; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 15px">
+<p id="s-pw-err" role="alert" style="display: flex; align-items: center; gap: 6px; margin: 2px 0 0; font-size: 13px; color: #C4321A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16v.5"></path></svg>Wrong username or password.</p>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Also: “This account is disabled or has no access.” (403) · “Too many failed attempts. Wait a few minutes and try again.” (429)</p>
+</div>
+
+<div style="padding: 20px 0; border-bottom: 1px solid #E2E0D9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">After sign-out</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 0 10px 14px; border-left: 2px solid #1A1917">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>
+<p style="margin: 0; font-size: 14px; color: #1A1917">You are signed out.</p>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">The page then waits for a click, even with tsidp as the only method, so the provider does not sign the browser straight back in.</p>
+</div>
+
+<div style="padding: 20px 0; border-bottom: 1px solid #E2E0D9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Already signed in</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px">
+<p style="margin: 0; font-size: 14px; color: #1A1917">Signed in as <strong style="font-weight: 600">alex</strong>.</p>
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Continue</a>
+</div>
+</div>
+
+<div style="padding: 20px 0; border-bottom: 1px solid #E2E0D9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">No login configured</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px">
+<p style="margin: 0; max-width: 34ch; font-size: 14px; line-height: 1.5; color: #1A1917">This instance has no login. It identifies you through Tailscale.</p>
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none">Open vimmary</a>
+</div>
+</div>
+
+<div style="padding: 20px 0; border-bottom: 1px solid #E2E0D9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">tsidp is the only method</div>
+<div aria-busy="true" style="display: flex; align-items: center; gap: 10px; margin-top: 12px">
+<span aria-hidden="true" style="width: 120px; height: 3px; border-radius: 2px; background: #E7E5DE; overflow: hidden; display: flex"><span style="width: 40%; height: 3px; background: #1A1917"></span></span>
+<span style="font-size: 14px; color: #33312D">Taking you to tsidp…</span>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">No form is drawn: the page hands over to the provider at once. It stays on this page only with an error code or after sign-out, and then shows the tsidp button alone.</p>
+</div>
+
+<div style="padding: 20px 0">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Provider error messages</div>
+<ul style="margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: #33312D">
+<li><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">invalid_state</span> The sign-in took too long or was started in another tab. Try again.</li>
+<li><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">oidc_unavailable</span> The sign-in provider cannot be reached right now.</li>
+<li><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">oidc_failed</span> The sign-in provider's answer could not be verified. Try again.</li>
+<li><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">no_account</span> There is no vimmary account for this login, or it is disabled. Ask the admin for access.</li>
+<li><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">identity_in_use</span> That login is already linked to another vimmary account.</li>
+</ul>
+</div>
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

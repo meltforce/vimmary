@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Search</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Library</a>
+<a href="Channels.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #1A1917; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" value="harness" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 80px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #1A1917">
+<div>
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Search · summaries and transcripts</div>
+<h1 style="margin: 6px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">“harness”</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; color: #4A4843">
+<span style="font-weight: 600; color: #1A1917">14 items · 37 passages</span>
+<span>11 by keyword, 3 by meaning</span>
+<a href="Library.dc.html" style="font-weight: 500; text-decoration: none">Clear search</a>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; margin-top: 8px">
+
+<div style="flex: 999 1 560px; min-width: 0">
+
+<sc-if value="{{ showVideos }}" hint-placeholder-val="{{ true }}">
+<article style="padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 120px; height: 68px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">7:16</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: #5F5D57"><span><span style="font-weight: 600; color: #1A1917">Sarah Simionescu</span> · Video · Nov 29</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4A4843">summary + transcript · 9 passages</span></div>
+<h2 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Reader.dc.html" style="color: #1A1917; text-decoration: none">I reverse engineered Grok Bot, Muse, Instinct and more, here is everything I learned.</a></h2>
+</div>
+</div>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader.dc.html" aria-label="Open the summary at In short" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"></path><path d="M9 9h6M9 13h6"></path></svg>Read</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · In short</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">An always-on bot is an LLM in a loop with a <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> around it: context plus tools.</p>
+</div>
+</li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 0:52" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>0:52</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · Chapter 02 · The <span style="color: #1A1917">harness</span></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">The <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> decides what the model sees on each turn and which tools it may call; the model itself stays interchangeable.</p>
+</div>
+</li>
+</sc-if>
+<sc-if value="{{ showTranscript }}" hint-placeholder-val="{{ true }}">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 0:58" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>0:58</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… so what I call the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> is basically the context window plus every tool you hand the model …”</p>
+</div>
+</li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 3:12" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>3:12</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… Telegram, Slack, email, it does not matter, every channel plugs into the same <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> …”</p>
+</div>
+</li>
+</sc-if>
+</ol>
+<button type="button" aria-expanded="false" style="margin-top: 4px; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">5 more passages in this video</button>
+</article>
+
+<article style="padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 120px; height: 68px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">42:18</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: #5F5D57"><span><span style="font-weight: 600; color: #1A1917">AI Engineer</span> · Video · Nov 20</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4A4843">summary + transcript · 7 passages</span></div>
+<h2 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Reader.dc.html" style="color: #1A1917; text-decoration: none">Building eval harnesses for coding agents</a></h2>
+</div>
+</div>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 6:40" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>6:40</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · Key point</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">An eval <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> pins model, prompt and tool versions, so a score change can be traced to one cause.</p>
+</div>
+</li>
+</sc-if>
+<sc-if value="{{ showTranscript }}" hint-placeholder-val="{{ true }}">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 12:05" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>12:05</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… we run the same <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark>es in CI and on a laptop, and the numbers have to match to the second decimal …”</p>
+</div>
+</li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 27:30" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>27:30</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… if the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> lets the agent see the test file, you are grading memory, not reasoning …”</p>
+</div>
+</li>
+</sc-if>
+</ol>
+<button type="button" aria-expanded="false" style="margin-top: 4px; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">4 more passages in this video</button>
+</article>
+
+<sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+<article style="padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 120px; height: 68px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">18:02</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: #5F5D57"><span><span style="font-weight: 600; color: #1A1917">AI News &amp; Strategy</span> · Video · Nov 14</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4A4843">summary · 2 passages</span></div>
+<h2 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Reader.dc.html" style="color: #1A1917; text-decoration: none">Why the harness matters more than the model</a></h2>
+</div>
+</div>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 2:15" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>2:15</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · Key point</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">Two products on the same model differ by up to 30 points on agent benchmarks; the gap comes from the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark>.</p>
+</div>
+</li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader-Player.dc.html" aria-label="Play from 9:48" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>9:48</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · Chapter 04 · Where vendors compete</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">As base models converge, vendors compete on the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark>: context management, tool design and recovery from failed steps.</p>
+</div>
+</li>
+</ol>
+</article>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ showPodcasts }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ showTranscript }}" hint-placeholder-val="{{ true }}">
+<article style="padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div role="img" aria-label="Podcast cover" style="flex: none; position: relative; width: 120px; height: 68px; border-radius: 8px; overflow: hidden; background: #1A1917"><div aria-hidden="true" style="position: absolute; left: -12px; top: -38px; width: 144px; height: 144px; overflow: hidden; background: #2E4A62; filter: blur(12px) saturate(1.1) brightness(0.72)"><span style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span></div><div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 68px; height: 68px; overflow: hidden; background: #2E4A62; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" style="position: relative"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: #5F5D57"><span><span style="font-weight: 600; color: #1A1917">Latent Space</span> · Podcast · 1 h 04 min · Nov 6</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4A4843">transcript only · 4 passages</span></div>
+<h2 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Podcast-Reader.dc.html" style="color: #1A1917; text-decoration: none">Episode 98: Agents in production, one year in</a></h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #4A4843">The summary does not use the word; the episode says it at these points.</p>
+</div>
+</div>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Podcast-Reader.dc.html" aria-label="Play from 38:12" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>38:12</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> retries a failed tool call twice and then hands the error back to the model as text …”</p>
+</div>
+</li>
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Podcast-Reader.dc.html" aria-label="Play from 51:40" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>51:40</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Transcript</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">“… we threw away the <mark style="background: transparent; color: #1A1917; font-weight: 600; box-shadow: inset 0 -2px 0 #C4321A">harness</mark> twice before it held up under real traffic …”</p>
+</div>
+</li>
+</ol>
+<button type="button" aria-expanded="false" style="margin-top: 4px; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">2 more passages in this episode</button>
+</article>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ showVideos }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ showSummary }}" hint-placeholder-val="{{ true }}">
+<article style="padding: 24px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; gap: 18px; align-items: flex-start">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 120px; height: 68px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">24:50</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: #5F5D57"><span><span style="font-weight: 600; color: #1A1917">AI Engineer</span> · Video · Oct 3</span><span style="display: inline-flex; align-items: center; gap: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4A4843"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h4l3-7 4 14 3-7h2"></path></svg>related by meaning</span></div>
+<h2 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em"><a href="Reader.dc.html" style="color: #1A1917; text-decoration: none">Context engineering: what goes into the window, and why</a></h2>
+</div>
+</div>
+<ol style="list-style: none; margin: 14px 0 0; padding: 0">
+<li style="display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E2E0D9">
+<div style="flex: none; width: 76px"><a href="Reader.dc.html" aria-label="Open the summary" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"></path><path d="M9 9h6M9 13h6"></path></svg>Read</a></div>
+<div style="flex: 1; min-width: 0">
+<div style="margin-bottom: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F5D57">Summary · In short · no exact match</div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.55; color: #33312D">What an agent can do depends on what is in its context at each step. The talk sorts instructions, retrieved documents, tool results and memory by how long each should stay in the window.</p>
+</div>
+</li>
+</ol>
+</article>
+</sc-if>
+</sc-if>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">5 of 14 items</span>
+<button type="button" style="margin-left: auto; height: 40px; padding: 0 18px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Show 9 more items</button>
+</div>
+</div>
+
+<aside aria-label="Search filters" style="flex: 1 1 240px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 28px; padding-top: 24px">
+
+<section aria-labelledby="term-title" style="border-top: 2px solid #1A1917; padding-top: 14px">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">In your library</div>
+<h2 id="term-title" style="margin: 6px 0 12px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">harness</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 13px">
+<dt style="color: #4A4843">In summaries</dt><dd style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">8 items · 11</dd>
+<dt style="color: #4A4843">In transcripts</dt><dd style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">9 items · 26</dd>
+<dt style="color: #4A4843">By meaning only</dt><dd style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">3 items</dd>
+<dt style="color: #4A4843">First seen</dt><dd style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">Sep 3, 2026</dd>
+<dt style="color: #4A4843">Most from</dt><dd style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">AI Engineer · 5</dd>
+</dl>
+<div style="margin: 18px 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Often next to</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 13px; text-decoration: none">agent loop</a>
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 13px; text-decoration: none">context window</a>
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 13px; text-decoration: none">tool calls</a>
+<a href="Search.dc.html" style="display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 13px; text-decoration: none">evals</a>
+</div>
+<div style="margin: 18px 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Topics of the matches</div>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li><a href="Library.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 34px; font-size: 14px; color: #1A1917; text-decoration: none"><span>ai agents</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">9</span></a></li>
+<li><a href="Library.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 34px; font-size: 14px; color: #1A1917; text-decoration: none"><span>ai tools</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">5</span></a></li>
+<li><a href="Library.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 34px; font-size: 14px; color: #1A1917; text-decoration: none"><span>automation</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">4</span></a></li>
+</ul>
+</section>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Matched in</h2>
+<div role="group" aria-label="Matched in" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ whereSegs }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Type</h2>
+<div role="group" aria-label="Type" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ typeSegs }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Order</h2>
+<div role="group" aria-label="Order" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ sortSegs }}" as="s" hint-placeholder-count="2">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Channels in the results</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span><span style="flex: 1">AI Engineer</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">5</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span><span style="flex: 1">AI News &amp; Strategy</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span><span style="flex: 1">Sarah Simionescu</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 6px; background: #33312D; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">L</span><span style="flex: 1">Latent Space</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">2</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span><span style="flex: 1">Techlore</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">1</span></button></li>
+</ul>
+</div>
+
+<p style="margin: 0; padding-top: 14px; border-top: 1px solid #E2E0D9; font-size: 12px; line-height: 1.5; color: #5F5D57">Keyword search reads titles, channels, topics, summaries and transcripts. Search by meaning compares the query with each summary, so its hits can contain no exact passage.</p>
+
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2150}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { where: 'all', type: 'all', sort: 'relevance' };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    function seg(key, def, opts) {
+      var cur = st[key] || def;
+      return opts.map(function (o) {
+        return {
+          label: o[1],
+          active: cur === o[0],
+          inactive: cur !== o[0],
+          pick: function () { var n = Object.assign({}, self.state); n[key] = o[0]; self.setState(n); }
+        };
+      });
+    }
+    var where = st.where || 'all';
+    var type = st.type || 'all';
+    return {
+      whereSegs: seg('where', 'all', [['all', 'All'], ['summary', 'Summary'], ['transcript', 'Transcript']]),
+      typeSegs: seg('type', 'all', [['all', 'All'], ['video', 'Videos'], ['podcast', 'Podcasts']]),
+      sortSegs: seg('sort', 'relevance', [['relevance', 'Relevance'], ['newest', 'Newest']]),
+      showSummary: where !== 'transcript',
+      showTranscript: where !== 'summary',
+      showVideos: type !== 'podcast',
+      showPodcasts: type !== 'video'
+    };
+  }
+}
+</script>
+</body>
+</html>

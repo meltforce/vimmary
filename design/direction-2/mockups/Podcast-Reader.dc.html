@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Podcast reader</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Library</a>
+<a href="Channels.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D9; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 28px clamp(20px, 4vw, 56px) 80px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; color: #5F5D57">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; min-height: 36px; color: #5F5D57; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>Today</a>
+<span aria-hidden="true">/</span>
+<span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 5px; background: #C4321A; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span>
+<a href="Podcasts.dc.html" style="font-weight: 600; color: #1A1917; text-decoration: none">Tiefenschärfe</a>
+<span aria-hidden="true">·</span><span>Podcast</span><span aria-hidden="true">·</span><span>Episode 112</span><span aria-hidden="true">·</span><span>Nov 27</span><span aria-hidden="true">·</span><span>1 h 12 min</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<button type="button" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy Markdown</button>
+<a href="#" target="_blank" rel="noopener noreferrer" aria-label="Listen at the source" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg>Listen</a>
+<a href="Overlays.dc.html" aria-label="More: resummarize, delete" style="width: 36px; height: 36px; box-sizing: border-box; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#1A1917"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg></a>
+</div>
+</div>
+
+<h1 style="margin: 18px 0 0; max-width: 920px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.08; font-weight: 700; letter-spacing: -0.025em">Episode 112: Why we learn in our sleep</h1>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 64px; align-items: flex-start; margin-top: 32px; padding-top: 28px; border-top: 2px solid #1A1917">
+
+<article style="flex: 999 1 540px; min-width: 0; max-width: 740px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<div role="group" aria-label="Summary length" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ segments }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button>
+</sc-if>
+<sc-if value="{{ s.stored }}" hint-placeholder-val="{{ true }}">
+<button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button>
+</sc-if>
+<sc-if value="{{ s.missing }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="false" aria-label="Short, not generated yet. Picking it generates a short summary." onClick="{{ s.pick }}" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"></circle><path d="M12 8v8M8 12h8"></path></svg></button>
+</sc-if>
+<sc-if value="{{ s.busy }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-pressed="false" aria-busy="true" aria-label="Short, generating" style="display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 14px; border: 0; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">{{ s.label }}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg></button>
+</sc-if>
+</sc-for>
+</div>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">{{ readTime }}</span>
+</div>
+<sc-if value="{{ hintMissing }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 10px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #5F5D57">Short: not generated. Picking it writes one (about 30 s). Medium and Long are stored and switch instantly.</p>
+</sc-if>
+<sc-if value="{{ generating }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin-top: 12px; max-width: 480px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="flex: 1; height: 4px; border-radius: 999px; background: #E7E5DE; overflow: hidden; display: flex"><span style="width: 30%; background: #1A1917; border-radius: 999px"></span></span>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">Generating Short · 0:09</span>
+</div>
+<p style="margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #5F5D57">The current depth stays here meanwhile. Short opens when it is done and is kept afterwards.</p>
+</div>
+</sc-if>
+
+<section aria-labelledby="short" style="margin-top: 28px">
+<h2 id="short" style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C4321A">In short</h2>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 24px; line-height: 1.42; letter-spacing: -0.01em; color: #1A1917">Host Jana Weber talks with sleep researcher Lukas Brandt about why the brain needs sleep to keep what it learned. Brandt argues that deep sleep replays and stores the day's memories; on whether REM sleep helps with facts, the two end without agreeing.</p>
+</section>
+
+<section aria-labelledby="people" style="margin-top: 32px">
+<h2 id="people" style="margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">In this conversation</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 40px">
+<li style="display: flex; align-items: center; gap: 12px; min-height: 48px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">JW</span><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; color: #1A1917">Jana Weber</span><span style="font-size: 13px; color: #5F5D57">Host</span></span></li>
+<li style="display: flex; align-items: center; gap: 12px; min-height: 48px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">LB</span><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; color: #1A1917">Lukas Brandt</span><span style="font-size: 13px; color: #5F5D57">Guest · sleep researcher, [institution]</span></span></li>
+</ul>
+</section>
+
+<section aria-labelledby="keys" style="margin-top: 36px">
+<h2 id="keys" style="margin: 0 0 6px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Key points</h2>
+<ol style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Sleep is when memories are stored.</strong> Brandt describes deep sleep as the phase in which the hippocampus replays the day and hands it to the cortex.</p>
+<a href="#player-mode" aria-label="Jump to 9:15" style="flex: none; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>9:15</a>
+</li>
+<li style="display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">A nap after learning beats more revision.</strong> Brandt cites studies in which 90 minutes of sleep after learning kept more than 90 minutes of going over the material.</p>
+<a href="#player-mode" aria-label="Jump to 18:31" style="flex: none; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>18:31</a>
+</li>
+<li style="display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Trackers estimate sleep stages.</strong> Asked by Weber, Brandt says wrist devices infer stages from movement and heart rate and are only roughly right.</p>
+<a href="#player-mode" aria-label="Jump to 33:05" style="flex: none; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>33:05</a>
+</li>
+<li style="display: flex; gap: 16px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<p style="flex: 1; margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">REM sleep's role for facts is disputed.</strong> Brandt links REM sleep to emotional memory; Weber cites work that finds little effect on recall of facts.</p>
+<a href="#player-mode" aria-label="Jump to 47:20" style="flex: none; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none"><svg aria-hidden="true" width="9" height="9" viewBox="0 0 24 24" fill="#C4321A"><path d="M6 3.5v17l15-8.5z"></path></svg>47:20</a>
+</li>
+</ol>
+</section>
+
+<section aria-labelledby="disagree" style="margin-top: 48px">
+<h2 id="disagree" style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Where they disagree</h2>
+<p style="margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">Left open in the episode.</p>
+<h3 style="margin: 20px 0 0; font-size: 16px; line-height: 1.4; font-weight: 600; color: #1A1917">Does REM sleep help you learn facts?</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 4px">
+<div style="flex: 1 1 260px; min-width: 0; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #1A1917">Lukas Brandt</span><a href="#player-mode" aria-label="Jump to 47:20" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">47:20</a></div>
+<p style="margin: 8px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.6; color: #33312D">Yes, indirectly. REM sleep reorganises what deep sleep stored and links it to what you already know, so facts become easier to use.</p>
+</div>
+<div style="flex: 1 1 260px; min-width: 0; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #1A1917">Jana Weber</span><a href="#player-mode" aria-label="Jump to 49:05" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">49:05</a></div>
+<p style="margin: 8px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 17px; line-height: 1.6; color: #33312D">Not measurably. In the studies she cites, suppressing REM sleep left recall of word lists unchanged; she reads that as no effect on facts.</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="segs" style="margin-top: 48px">
+<h2 id="segs" style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Segment by segment</h2>
+<p style="margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">Divided where the subject changes. Intro, sponsor reads and outro are left out.</p>
+
+<div id="seg-01" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">01</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Sleep is active work</h3><a href="#player-mode" aria-label="Jump to 2:30" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">2:30</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Brandt opens with the claim that the sleeping brain is not idle: it switches from taking in information to sorting it. Weber asks how anyone can tell, and Brandt explains EEG recordings and the slow waves that mark deep sleep.</p>
+<sc-if value="{{ isLong }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 12px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">He names the three phases the episode keeps returning to: light sleep, deep or slow-wave sleep, and REM sleep, which repeat in cycles of about ninety minutes.</p>
+</sc-if>
+</div>
+</div>
+
+<div id="seg-02" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">02</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Replay in deep sleep</h3><a href="#player-mode" aria-label="Jump to 9:15" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">9:15</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">In deep sleep the hippocampus replays recent experiences and the cortex stores them for the long term. Brandt describes rat experiments in which the same place cells fire during sleep in the order they fired in the maze.</p>
+<blockquote style="margin: 16px 0 0; padding: 2px 0 2px 18px; border-left: 2px solid #1A1917">
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 20px; line-height: 1.5; color: #1A1917">“The brain does not switch off at night. It switches tasks.”</p>
+<footer style="margin-top: 6px; font-size: 13px; color: #5F5D57">Lukas Brandt · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">11:42</span></footer>
+</blockquote>
+</div>
+</div>
+
+<div id="seg-03" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">03</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">Naps and exam prep</h3><a href="#player-mode" aria-label="Jump to 17:40" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">17:40</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Weber turns to practice: does the night before an exam matter more than the last hour of revision? Brandt says yes for material already learned and cites nap studies. The effect is largest for facts and word lists, smaller for motor skills.</p>
+<sc-if value="{{ isLong }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 12px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">For motor skills such as piano practice, Brandt says the gain shows up after a night's sleep rather than directly after practice. Weber asks whether that holds for older learners; Brandt says the effect shrinks with age but remains.</p>
+</sc-if>
+</div>
+</div>
+
+<div id="seg-04" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">04</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">What trackers measure</h3><a href="#player-mode" aria-label="Jump to 31:50" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">31:50</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Weber reads out her own tracker's sleep stages. Brandt explains that wrist devices infer stages from movement and heart rate, and that only an EEG measures them. He finds the total sleep time useful and the stage percentages unreliable.</p>
+</div>
+</div>
+
+<div id="seg-05" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">05</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">The REM dispute</h3><a href="#player-mode" aria-label="Jump to 44:10" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">44:10</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Brandt links REM sleep to emotional memory and to connecting new material with old. Weber cites studies in which suppressing REM sleep with medication left recall of word lists unchanged. Neither changes position.</p>
+<sc-if value="{{ isLong }}" hint-placeholder-val="{{ true }}">
+<p style="margin: 12px 0 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Brandt objects that those studies measure recall the next morning, not whether the material can be applied weeks later. Weber answers that this is a hypothesis, not a finding.</p>
+</sc-if>
+</div>
+</div>
+
+<div id="seg-06" style="display: flex; gap: 18px; padding-top: 28px">
+<span aria-hidden="true" style="flex: none; width: 28px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: #C4321A; padding-top: 4px">06</span>
+<div style="flex: 1; min-width: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px"><h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em">What to change tonight</h3><a href="#player-mode" aria-label="Jump to 58:30" style="display: flex; align-items: center; height: 26px; padding: 0 8px; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; text-decoration: none">58:30</a></div>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 18px; line-height: 1.65; color: #33312D">Both agree on regular sleep times over catching up at the weekend, and on keeping the last hours before bed for review rather than new material.</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="take" style="margin-top: 48px">
+<h2 id="take" style="margin: 0 0 6px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Takeaways</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 4px"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Sleep on what you learned.</strong> Review hard material in the evening, not at the expense of the night.</p></li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 4px"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Keep regular sleep times.</strong> Brandt rates regularity above hours caught up at the weekend.</p></li>
+<li style="display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 4px"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33312D"><strong style="font-weight: 600; color: #1A1917">Read tracker stages as estimates.</strong> Use the total sleep time; treat the split into stages loosely.</p></li>
+</ul>
+</section>
+
+<sc-if value="{{ isLong }}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="refs" style="margin-top: 48px">
+<h2 id="refs" style="margin: 0 0 6px; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.015em">Mentioned</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #E2E0D9"><span style="flex: 1 1 240px; font-size: 15px; color: #1A1917">Matthew Walker, <em style="font-style: normal; font-weight: 600">Why We Sleep</em></span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">book</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #E2E0D9"><span style="flex: 1 1 240px; font-size: 15px; color: #1A1917">[Study on REM suppression and word-list recall]</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">paper</span></li>
+<li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid #E2E0D9"><span style="flex: 1 1 240px; font-size: 15px; color: #1A1917">Oura Ring, Apple Watch</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">devices</span></li>
+</ul>
+</section>
+</sc-if>
+
+<footer style="margin-top: 48px; padding-top: 16px; border-top: 1px solid #E2E0D9; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.6; color: #5F5D57">{{ genInfo }}</span>
+<a href="Overlays.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid #D5D2C9; border-radius: 8px; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none">Resummarize</a>
+</footer>
+</article>
+
+<aside aria-label="Episode and navigation" style="flex: 1 1 280px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+
+<div>
+<a href="#player-mode" aria-label="Play the episode here, with the transcript following along" style="position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9; border-radius: 12px; background: #1A1917; text-decoration: none">
+<span aria-hidden="true" style="position: absolute; inset: -20%; background: #C4321A; display: flex; align-items: center; justify-content: center; filter: blur(18px) saturate(1.15) brightness(0.8)"><svg width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+<span role="img" aria-label="Tiefenschärfe cover" style="position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); aspect-ratio: 1 / 1; background: #C4321A; display: flex; align-items: flex-start; justify-content: flex-start"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" stroke-linecap="round" style="margin: 14px"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+<span aria-hidden="true" style="position: relative; width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="#C4321A"><path d="M7 4v16l14-8z"></path></svg></span>
+<span style="position: absolute; right: 10px; bottom: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 4px">1:12:04</span>
+</a>
+<p style="margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #5F5D57">Plays here with the transcript following along.</p>
+<a href="#player-mode" style="display: inline-flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 2px; font-size: 13px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"></path></svg>Transcript<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57">11,840 words</span></a>
+</div>
+
+<div>
+<h2 style="margin: 0 0 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Episode</h2>
+<dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 16px; font-size: 14px">
+<dt style="padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #5F5D57">Show</dt><dd style="margin: 0; padding: 7px 0; border-bottom: 1px solid #E2E0D9"><a href="Podcasts.dc.html" style="font-weight: 600; color: #1A1917; text-decoration: none">Tiefenschärfe</a></dd>
+<dt style="padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #5F5D57">Episode</dt><dd style="margin: 0; padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #1A1917">112</dd>
+<dt style="padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #5F5D57">Published</dt><dd style="margin: 0; padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #1A1917">Nov 26, 2026</dd>
+<dt style="padding: 7px 0; border-bottom: 1px solid #E2E0D9; color: #5F5D57">Duration</dt><dd style="margin: 0; padding: 7px 0; border-bottom: 1px solid #E2E0D9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">1:12:04</dd>
+<dt style="padding: 7px 0; color: #5F5D57">Added</dt><dd style="margin: 0; padding: 7px 0; color: #1A1917">Nov 27, via subscription</dd>
+</dl>
+</div>
+
+<nav aria-label="Segments">
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Segments</h2>
+<ol style="margin: 0; padding: 0; list-style: none; border-left: 1px solid #D5D2C9">
+<li><a href="#seg-01" aria-current="true" style="display: flex; gap: 12px; padding: 7px 14px; margin-left: -1px; border-left: 2px solid #C4321A; font-size: 14px; font-weight: 600; color: #1A1917; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57; width: 40px; padding-top: 2px">2:30</span>Sleep is active work</a></li>
+<li><a href="#seg-02" style="display: flex; gap: 12px; padding: 7px 14px; font-size: 14px; color: #33312D; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; width: 40px; padding-top: 2px">9:15</span>Replay in deep sleep</a></li>
+<li><a href="#seg-03" style="display: flex; gap: 12px; padding: 7px 14px; font-size: 14px; color: #33312D; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; width: 40px; padding-top: 2px">17:40</span>Naps and exam prep</a></li>
+<li><a href="#seg-04" style="display: flex; gap: 12px; padding: 7px 14px; font-size: 14px; color: #33312D; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; width: 40px; padding-top: 2px">31:50</span>What trackers measure</a></li>
+<li><a href="#seg-05" style="display: flex; gap: 12px; padding: 7px 14px; font-size: 14px; color: #33312D; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; width: 40px; padding-top: 2px">44:10</span>The REM dispute</a></li>
+<li><a href="#seg-06" style="display: flex; gap: 12px; padding: 7px 14px; font-size: 14px; color: #33312D; text-decoration: none"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57; width: 40px; padding-top: 2px">58:30</span>What to change tonight</a></li>
+</ol>
+</nav>
+
+<div>
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Topics</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<a href="Library.dc.html" style="font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 10px; text-decoration: none">sleep</a>
+<a href="Library.dc.html" style="font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 10px; text-decoration: none">memory</a>
+<a href="Library.dc.html" style="font-size: 13px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 5px 10px; text-decoration: none">learning</a>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Related in your library</h2>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li><a href="Podcast-Reader.dc.html" style="display: flex; flex-direction: column; gap: 3px; text-decoration: none"><span style="font-size: 14px; font-weight: 500; line-height: 1.35; color: #1A1917">[Related episode title]</span><span style="font-size: 12px; color: #5F5D57">Tiefenschärfe · shares “memory”</span></a></li>
+<li><a href="Reader.dc.html" style="display: flex; flex-direction: column; gap: 3px; text-decoration: none"><span style="font-size: 14px; font-weight: 500; line-height: 1.35; color: #1A1917">[Related summary title]</span><span style="font-size: 12px; color: #5F5D57">[Channel] · shares “sleep tracking”</span></a></li>
+</ul>
+</div>
+</aside>
+
+</div>
+</main>
+
+<section aria-labelledby="states" style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 40px clamp(20px, 4vw, 56px) 96px; border-top: 1px dashed #D5D2C9">
+<h2 id="states" style="margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Other states of this page</h2>
+<p style="margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #5F5D57">Player mode follows Reader-Player: the rail is replaced by the player and the transcript, the article stays. A podcast swaps the video for the audio bar and labels speakers.</p>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 56px; margin-top: 28px; align-items: flex-start">
+
+<div id="player-mode" style="flex: 1 1 340px; max-width: 380px; min-width: 0; padding-top: 14px; border-top: 1px solid #D5D2C9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">A · Player mode · replaces the rail</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Playing</span>
+<a href="Podcast-Reader.dc.html" aria-label="Close player" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+</div>
+
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 6px">
+<div role="img" aria-label="Podcast cover" style="flex: none; width: 56px; height: 56px; border-radius: 8px; background: #C4321A; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div>
+<div style="min-width: 0"><div style="font-size: 14px; font-weight: 600; line-height: 1.3; color: #1A1917">Episode 112: Why we learn in our sleep</div><div style="font-size: 12px; color: #5F5D57">Tiefenschärfe</div></div>
+</div>
+
+<div role="group" aria-label="Segments on the timeline" style="display: flex; gap: 3px; margin-top: 16px">
+<span aria-hidden="true" style="flex: 150 1 0; height: 24px; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #1A1917; opacity: 0.4"></span></span>
+<button type="button" aria-label="Segment 1, Sleep is active work, 2:30" style="flex: 405 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #1A1917"></span></button>
+<button type="button" aria-label="Segment 2, Replay in deep sleep, 9:15" style="flex: 505 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #1A1917"></span></button>
+<button type="button" aria-label="Segment 3, Naps and exam prep, 17:40, playing" style="flex: 850 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #C4321A"></span></button>
+<button type="button" aria-label="Segment 4, What trackers measure, 31:50" style="flex: 740 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #D5D2C9"></span></button>
+<button type="button" aria-label="Segment 5, The REM dispute, 44:10" style="flex: 860 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #D5D2C9"></span></button>
+<button type="button" aria-label="Segment 6, What to change tonight, 58:30" style="flex: 814 1 0; min-width: 0; height: 24px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="flex: 1; height: 6px; border-radius: 2px; background: #D5D2C9"></span></button>
+</div>
+<div style="display: flex; justify-content: space-between; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57"><span style="color: #1A1917">18:47</span><span>−53:17</span></div>
+
+<div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px">
+<button type="button" aria-label="Back 15 seconds" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #1A1917; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg></button>
+<button type="button" aria-label="Pause" style="width: 52px; height: 52px; border: 0; border-radius: 50%; background: #C4321A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button>
+<button type="button" aria-label="Forward 30 seconds" style="width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #1A1917; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg></button>
+<button type="button" aria-label="Playback speed, 1 times" style="height: 32px; padding: 0 10px; border: 1px solid #D5D2C9; border-radius: 6px; background: #FFFFFF; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">1.0×</button>
+</div>
+
+<div style="display: flex; align-items: baseline; gap: 10px; margin-top: 14px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; color: #C4321A">03 / 06</span>
+<span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Naps and exam prep</span>
+</div>
+
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 24px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Transcript</span>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">11,840 words</span>
+</div>
+<label style="display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 10px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; box-sizing: border-box">
+<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search transcript</span>
+<input type="search" placeholder="Search transcript" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+</label>
+<p style="margin: 8px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #5F5D57">Speaker names as cast2md delivered them; they can be wrong.</p>
+
+<div style="margin-top: 10px; border-top: 1px solid #E2E0D9; border-bottom: 1px solid #E2E0D9; padding: 4px 0 10px">
+<div style="padding: 12px 0 2px 62px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Jana Weber</div>
+<button type="button" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; font-size: 14px; line-height: 1.5; color: #33312D"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">18:02</span><span style="flex: 1; min-width: 0">So if I have an exam on Friday, the night before matters more than another hour of revising?</span></button>
+<div style="padding: 12px 0 2px 62px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Lukas Brandt</div>
+<button type="button" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; font-size: 14px; line-height: 1.5; color: #33312D"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">18:09</span><span style="flex: 1; min-width: 0">For anything you have already learned, yes. Sleep is when it moves into long-term storage.</span></button>
+<button type="button" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; font-size: 14px; line-height: 1.5; color: #33312D"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">18:31</span><span style="flex: 1; min-width: 0">There are studies where a ninety-minute nap after learning beat the same ninety minutes spent going over the material again.</span></button>
+<button type="button" aria-current="true" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid #C4321A; border-radius: 0 6px 6px 0; background: #E7E5DE; text-align: left; font-size: 14px; line-height: 1.5; font-weight: 500; color: #1A1917"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57">18:47</span><span style="flex: 1; min-width: 0">The effect is biggest for facts and word lists, smaller for motor skills.</span></button>
+<div style="padding: 12px 0 2px 62px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Jana Weber</div>
+<button type="button" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; font-size: 14px; line-height: 1.5; color: #33312D"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">19:02</span><span style="flex: 1; min-width: 0">Smaller, but not gone?</span></button>
+<div style="padding: 12px 0 2px 62px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Lukas Brandt</div>
+<button type="button" style="display: flex; gap: 12px; width: 100%; box-sizing: border-box; padding: 6px 10px 6px 12px; border: 0; border-left: 2px solid transparent; background: transparent; text-align: left; font-size: 14px; line-height: 1.5; color: #33312D"><span style="flex: none; width: 36px; padding-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">19:05</span><span style="flex: 1; min-width: 0">Not gone. For piano practice the gain shows up after the night, not right after practice.</span></button>
+</div>
+</div>
+
+<div style="flex: 1 1 340px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
+
+<div style="padding-top: 14px; border-top: 1px solid #D5D2C9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">B · Queued or running · notice above the length control</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px">
+<span style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 1px solid #1A1917; border-radius: 6px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; color: #1A1917"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>running</span>
+</div>
+<div role="status" style="display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #E7E5DE; font-size: 14px; line-height: 1.5; color: #1A1917"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg><span>This episode is still being processed. The page updates itself.</span></div>
+</div>
+
+<div style="padding-top: 14px; border-top: 1px solid #D5D2C9">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">C · Failed · replaces the article, rail hidden</div>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #1A1917"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>Failed</div>
+<h3 style="margin: 8px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em">This summary did not finish.</h3>
+<p style="margin: 8px 0 0; font-size: 13px; color: #5F5D57">Error message, verbatim:</p>
+<pre style="margin: 6px 0 0; padding: 10px 12px; border: 1px solid #E2E0D9; border-radius: 8px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #33312D; white-space: pre-wrap">summarize: response truncated at max_tokens (podcast, deep)</pre>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px">
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Try again</button>
+</div>
+<p style="margin: 10px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #5F5D57">No Voxtral option: the transcript comes from cast2md.</p>
+</div>
+
+</div>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4100}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { depth: 'medium', generating: false };
+  }
+  renderVals() {
+    var st = this.state || {};
+    var depth = st.depth || 'medium';
+    var generating = !!st.generating;
+    var self = this;
+    var stored = { short: false, medium: true, long: true };
+    var opts = [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']];
+    var info = {
+      medium: 'Medium · English · anthropic · claude-sonnet-5-5 · 21.6k in / 2.3k out · Nov 27, 21:14',
+      long: 'Long · English · anthropic · claude-sonnet-5-5 · 21.6k in / 4.8k out · Nov 27, 21:31'
+    };
+    return {
+      segments: opts.map(function (o) {
+        var key = o[0];
+        var isActive = depth === key;
+        var isStored = stored[key];
+        return {
+          label: o[1],
+          active: isActive,
+          stored: !isActive && isStored,
+          missing: !isStored && !generating,
+          busy: !isStored && generating,
+          pick: function () {
+            if (stored[key]) { self.setState({ depth: key }); }
+            else { self.setState({ generating: true }); }
+          }
+        };
+      }),
+      hintMissing: !generating,
+      generating: generating,
+      isLong: depth === 'long',
+      readTime: depth === 'long' ? '6 min read' : '4 min read',
+      genInfo: info[depth] || info.medium
+    };
+  }
+}
+</script>
+</body>
+</html>
