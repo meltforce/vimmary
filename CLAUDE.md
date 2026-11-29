@@ -119,14 +119,16 @@ External services
   subscribed feed.
 
 Frontend
-- `web/src/vimmary.css` is vimmary's own system stylesheet ("Shelf"), edited
-  here; rules only vimmary needs go in `web/src/index.css`. The design arrives
-  as a handoff package (`design/handoff.md`). Fonts are self-hosted.
+- `web/src/vimmary.css` is vimmary's own system stylesheet (Direction 2,
+  `design/direction-2/`, amended by the 2026-11-29 decision), edited here;
+  rules only one view needs go in `web/src/index.css`. Every colour is a
+  token, which is what carries the dark theme. Fonts are self-hosted.
+- `web/src/legacy.css` is the rest of the Shelf stylesheet for pages not yet
+  moved to Direction 2. Nothing is added there; it goes with the last page.
 - `Layout`'s `<main>` is a flex column: a self-centring block directly under it
-  needs `width: 100%`, or it shrinks to its content. `.nav` overrides
-  `max-width` and `margin-inline` instead, to paint across the window.
-- The Watch tab (`.detail-page.is-player`) is a separate layout: the nav is
-  sticky, offsets use `--nav-h` from `useNavHeight()`, `.player-head` takes
+  needs `width: 100%`, or it shrinks to its content.
+- The Watch tab (`.detail-page.is-player`) is a separate layout: the header
+  is sticky, offsets use `--nav-h` from `useNavHeight()`, `.player-head` takes
   `--color-card`, and the stacked video is capped at `46vh`.
 - `/` and `/podcasts` render one `FeedList`; the lead item is promoted only on
   page 1 of an unfiltered list.

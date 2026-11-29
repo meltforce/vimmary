@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -7,7 +7,6 @@ import {
   listVideos,
   retryAllFailed,
   searchVideos,
-  submitVideo,
   transcribeAllNoCaptions,
   type HybridMatch,
   type Video,
@@ -17,8 +16,7 @@ import Toast, { useToast } from "../components/Toast.tsx";
 import FeedList, { type Row } from "../components/FeedList.tsx";
 import FacetFilters, { ChannelRail } from "../components/FacetFilters.tsx";
 import { Skel } from "../components/LoadingSkeleton.tsx";
-import { AlertIcon, SearchIcon } from "../components/icons.tsx";
-import { useIsDesktop } from "../hooks/useMediaQuery.ts";
+import { AlertIcon } from "../components/icons.tsx";
 import { useInboxCount } from "../hooks/useInboxCount.ts";
 import { isInFlight, longDate } from "../display.ts";
 
@@ -68,7 +66,6 @@ function matchToRow(m: HybridMatch): Row {
 
 export default function VideoListPage() {
   const queryClient = useQueryClient();
-  const isDesktop = useIsDesktop();
   const toast = useToast();
 
   const [params, setParams] = useSearchParams();
@@ -79,8 +76,6 @@ export default function VideoListPage() {
   const page = Math.max(1, parseInt(params.get("page") ?? "1", 10));
   const offset = (page - 1) * PAGE_SIZE;
 
-  const [searchInput, setSearchInput] = useState(query);
-  const [url, setUrl] = useState("");
 
   const searching = query.length > 0;
 
@@ -137,15 +132,6 @@ export default function VideoListPage() {
     // Runs on the parameter, not on the identity of the callbacks above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitted, submitError]);
-
-  const submit = useMutation({
-    mutationFn: (u: string) => submitVideo(u),
-    onSuccess: () => {
-      setUrl("");
-      invalidate();
-      toast.show("Queued. It appears in the list once the transcript is in.");
-    },
-  });
 
   const retryAll = useMutation({
     mutationFn: retryAllFailed,
@@ -253,34 +239,6 @@ export default function VideoListPage() {
         ) : null}
       </p>
 
-      <form
-        className="cmdline page-x"
-        style={{ paddingBottom: 18, maxWidth: isDesktop ? 640 + 80 : undefined }}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const t = url.trim();
-          if (t) submit.mutate(t);
-        }}
-      >
-        <input
-          className="input"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="Paste a YouTube URL"
-          aria-label="YouTube URL"
-        />
-        <button type="submit" className="btn btn-primary" disabled={submit.isPending || !url.trim()}>
-          {submit.isPending ? "Adding…" : "Summarize"}
-        </button>
-      </form>
-
-      {submit.isError ? (
-        <div className="banner">
-          <AlertIcon />
-          <span>{(submit.error as Error).message}</span>
-        </div>
-      ) : null}
-
       {/* Two columns from 1280px: the rail's column, then everything the
           library actually lists. */}
       <div className="library-cols">
@@ -304,26 +262,6 @@ export default function VideoListPage() {
 
         <div className="library-main">
       <div className="filters">
-        <form
-          className="search"
-          /* Below 768px the bar does not wrap, so the field must refuse to
-             shrink — otherwise four chips squeeze it to a stub. It takes the
-             full width and the chips scroll off the right edge. */
-          style={{ flex: isDesktop ? "0 1 320px" : "0 0 100%" }}
-          onSubmit={(e) => {
-            e.preventDefault();
-            setParam("q", searchInput.trim());
-          }}
-        >
-          <SearchIcon size={15} />
-          <input
-            className="input"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search all summaries"
-            aria-label="Search summaries"
-          />
-        </form>
         {FILTERS.map((f) => (
           <button
             key={f.key || "all"}
@@ -331,7 +269,6 @@ export default function VideoListPage() {
             className="chip"
             aria-pressed={!searching && status === f.key}
             onClick={() => {
-              setSearchInput("");
               const next = new URLSearchParams();
               if (f.key) next.set("status", f.key);
               // The facet selection survives a status change; only search
@@ -514,7 +451,7 @@ function EmptyState({
       <div className="kick">Library</div>
       <h3>No videos yet.</h3>
       <p>
-        Paste a YouTube URL above and the transcript comes back as a readable summary.
+        Add a YouTube URL with the Add button and the transcript comes back as a readable summary.
         Karakeep webhooks and bulk import live in Settings.
       </p>
       <Link to="/settings?tab=karakeep" className="btn btn-secondary">Set up Karakeep</Link>
