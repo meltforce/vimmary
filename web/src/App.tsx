@@ -33,14 +33,17 @@ function Loading() {
   );
 }
 
-function PodcastsRedirect() {
+/* /podcasts is the shows view. Until the Library took both sources it was
+   the episode list, and links from then carry a channel or topic: those go
+   on to the Library with its type filter. */
+function PodcastsRoute() {
   const [params] = useSearchParams();
-  const to = libraryPath({
-    type: "podcasts",
-    channel: params.get("channel") ?? undefined,
-    topic: params.get("topic") ?? undefined,
-  });
-  return <Navigate to={to} replace />;
+  const channel = params.get("channel") ?? undefined;
+  const topic = params.get("topic") ?? undefined;
+  if (channel || topic) {
+    return <Navigate to={libraryPath({ type: "podcasts", channel, topic })} replace />;
+  }
+  return <PodcastsPage />;
 }
 
 export default function App() {
@@ -63,21 +66,14 @@ export default function App() {
                 catch-all below does the redirect. */}
             {podcasts && (
               <>
-                {/* The podcast list is the Library with its type filter; the
-                    old address stays for bookmarks and the Channels page. */}
-                <Route path="/podcasts" element={<PodcastsRedirect />} />
+                <Route path="/podcasts" element={<PodcastsRoute />} />
                 <Route path="/podcasts/new" element={<PodcastNewPage />} />
-                {/* The shows view. It takes /podcasts once the episode list
-                    there has gone into the merged feed. */}
-                <Route path="/podcasts/shows" element={<PodcastsPage />} />
                 {/* Podcast summaries reuse the reading view; the route differs
                     so back-links and the RSS entry links point at the right
                     list. */}
                 <Route path="/podcast/:id" element={<ReaderPage />} />
               </>
             )}
-            {/* Promoted out of Settings by the Shelf redesign — following a
-                channel is browsing, not configuration. */}
             <Route path="/channels" element={<ChannelsPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/settings" element={<SettingsPage />} />

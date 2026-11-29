@@ -178,9 +178,9 @@ test("with cast2md the subscribed shows are listed and lead to the shows view", 
   const row = page.getByRole("listitem").filter({ hasText: "Tiefenschärfe" });
   await expect(row).toContainText(/41 of 112 episodes summarized · polled/);
   await expect(page.getByText("Not Subscribed")).toHaveCount(0);
-  await expect(row.getByRole("link", { name: "Manage Tiefenschärfe" })).toHaveAttribute("href", "/podcasts/shows#show-1");
+  await expect(row.getByRole("link", { name: "Manage Tiefenschärfe" })).toHaveAttribute("href", "/podcasts#show-1");
   await page.getByRole("link", { name: "Subscribe to a cast2md feed" }).click();
-  await expect(page).toHaveURL(/\/podcasts\/shows$/);
+  await expect(page).toHaveURL(/\/podcasts$/);
   await expect(page.getByRole("heading", { name: "Podcasts", level: 1 })).toBeVisible();
 });
 

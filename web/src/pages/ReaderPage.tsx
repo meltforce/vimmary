@@ -1157,7 +1157,7 @@ function Rail({
           <dl className="rail-facts">
             <dt>Show</dt>
             <dd>
-              <Link to={`${listPath}?channel=${encodeURIComponent(video.channel)}`}>{video.channel}</Link>
+              <Link to={libraryPath({ type: listType, channel: video.channel })}>{video.channel}</Link>
             </dd>
             {video.published_at ? (
               <>
