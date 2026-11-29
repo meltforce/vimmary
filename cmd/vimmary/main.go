@@ -236,12 +236,14 @@ func openDatabase(cfg *config.Config, migrateOnly, mcpMode bool, log *slog.Logge
 
 	// MCP stdio mode attaches to a database another process already migrated.
 	if !mcpMode {
-		migrationsFS, err := fs.Sub(vimmary.MigrationsFS, "migrations")
+		migration, err := vimmary.Migrate(dsn)
 		if err != nil {
-			return nil, false, fmt.Errorf("load embedded migrations: %w", err)
-		}
-		if err := db.RunMigrations(dsn, migrationsFS); err != nil {
 			return nil, false, fmt.Errorf("migration: %w", err)
+		}
+		if migration.Ahead {
+			// A rollback: this build runs on the schema a later one migrated.
+			log.Warn("database schema is newer than this build; no migration applied",
+				"schema_version", migration.Version, "build_version", migration.Latest)
 		}
 		// The auth tables have their own version table, so they run with or
 		// without an auth block and do not interleave with vimmary's

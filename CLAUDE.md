@@ -27,6 +27,12 @@ Build and deploy
   `http://127.0.0.1:8080/version` inside the container to report the full
   commit SHA: the image is built with `VERSION=<sha>`, a tag with
   `VERSION=<tag>`.
+- Migrations run through `vimmary.Migrate` (`migrations.go`), not meltkit's
+  `db.RunMigrations`: a database above the build's last migration is left
+  alone, which is what lets the previous image start after a rollback.
+  meltkit's runner refuses such a database and the process exits before the
+  listener. A rollback past an image older than 2026-11-29 does not start on
+  a schema that has gained a migration since.
 - **No network call before the HTTP listener, except tsnet.** `run()` in
   `cmd/vimmary/main.go` is the init order, and every `defer` stays in `run`.
   A secret fetched over the tailnet at startup once left the container up with
