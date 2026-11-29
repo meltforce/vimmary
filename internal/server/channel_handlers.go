@@ -48,16 +48,30 @@ func (s *Server) handleSubscribeChannel(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	// url follows a channel by its address or handle; channel follows one the
+	// library already holds videos of, by its name there.
 	var body struct {
-		URL string `json:"url"`
+		URL     string `json:"url"`
+		Channel string `json:"channel"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || strings.TrimSpace(body.URL) == "" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "url is required"})
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil ||
+		(strings.TrimSpace(body.URL) == "" && strings.TrimSpace(body.Channel) == "") {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "url or channel is required"})
 		return
 	}
 
-	sub, err := s.svc.SubscribeChannel(r.Context(), uid, body.URL)
+	var sub *storage.ChannelSubscription
+	var err error
+	if strings.TrimSpace(body.URL) != "" {
+		sub, err = s.svc.SubscribeChannel(r.Context(), uid, body.URL)
+	} else {
+		sub, err = s.svc.FollowLibraryChannel(r.Context(), uid, strings.TrimSpace(body.Channel))
+	}
 	if err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no video of that channel in the library"})
+			return
+		}
 		// A resolution failure is the user's input, not a server fault: the
 		// message names what could not be resolved.
 		if strings.Contains(err.Error(), "resolve channel") {

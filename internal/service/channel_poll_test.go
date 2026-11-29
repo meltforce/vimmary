@@ -252,6 +252,123 @@ func TestPollChannelsOnce_RecordsAndClearsError(t *testing.T) {
 	}
 }
 
+// A feed is called not found only after ChannelFeedMissThreshold cycles in a
+// row ended in 404: fewer is the endpoint's ordinary flakiness, another kind
+// of failure does not count, and one successful fetch starts the count again.
+func TestPollChannelsOnce_CountsConsecutiveFeedMisses(t *testing.T) {
+	channelID := uniqueChannelID(t)
+	notFound := &youtube.FeedStatusError{Status: 404}
+	src := &fakeChannelSource{
+		info:    &youtube.ChannelInfo{ID: channelID, Title: "Gone", ThumbnailURL: "https://img"},
+		feedErr: notFound,
+	}
+	svc := newChannelTestService(t, src)
+	ctx := context.Background()
+	cleanupChannel(t, svc, 1, channelID)
+
+	listed := func() storage.ChannelSubscription {
+		t.Helper()
+		subs, err := svc.ListChannels(ctx, 1)
+		if err != nil {
+			t.Fatalf("ListChannels: %v", err)
+		}
+		for _, sub := range subs {
+			if sub.ChannelID == channelID {
+				return sub
+			}
+		}
+		t.Fatal("subscription not listed")
+		return storage.ChannelSubscription{}
+	}
+
+	// The first poll, inside the subscribe call, is the first miss.
+	if _, err := svc.SubscribeChannel(ctx, 1, "@gone"); err != nil {
+		t.Fatalf("SubscribeChannel: %v", err)
+	}
+	for range ChannelFeedMissThreshold - 2 {
+		svc.pollChannelsOnce(ctx)
+	}
+	got := listed()
+	if got.FeedMisses != ChannelFeedMissThreshold-1 || got.FeedNotFound {
+		t.Fatalf("one cycle short of the threshold: %d misses, not found %v", got.FeedMisses, got.FeedNotFound)
+	}
+
+	// A failure that is not a 404 says nothing about the channel.
+	src.feedErr = errors.New("fetch channel feed: connection reset")
+	svc.pollChannelsOnce(ctx)
+	if got := listed(); got.FeedMisses != ChannelFeedMissThreshold-1 || got.FeedNotFound {
+		t.Fatalf("after a network error: %d misses, not found %v", got.FeedMisses, got.FeedNotFound)
+	}
+
+	src.feedErr = fmt.Errorf("poll: %w", notFound)
+	svc.pollChannelsOnce(ctx)
+	got = listed()
+	if got.FeedMisses != ChannelFeedMissThreshold || !got.FeedNotFound {
+		t.Fatalf("at the threshold: %d misses, not found %v", got.FeedMisses, got.FeedNotFound)
+	}
+	if got.LastSuccessAt != nil {
+		t.Errorf("last_success_at = %v for a feed that never answered", got.LastSuccessAt)
+	}
+
+	src.feedErr = nil
+	svc.pollChannelsOnce(ctx)
+	got = listed()
+	if got.FeedMisses != 0 || got.FeedNotFound || got.LastSuccessAt == nil || got.LastError != "" {
+		t.Errorf("after a successful fetch: %d misses, not found %v, last success %v, error %q",
+			got.FeedMisses, got.FeedNotFound, got.LastSuccessAt, got.LastError)
+	}
+}
+
+// A channel the library knows only by name is followed through its newest
+// video, and keeps the name its library rows carry.
+func TestFollowLibraryChannel(t *testing.T) {
+	channelID := uniqueChannelID(t)
+	src := &fakeChannelSource{
+		info:    &youtube.ChannelInfo{ID: channelID, Title: "Renamed Since", ThumbnailURL: "https://img"},
+		entries: []youtube.FeedEntry{{VideoID: "chtest_follow_new", Title: "A newer upload"}},
+	}
+	svc := newChannelTestService(t, src)
+	ctx := context.Background()
+	cleanupChannel(t, svc, 1, channelID)
+	name := "One Shot " + uuid.NewString()[:8]
+
+	if _, err := svc.FollowLibraryChannel(ctx, 1, name); !errors.Is(err, storage.ErrNotFound) {
+		t.Fatalf("a channel with no video in the library: %v, want ErrNotFound", err)
+	}
+
+	video := &storage.Video{
+		ID: uuid.New(), UserID: 1, YouTubeID: "chtest_follow_lib", Channel: name,
+		DetailLevel: "medium", Status: "completed",
+	}
+	if err := svc.db.InsertVideo(ctx, video); err != nil {
+		t.Fatalf("InsertVideo: %v", err)
+	}
+
+	sub, err := svc.FollowLibraryChannel(ctx, 1, name)
+	if err != nil {
+		t.Fatalf("FollowLibraryChannel: %v", err)
+	}
+	if sub.ChannelID != channelID || sub.Title != name || !sub.Enabled || sub.LastSuccessAt == nil {
+		t.Errorf("subscription = %+v, want the resolved ID under the library's name, polled once", sub)
+	}
+	items, _, err := svc.ListInbox(ctx, 1, storage.InboxStateNew, sub.ID, 10, 0)
+	if err != nil {
+		t.Fatalf("ListInbox: %v", err)
+	}
+	if len(items) != 1 || items[0].YouTubeID != "chtest_follow_new" {
+		t.Errorf("inbox = %+v, want the first poll's one new video", items)
+	}
+	subs, err := svc.ListChannels(ctx, 1)
+	if err != nil {
+		t.Fatalf("ListChannels: %v", err)
+	}
+	for _, s := range subs {
+		if s.ID == sub.ID && s.LibraryCount != 1 {
+			t.Errorf("library_count = %d, want the one row the channel has", s.LibraryCount)
+		}
+	}
+}
+
 // SummarizeInboxItem creates the pending row synchronously, queues the job,
 // marks the item, and a second call converges on the same row.
 func TestSummarizeInboxItem(t *testing.T) {

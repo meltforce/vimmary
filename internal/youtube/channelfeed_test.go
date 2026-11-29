@@ -2,6 +2,8 @@ package youtube
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -105,5 +107,29 @@ func TestFetchChannelFeed_ContextCancelledDuringBackoff(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("FetchChannelFeed sat out the backoff instead of following the context")
+	}
+}
+
+// The poller counts cycles that ended in 404 and nothing else, so the error
+// has to say which it was, also through a wrap.
+func TestIsFeedNotFound(t *testing.T) {
+	withFeedServer(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	})
+	_, err := (&Client{}).FetchChannelFeed(context.Background(), "UCgone")
+	if !IsFeedNotFound(err) {
+		t.Errorf("IsFeedNotFound(%v) = false for a feed that answered 404 on every attempt", err)
+	}
+	if err == nil || err.Error() != "channel feed returned status 404" {
+		t.Errorf("error text = %v, want the text last_error has always carried", err)
+	}
+	if !IsFeedNotFound(fmt.Errorf("poll: %w", err)) {
+		t.Error("IsFeedNotFound does not see through a wrap")
+	}
+	if IsFeedNotFound(&FeedStatusError{Status: http.StatusServiceUnavailable}) {
+		t.Error("a 503 is not a missing feed")
+	}
+	if IsFeedNotFound(errors.New("fetch channel feed: connection reset")) || IsFeedNotFound(nil) {
+		t.Error("a request without a response is not a missing feed")
 	}
 }

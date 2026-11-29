@@ -29,6 +29,31 @@ func (s *Service) SubscribeChannel(ctx context.Context, userID int, input string
 		return nil, fmt.Errorf("resolve channel: %w", err)
 	}
 
+	return s.followResolved(ctx, userID, info)
+}
+
+// FollowLibraryChannel follows a channel the library knows only by name: one
+// that got there a video at a time, through Karakeep or Add. The newest of its
+// videos leads to the channel (the watch page names its ID); from there it is
+// an ordinary subscription with its first poll.
+func (s *Service) FollowLibraryChannel(ctx context.Context, userID int, channel string) (*storage.ChannelSubscription, error) {
+	videoID, err := s.db.LatestYouTubeIDForChannel(ctx, userID, channel)
+	if err != nil {
+		return nil, err
+	}
+	info, err := s.channels.ResolveVideoChannel(ctx, videoID)
+	if err != nil {
+		return nil, fmt.Errorf("resolve channel: %w", err)
+	}
+	// The library's rows carry the name as it was when they were summarized.
+	// Keeping it is what makes the subscription's library count and its link
+	// into the library find them.
+	info.Title = channel
+	return s.followResolved(ctx, userID, info)
+}
+
+// followResolved stores the subscription and runs its first poll in place.
+func (s *Service) followResolved(ctx context.Context, userID int, info *youtube.ChannelInfo) (*storage.ChannelSubscription, error) {
 	title := info.Title
 	if title == "" {
 		title = info.ID
@@ -41,7 +66,7 @@ func (s *Service) SubscribeChannel(ctx context.Context, userID int, input string
 	if err := s.pollChannel(ctx, *sub); err != nil {
 		s.log.Warn("initial channel poll failed",
 			"channel_id", sub.ChannelID, "user_id", userID, "error", err)
-		if dbErr := s.db.SetChannelError(ctx, sub.ID, err.Error()); dbErr != nil {
+		if dbErr := s.db.SetChannelError(ctx, sub.ID, err.Error(), youtube.IsFeedNotFound(err)); dbErr != nil {
 			s.log.Error("failed to record channel poll error", "channel_id", sub.ChannelID, "error", dbErr)
 		}
 	} else if err := s.db.SetChannelPolled(ctx, sub.ID); err != nil {
@@ -88,9 +113,18 @@ func (s *Service) ImportChannels(ctx context.Context, userID int, csvData string
 	return result, nil
 }
 
-// ListChannels returns the user's followed channels with their new-item counts.
+// ListChannels returns the user's followed channels with their new-item and
+// library counts, and marks the ones whose feed has been missing for long
+// enough to mean the channel is gone.
 func (s *Service) ListChannels(ctx context.Context, userID int) ([]storage.ChannelSubscription, error) {
-	return s.db.ListChannelSubscriptions(ctx, userID)
+	subs, err := s.db.ListChannelSubscriptions(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range subs {
+		subs[i].FeedNotFound = subs[i].FeedMisses >= ChannelFeedMissThreshold
+	}
+	return subs, nil
 }
 
 // SetChannelEnabled pauses or resumes one subscription.

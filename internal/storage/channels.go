@@ -28,10 +28,19 @@ type ChannelSubscription struct {
 	Enabled      bool       `json:"enabled"`
 	LastPolledAt *time.Time `json:"last_polled_at,omitempty"`
 	LastError    string     `json:"last_error,omitempty"`
-	CreatedAt    time.Time  `json:"created_at"`
-	UpdatedAt    time.Time  `json:"updated_at"`
-	// NewCount is filled by ListChannelSubscriptions only.
-	NewCount int `json:"new_count"`
+	// FeedMisses counts the poll cycles in a row that ended in 404 on every
+	// attempt; a successful fetch resets it. LastSuccessAt is the last poll
+	// that read the feed, where LastPolledAt is the last attempt.
+	FeedMisses    int        `json:"feed_misses"`
+	LastSuccessAt *time.Time `json:"last_success_at,omitempty"`
+	CreatedAt     time.Time  `json:"created_at"`
+	UpdatedAt     time.Time  `json:"updated_at"`
+	// NewCount and LibraryCount are filled by ListChannelSubscriptions only.
+	NewCount     int `json:"new_count"`
+	LibraryCount int `json:"library_count"`
+	// FeedNotFound is set by the service once FeedMisses says the channel is
+	// gone rather than unlucky.
+	FeedNotFound bool `json:"feed_not_found"`
 }
 
 // InboxItem is one video awaiting triage.
@@ -50,12 +59,12 @@ type InboxItem struct {
 }
 
 const channelSubColumns = `id, user_id, channel_id, title, COALESCE(thumbnail_url, ''), ` +
-	`enabled, last_polled_at, COALESCE(last_error, ''), created_at, updated_at`
+	`enabled, last_polled_at, COALESCE(last_error, ''), feed_misses, last_success_at, created_at, updated_at`
 
 func scanChannelSubscription(row rowScanner) (*ChannelSubscription, error) {
 	var s ChannelSubscription
 	err := row.Scan(&s.ID, &s.UserID, &s.ChannelID, &s.Title, &s.ThumbnailURL,
-		&s.Enabled, &s.LastPolledAt, &s.LastError, &s.CreatedAt, &s.UpdatedAt)
+		&s.Enabled, &s.LastPolledAt, &s.LastError, &s.FeedMisses, &s.LastSuccessAt, &s.CreatedAt, &s.UpdatedAt)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
@@ -66,12 +75,17 @@ func scanChannelSubscription(row rowScanner) (*ChannelSubscription, error) {
 }
 
 // ListChannelSubscriptions returns every channel one user follows, with the
-// count of items still awaiting triage.
+// count of items still awaiting triage and of the channel's rows in the
+// library. The library count goes by channel name, which is all a video row
+// carries of its channel.
 func (db *DB) ListChannelSubscriptions(ctx context.Context, userID int) ([]ChannelSubscription, error) {
 	rows, err := db.Pool.Query(ctx, `
 		SELECT `+channelSubColumns+`,
 			(SELECT COUNT(*) FROM inbox_items i
-			 WHERE i.subscription_id = channel_subscriptions.id AND i.state = 'new') AS new_count
+			 WHERE i.subscription_id = channel_subscriptions.id AND i.state = 'new') AS new_count,
+			(SELECT COUNT(*) FROM videos v
+			 WHERE v.user_id = channel_subscriptions.user_id AND v.source = 'youtube'
+			   AND v.status = 'completed' AND v.channel = channel_subscriptions.title) AS library_count
 		FROM channel_subscriptions
 		WHERE user_id = $1 ORDER BY title, channel_id`, userID)
 	if err != nil {
@@ -83,7 +97,8 @@ func (db *DB) ListChannelSubscriptions(ctx context.Context, userID int) ([]Chann
 	for rows.Next() {
 		var s ChannelSubscription
 		err := rows.Scan(&s.ID, &s.UserID, &s.ChannelID, &s.Title, &s.ThumbnailURL,
-			&s.Enabled, &s.LastPolledAt, &s.LastError, &s.CreatedAt, &s.UpdatedAt, &s.NewCount)
+			&s.Enabled, &s.LastPolledAt, &s.LastError, &s.FeedMisses, &s.LastSuccessAt,
+			&s.CreatedAt, &s.UpdatedAt, &s.NewCount, &s.LibraryCount)
 		if err != nil {
 			return nil, fmt.Errorf("scan channel subscription: %w", err)
 		}
@@ -182,11 +197,13 @@ func (db *DB) DeleteChannelSubscription(ctx context.Context, userID, id int) err
 	return nil
 }
 
-// SetChannelPolled records a successful poll and clears the last error.
+// SetChannelPolled records a successful poll: it clears the last error and
+// the count of missed feeds.
 func (db *DB) SetChannelPolled(ctx context.Context, id int) error {
 	_, err := db.Pool.Exec(ctx, `
 		UPDATE channel_subscriptions
-		SET last_polled_at = NOW(), last_error = NULL, updated_at = NOW()
+		SET last_polled_at = NOW(), last_success_at = NOW(), last_error = NULL,
+			feed_misses = 0, updated_at = NOW()
 		WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("set channel polled: %w", err)
@@ -194,12 +211,16 @@ func (db *DB) SetChannelPolled(ctx context.Context, id int) error {
 	return nil
 }
 
-// SetChannelError records a failed poll.
-func (db *DB) SetChannelError(ctx context.Context, id int, message string) error {
+// SetChannelError records a failed poll. feedNotFound says the feed answered
+// 404 on every attempt of this cycle, which counts towards feed_misses; any
+// other failure (no response, a 5xx, a database error) says nothing about
+// whether the channel exists and leaves the count where it is.
+func (db *DB) SetChannelError(ctx context.Context, id int, message string, feedNotFound bool) error {
 	_, err := db.Pool.Exec(ctx, `
 		UPDATE channel_subscriptions
-		SET last_error = $2, last_polled_at = NOW(), updated_at = NOW()
-		WHERE id = $1`, id, message)
+		SET last_error = $2, last_polled_at = NOW(), updated_at = NOW(),
+			feed_misses = feed_misses + CASE WHEN $3 THEN 1 ELSE 0 END
+		WHERE id = $1`, id, message, feedNotFound)
 	if err != nil {
 		return fmt.Errorf("set channel error: %w", err)
 	}
@@ -356,6 +377,24 @@ func (db *DB) SetInboxItemState(ctx context.Context, userID, id int, state strin
 		return ErrNotFound
 	}
 	return nil
+}
+
+// LatestYouTubeIDForChannel returns the newest video one user's library holds
+// from a channel, by the channel's name. The name is all a video row carries
+// of its channel, so one of its videos is the way to the channel itself.
+func (db *DB) LatestYouTubeIDForChannel(ctx context.Context, userID int, channel string) (string, error) {
+	var id string
+	err := db.Pool.QueryRow(ctx, `
+		SELECT youtube_id FROM videos
+		WHERE user_id = $1 AND source = 'youtube' AND channel = $2 AND youtube_id IS NOT NULL
+		ORDER BY created_at DESC LIMIT 1`, userID, channel).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", ErrNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("latest video for channel: %w", err)
+	}
+	return id, nil
 }
 
 // ChannelMissingArt is one library channel without a cached avatar, with a

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/meltforce/vimmary/internal/storage"
+	"github.com/meltforce/vimmary/internal/youtube"
 )
 
 // channelPollInterval is fixed rather than configured: the per-channel RSS
@@ -17,6 +18,16 @@ const channelPollInterval = 30 * time.Minute
 
 // channelPollGap spaces the per-channel fetches inside one cycle.
 const channelPollGap = 2 * time.Second
+
+// ChannelFeedMissThreshold is how many poll cycles in a row have to end in 404
+// before a feed is called not found. The feed answers 404 for a live channel
+// in about half of all requests, so a cycle of three attempts fails for one
+// about one time in eight, and with some twenty channels polled 48 times a day
+// that happens to several of them daily. Six such cycles in a row have a
+// chance of about 4 in a million per window, which over the same load is one
+// false alarm in most of a year, while a channel that is really gone is
+// reported after three hours.
+const ChannelFeedMissThreshold = 6
 
 // StartChannelPoller runs the channel RSS poll loop until ctx is cancelled.
 // Unlike the podcast poller it has no configuration gate — channels need no
@@ -131,7 +142,7 @@ func (s *Service) pollChannelsOnce(ctx context.Context) {
 		if err := s.pollChannel(ctx, sub); err != nil {
 			s.log.Warn("channel poll failed",
 				"channel_id", sub.ChannelID, "user_id", sub.UserID, "error", err)
-			if dbErr := s.db.SetChannelError(ctx, sub.ID, err.Error()); dbErr != nil {
+			if dbErr := s.db.SetChannelError(ctx, sub.ID, err.Error(), youtube.IsFeedNotFound(err)); dbErr != nil {
 				s.log.Error("failed to record channel poll error", "channel_id", sub.ChannelID, "error", dbErr)
 			}
 			continue
