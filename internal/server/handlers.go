@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -57,6 +58,15 @@ func (s *Server) handleListVideos(w http.ResponseWriter, r *http.Request) {
 		// the videos page, MCP list_recent and every older client video-only
 		// once podcast rows exist. "all" opts out.
 		Source: sourceParam(q.Get("source"), storage.SourceYouTube),
+	}
+	var err error
+	if filters.Read, err = service.ReadFilter(q.Get("read")); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
+	}
+	if filters.AddedFrom, filters.AddedTo, err = service.ListWindow(q.Get("added"), q.Get("from"), q.Get("to"), time.Now()); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+		return
 	}
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	offset, _ := strconv.Atoi(q.Get("offset"))
@@ -459,29 +469,66 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
-	// Search defaults to both kinds; the results carry `source` so the caller
-	// can tell them apart.
-	source := sourceParam(r.URL.Query().Get("source"), "")
+	q := r.URL.Query()
+	opts := service.SearchOptions{
+		// Search defaults to both kinds; the results carry `source` so the
+		// caller can tell them apart.
+		Source:  sourceParam(q.Get("source"), ""),
+		Where:   q.Get("where"),
+		Sort:    q.Get("sort"),
+		Channel: q.Get("channel_exact"),
+	}
+	opts.Limit, _ = strconv.Atoi(q.Get("limit"))
+	opts.Offset, _ = strconv.Atoi(q.Get("offset"))
+	// Without `passages` the answer is the one older clients know, plus
+	// counts; with it each result carries its passages.
+	opts.Passages, _ = strconv.Atoi(q.Get("passages"))
 
-	matches, warnings, err := s.svc.Search(r.Context(), uid, query, limit, source)
+	answer, err := s.svc.SearchDetailed(r.Context(), uid, query, opts)
 	if err != nil {
+		if errors.Is(err, service.ErrInvalidQuery) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
 		s.log.Error("search failed", "error", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "search failed"})
 		return
 	}
+	writeJSON(w, http.StatusOK, answer)
+}
 
-	if matches == nil {
-		matches = []service.HybridMatch{}
+// handleVideoPassages serves every passage of one row for a query: what a
+// search result holds back behind "N more passages".
+func (s *Server) handleVideoPassages(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
 	}
-	resp := map[string]any{
-		"count":   len(matches),
-		"results": matches,
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
 	}
-	if len(warnings) > 0 {
-		resp["warnings"] = warnings
+	q := r.URL.Query()
+	limit, _ := strconv.Atoi(q.Get("limit"))
+	found, err := s.svc.VideoPassages(r.Context(), uid, id, q.Get("q"), q.Get("where"), limit)
+	switch {
+	case errors.Is(err, service.ErrInvalidQuery):
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+	case errors.Is(err, storage.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "video not found"})
+	case err != nil:
+		s.log.Error("passages failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "passages failed"})
+	default:
+		writeJSON(w, http.StatusOK, map[string]any{
+			"matched_in":    found.MatchedIn,
+			"passage_count": found.Total,
+			"in_summary":    found.InSummary,
+			"in_transcript": found.InTranscript,
+			"passages":      found.Passages,
+		})
 	}
-	writeJSON(w, http.StatusOK, resp)
 }
 
 func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {

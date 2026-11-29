@@ -140,6 +140,93 @@ export interface SearchResponse {
   warnings?: string[];
 }
 
+/** A run of a passage's text; the matching runs are the search term. */
+export interface PassagePart {
+  text: string;
+  match?: boolean;
+}
+
+/** One place in a row where the search term stands. */
+export interface Passage {
+  kind: "in_short" | "key_point" | "chapter" | "action_item" | "summary" | "transcript";
+  /** 1-based, with its title, for kind "chapter". */
+  chapter?: number;
+  chapter_title?: string;
+  text: string;
+  /** `text` split around the term, for marking. */
+  parts: PassagePart[];
+  /** Seconds into the source, or null where the part or the transcript has no timing. */
+  timestamp: number | null;
+  /** False for the one passage of a row that does not contain the term (found by
+   * meaning, or by title, channel or topic). */
+  exact: boolean;
+  /** The passage starts and/or ends inside a longer text. */
+  ellipsis?: "start" | "end" | "both";
+}
+
+export type MatchedIn = "summary+transcript" | "summary" | "transcript" | "none";
+
+/** A search result with its passages (`passages` > 0 in the request). */
+export interface SearchItem extends HybridMatch {
+  thumbnail_url?: string;
+  duration_seconds?: number;
+  read_at?: string;
+  matched_in?: MatchedIn;
+  /** Every passage of the row; `passages` holds the first of them. */
+  passage_count: number;
+  passages?: Passage[];
+}
+
+/** Where a term stands in the whole library. */
+export interface TermStats {
+  term: string;
+  in_summaries: { items: number; occurrences: number };
+  in_transcripts: { items: number; occurrences: number };
+  first_seen?: string;
+  most_from?: ChannelCount;
+  topics: TopicCount[];
+}
+
+export interface SearchAnswer {
+  count: number;
+  results: SearchItem[];
+  warnings?: string[];
+  /** Every row the query found, of which `by_keyword` contain it literally
+   * and `by_meaning` were found by meaning alone. */
+  total_items: number;
+  by_keyword: number;
+  by_meaning: number;
+  has_more: boolean;
+  /** Channels of all found rows, before the channel filter. */
+  channels: ChannelCount[];
+  /** Occurrences of the query in the summaries and transcripts of all found
+   * rows. Only with passages. */
+  passages_total: number;
+  /** Only with passages. */
+  term?: TermStats;
+}
+
+export interface SearchOptions {
+  source?: ContentSource | "all";
+  limit?: number;
+  offset?: number;
+  /** Passages per result (up to 50). Without it the answer has none. */
+  passages?: number;
+  where?: "all" | "summary" | "transcript";
+  sort?: "relevance" | "newest";
+  /** Exact channel name, one of `channels` of an earlier answer. */
+  channel?: string;
+}
+
+/** The passages of one row for a query. */
+export interface VideoPassages {
+  matched_in: MatchedIn;
+  passage_count: number;
+  in_summary: number;
+  in_transcript: number;
+  passages: Passage[];
+}
+
 export interface ListResponse {
   total: number;
   count: number;
@@ -164,6 +251,8 @@ export interface DailyCount {
 export interface VideoStats {
   total_count: number;
   total_duration_seconds: number;
+  /** Finished summaries nobody opened yet. */
+  unread_count: number;
   by_status: Record<string, number>;
   by_source: Record<string, number>;
   by_channel: ChannelCount[];
@@ -231,6 +320,14 @@ export function listVideos(opts?: {
   topic?: string;
   status?: string;
   source?: ContentSource | "all";
+  /** "unread" or "read"; both leave out rows that are not finished. */
+  read?: "unread" | "read";
+  /** Added in the last week, month or year. Not together with `from`. */
+  added?: "week" | "month" | "year";
+  /** Added on or after this date (2026-11-01) or RFC 3339 time. */
+  from?: string;
+  /** Added up to and including this date, or before this RFC 3339 time. */
+  to?: string;
   limit?: number;
   offset?: number;
 }): Promise<ListResponse> {
@@ -241,6 +338,10 @@ export function listVideos(opts?: {
   if (opts?.topic) params.set("topic", opts.topic);
   if (opts?.status) params.set("status", opts.status);
   if (opts?.source) params.set("source", opts.source);
+  if (opts?.read) params.set("read", opts.read);
+  if (opts?.added) params.set("added", opts.added);
+  if (opts?.from) params.set("from", opts.from);
+  if (opts?.to) params.set("to", opts.to);
   if (opts?.limit) params.set("limit", String(opts.limit));
   if (opts?.offset) params.set("offset", String(opts.offset));
   const qs = params.toString();
@@ -421,6 +522,8 @@ export interface ChannelFacet {
 export interface VideoFacets {
   channels: ChannelFacet[];
   topics: TopicCount[];
+  /** Language codes of the finished rows, the most frequent first. */
+  languages: { language: string; count: number }[];
 }
 
 export function fetchVideoFacets(source?: ContentSource | "all"): Promise<VideoFacets> {
@@ -952,4 +1055,30 @@ export function followLibraryChannel(channel: string): Promise<ChannelSubscripti
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ channel }),
   });
+}
+
+/** Search with paging, order, a channel filter and, with `passages`, the
+ * passages of each result and the term's statistics. */
+export function search(query: string, opts?: SearchOptions): Promise<SearchAnswer> {
+  const params = new URLSearchParams({ q: query });
+  if (opts?.source) params.set("source", opts.source);
+  if (opts?.limit) params.set("limit", String(opts.limit));
+  if (opts?.offset) params.set("offset", String(opts.offset));
+  if (opts?.passages) params.set("passages", String(opts.passages));
+  if (opts?.where && opts.where !== "all") params.set("where", opts.where);
+  if (opts?.sort && opts.sort !== "relevance") params.set("sort", opts.sort);
+  if (opts?.channel) params.set("channel_exact", opts.channel);
+  return fetchJSON(`/api/v1/search?${params}`);
+}
+
+/** Every passage of one row for a query: what a result holds back behind
+ * "N more passages". */
+export function getVideoPassages(
+  id: string,
+  query: string,
+  where?: "all" | "summary" | "transcript",
+): Promise<VideoPassages> {
+  const params = new URLSearchParams({ q: query });
+  if (where && where !== "all") params.set("where", where);
+  return fetchJSON(`/api/v1/videos/${id}/passages?${params}`);
 }

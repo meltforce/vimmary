@@ -297,6 +297,11 @@ type summarizerFactory func(provider, apiKey string) (summary.Summarizer, error)
 type searchSource interface {
 	TextSearchVideos(ctx context.Context, userID int, query string, limit int, source string) ([]storage.VideoMatch, error)
 	SearchVideos(ctx context.Context, userID int, embedding []float32, model string, threshold float64, limit int, source string) ([]storage.VideoMatch, error)
+	// The three below serve a search that asks for passages; a plain
+	// search never reaches them.
+	ListSearchContent(ctx context.Context, userID int, ids []uuid.UUID) ([]storage.SearchContent, error)
+	GetTermStats(ctx context.Context, userID int, term, source string) (*storage.TermStats, error)
+	CountTermOccurrences(ctx context.Context, userID int, term string, ids []uuid.UUID) (int, error)
 }
 
 // newSummarizer is the production factory. Provider names are matched here and

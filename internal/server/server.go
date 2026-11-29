@@ -111,6 +111,7 @@ func (s *Server) routes() {
 		r.Post("/api/v1/videos/consolidate-topics", s.handleConsolidateTopics)
 		r.Get("/api/v1/videos/{id}", s.handleGetVideo)
 		r.Get("/api/v1/videos/{id}/segments", s.handleGetVideoSegments)
+		r.Get("/api/v1/videos/{id}/passages", s.handleVideoPassages)
 		r.Get("/api/v1/videos/{id}/summaries/{depth}", s.handleGetSummary)
 		r.Post("/api/v1/videos/{id}/summaries/{depth}", s.handleEnsureSummary)
 		r.Delete("/api/v1/videos/{id}", s.handleDeleteVideo)

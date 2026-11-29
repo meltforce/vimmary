@@ -50,6 +50,16 @@ type fakeSearch struct {
 	gotModel      string
 	textCalls     int
 	semanticCalls int
+
+	// The passage side: content by row, and what was asked of it.
+	content       map[uuid.UUID]storage.SearchContent
+	contentErr    error
+	contentCalls  [][]uuid.UUID
+	occurrences   int
+	countedIDs    []uuid.UUID
+	termErr       error
+	gotTerm       string
+	gotTermSource string
 }
 
 func (f *fakeSearch) TextSearchVideos(_ context.Context, _ int, _ string, limit int, source string) ([]storage.VideoMatch, error) {
@@ -66,6 +76,30 @@ func (f *fakeSearch) SearchVideos(_ context.Context, _ int, embedding []float32,
 	f.gotThreshold = threshold
 	f.gotEmbedding = embedding
 	return f.sem, f.semErr
+}
+
+func (f *fakeSearch) ListSearchContent(_ context.Context, _ int, ids []uuid.UUID) ([]storage.SearchContent, error) {
+	f.contentCalls = append(f.contentCalls, ids)
+	var out []storage.SearchContent
+	for _, id := range ids {
+		if c, ok := f.content[id]; ok {
+			out = append(out, c)
+		}
+	}
+	return out, f.contentErr
+}
+
+func (f *fakeSearch) GetTermStats(_ context.Context, _ int, term, source string) (*storage.TermStats, error) {
+	f.gotTerm, f.gotTermSource = term, source
+	if f.termErr != nil {
+		return nil, f.termErr
+	}
+	return &storage.TermStats{Term: term, InSummaries: storage.TermCount{Items: 2, Occurrences: 3}, Topics: []storage.TopicCount{}}, nil
+}
+
+func (f *fakeSearch) CountTermOccurrences(_ context.Context, _ int, _ string, ids []uuid.UUID) (int, error) {
+	f.countedIDs = ids
+	return f.occurrences, nil
 }
 
 // newSearchService builds a Service with the search seam and the embedder
