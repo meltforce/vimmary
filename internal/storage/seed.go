@@ -8,18 +8,21 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/meltforce/vimmary/internal/summary"
 )
 
 // fixturesJSON is the preview data set: rows of both sources, a followed
-// channel with inbox items and a podcast subscription. It contains no
-// embedding, so semantic search finds none of it; keyword search does.
+// channel with inbox items and a podcast subscription. Some rows carry
+// structured summaries at one or two depths and one a timed transcript; the
+// rest are prose, as rows from before the structured format are. It contains
+// no embedding, so semantic search finds none of it; keyword search does.
 //
 //go:embed fixtures/preview.json
 var fixturesJSON []byte
 
 // Fixtures is the shape of fixtures/preview.json.
 type Fixtures struct {
-	Videos   []Video `json:"videos"`
+	Videos   []FixtureVideo `json:"videos"`
 	Channels []struct {
 		ChannelID    string `json:"channel_id"`
 		Title        string `json:"title"`
@@ -38,6 +41,18 @@ type Fixtures struct {
 		DetailLevel string `json:"detail_level"`
 		Watermark   string `json:"watermark"`
 	} `json:"podcast_subscriptions"`
+}
+
+// FixtureVideo is a row with what the Video struct has no field for. With
+// Summaries, the row's own summary text is rendered from the entry at its
+// detail_level instead of being given a second time.
+type FixtureVideo struct {
+	Video
+	Segments  []TranscriptSegment `json:"segments"`
+	Summaries []struct {
+		Level      string             `json:"level"`
+		Structured summary.Structured `json:"structured"`
+	} `json:"summaries"`
 }
 
 // LoadFixtures parses the embedded preview data set.
@@ -82,13 +97,43 @@ func (db *DB) SeedFixtures(ctx context.Context, userID int) (bool, error) {
 	}
 
 	for i := range f.Videos {
-		v := f.Videos[i]
+		fv := f.Videos[i]
+		v := fv.Video
 		v.ID = uuid.New()
 		v.UserID = userID
 		v.Status = "completed"
 		v.normalize()
+		for _, sum := range fv.Summaries {
+			if sum.Level == v.DetailLevel {
+				v.Summary = sum.Structured.Markdown()
+			}
+		}
 		if _, err := tx.Exec(ctx, insertVideoSQL, v.insertArgs()...); err != nil {
 			return false, fmt.Errorf("insert fixture %q: %w", v.Title, err)
+		}
+		if len(fv.Segments) > 0 {
+			segments, err := json.Marshal(fv.Segments)
+			if err != nil {
+				return false, fmt.Errorf("marshal fixture segments %q: %w", v.Title, err)
+			}
+			if _, err := tx.Exec(ctx, `UPDATE videos SET transcript_segments = $1 WHERE id = $2`, segments, v.ID); err != nil {
+				return false, fmt.Errorf("store fixture segments %q: %w", v.Title, err)
+			}
+		}
+		for _, sum := range fv.Summaries {
+			content, err := json.Marshal(sum.Structured)
+			if err != nil {
+				return false, fmt.Errorf("marshal fixture summary %q: %w", v.Title, err)
+			}
+			text := sum.Structured.Markdown()
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO video_summaries
+					(source, external_id, level, content, text, language, provider, model, word_count, created_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE($10, NOW()))`,
+				v.Source, v.ExternalID, sum.Level, content, text, v.Language,
+				v.SummaryProvider, v.SummaryModel, summary.WordCount(text), v.PublishedAt); err != nil {
+				return false, fmt.Errorf("insert fixture summary %q/%s: %w", v.Title, sum.Level, err)
+			}
 		}
 	}
 	// Rows inserted in one transaction share NOW() as created_at, which leaves

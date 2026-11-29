@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -37,24 +38,22 @@ func NewClaudeSummarizer(apiKey, baseURL string, httpClient *http.Client) *Claud
 }
 
 func (c *ClaudeSummarizer) Summarize(ctx context.Context, req Request) (*Summary, error) {
-	template := promptFor(req.Source, req.Level)
-	if req.CustomPrompt != "" {
-		template = req.CustomPrompt
-	}
-	prompt := WithTopicReuseHint(
-		BuildPrompt(template, req.Title, req.Language, truncateTranscript(req.Transcript)),
-		req.ExistingTopics)
+	prompt := req.prompt()
 
 	text, usage, err := c.complete(ctx, req.Model, prompt, claudeMaxTokens(req.Level))
 	if err != nil {
 		return nil, err
 	}
 
-	sum, err := parseSummaryJSON(text)
+	sum, err := parseSummaryJSON(text, req.DurationSeconds)
 	if err != nil {
 		return nil, err
 	}
 	sum.Usage = *usage
+	sum.Model = req.Model
+	if sum.Model == "" {
+		sum.Model = DefaultClaudeModel
+	}
 	return sum, nil
 }
 
@@ -184,14 +183,20 @@ func (c *ClaudeSummarizer) complete(ctx context.Context, model, prompt string, m
 	}, nil
 }
 
-// maxOutputTokens is the output budget per detail level. A deep summary of a
-// multi-hour episode asks for segment headers, quotes, key points and a
-// reference list, which does not fit in the 4096 that medium needs.
+// maxOutputTokens is the output budget per depth. A deep summary of a
+// multi-hour episode retells every chapter in paragraphs and lists its
+// references; a short one is a few sentences and a table of contents. The
+// JSON structure and a language denser in tokens than English both count
+// against the budget, so each has room to spare: an answer that hits it is an
+// error, not a shorter summary.
 func maxOutputTokens(level string) int {
-	if level == "deep" {
+	switch level {
+	case LevelDeep:
 		return 16000
+	case LevelShort:
+		return 3000
 	}
-	return 4096
+	return 6000
 }
 
 // claudeThinkingHeadroom is added to the answer budget for Claude. Thinking
@@ -219,7 +224,11 @@ func truncateTranscript(transcript string) string {
 // what hitting the output token limit looks like.
 var errTruncatedJSON = errors.New("model response ended inside the JSON object (output token limit reached)")
 
-func parseSummaryJSON(text string) (*Summary, error) {
+// parseSummaryJSON reads a model answer. It accepts the structured format of
+// the built-in prompts and the older {"text": ...} format a custom prompt may
+// still ask for; an answer with no JSON at all is taken as prose. duration
+// bounds the timestamps (0 is unknown).
+func parseSummaryJSON(text string, duration int) (*Summary, error) {
 	// Try to extract JSON from the response (may be wrapped in markdown code blocks)
 	cleaned := text
 	start := findJSONStart(cleaned)
@@ -236,8 +245,16 @@ func parseSummaryJSON(text string) (*Summary, error) {
 		return nil, errTruncatedJSON
 	}
 
-	var s Summary
-	if err := json.Unmarshal([]byte(cleaned), &s); err != nil {
+	var raw struct {
+		Text        string            `json:"text"`
+		InShort     string            `json:"in_short"`
+		KeyPoints   []json.RawMessage `json:"key_points"`
+		Chapters    []rawChapter      `json:"chapters"`
+		Topics      []string          `json:"topics"`
+		ActionItems []string          `json:"action_items"`
+		References  []string          `json:"references"`
+	}
+	if err := json.Unmarshal([]byte(cleaned), &raw); err != nil {
 		// No JSON at all — treat the whole response as the summary text.
 		return &Summary{
 			Text:        text,
@@ -247,17 +264,116 @@ func parseSummaryJSON(text string) (*Summary, error) {
 		}, nil
 	}
 
-	if s.Topics == nil {
-		s.Topics = []string{}
-	}
-	if s.KeyPoints == nil {
-		s.KeyPoints = []string{}
-	}
-	if s.ActionItems == nil {
-		s.ActionItems = []string{}
+	sum := &Summary{
+		Text:        raw.Text,
+		Topics:      nonNil(raw.Topics),
+		KeyPoints:   []string{},
+		ActionItems: nonNil(raw.ActionItems),
 	}
 
-	return &s, nil
+	points := make([]KeyPoint, 0, len(raw.KeyPoints))
+	for _, kp := range raw.KeyPoints {
+		// The older format lists key points as plain strings.
+		var plain string
+		if json.Unmarshal(kp, &plain) == nil {
+			if plain = strings.TrimSpace(plain); plain != "" {
+				sum.KeyPoints = append(sum.KeyPoints, plain)
+			}
+			continue
+		}
+		var p struct {
+			Claim     string          `json:"claim"`
+			Detail    string          `json:"detail"`
+			Timestamp json.RawMessage `json:"timestamp"`
+		}
+		if json.Unmarshal(kp, &p) != nil || strings.TrimSpace(p.Claim) == "" {
+			continue
+		}
+		point := KeyPoint{
+			Claim:     strings.TrimSpace(p.Claim),
+			Detail:    strings.TrimSpace(p.Detail),
+			Timestamp: parseTimestamp(p.Timestamp, duration),
+		}
+		points = append(points, point)
+		sum.KeyPoints = append(sum.KeyPoints, strings.TrimSpace(point.Claim+" "+point.Detail))
+	}
+
+	if strings.TrimSpace(raw.InShort) == "" {
+		// The older format, or an answer that kept none of the new one.
+		if strings.TrimSpace(raw.Text) == "" {
+			return nil, errors.New("model response has neither in_short nor text")
+		}
+		return sum, nil
+	}
+
+	st := &Structured{
+		InShort:     strings.TrimSpace(raw.InShort),
+		KeyPoints:   points,
+		Chapters:    make([]Chapter, 0, len(raw.Chapters)),
+		ActionItems: sum.ActionItems,
+		References:  raw.References,
+	}
+	for _, c := range raw.Chapters {
+		if strings.TrimSpace(c.Title) == "" {
+			continue
+		}
+		st.Chapters = append(st.Chapters, Chapter{
+			Title:     strings.TrimSpace(c.Title),
+			Timestamp: parseTimestamp(c.Timestamp, duration),
+			Summary:   strings.TrimSpace(c.Summary),
+		})
+	}
+	sum.Structured = st
+	sum.Text = st.Markdown()
+	return sum, nil
+}
+
+type rawChapter struct {
+	Title     string          `json:"title"`
+	Timestamp json.RawMessage `json:"timestamp"`
+	Summary   string          `json:"summary"`
+}
+
+func nonNil(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
+}
+
+// parseTimestamp reads a timestamp as the model wrote it: "m:ss", "h:mm:ss",
+// either in brackets, a number of seconds, or null. Anything else, a negative
+// value and a time past the end of the source yield nil — a missing timestamp
+// is shown as none, a wrong one would send the reader to the wrong place.
+func parseTimestamp(raw json.RawMessage, duration int) *int {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	seconds := -1
+	var n float64
+	var str string
+	switch {
+	case json.Unmarshal(raw, &n) == nil:
+		seconds = int(n)
+	case json.Unmarshal(raw, &str) == nil:
+		str = strings.Trim(strings.TrimSpace(str), "[]")
+		parts := strings.Split(str, ":")
+		if len(parts) < 2 || len(parts) > 3 {
+			return nil
+		}
+		seconds = 0
+		for _, part := range parts {
+			v, err := strconv.Atoi(strings.TrimSpace(part))
+			if err != nil || v < 0 {
+				return nil
+			}
+			seconds = seconds*60 + v
+		}
+	}
+	if seconds < 0 || (duration > 0 && seconds > duration) {
+		return nil
+	}
+	return &seconds
 }
 
 func findJSONStart(s string) int {

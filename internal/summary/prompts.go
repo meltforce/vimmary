@@ -2,63 +2,39 @@ package summary
 
 import "strings"
 
-const mediumPrompt = `You are a video summary assistant. Summarize the following video transcript.
+// The built-in prompts ask for a structured summary: what the source says in
+// two or three sentences, the claims with timestamps, and the source chapter
+// by chapter. Each is one text, so the Settings page can show and replace it
+// whole. A custom prompt in the older format ({"text": ...}) still works; its
+// summary is stored and shown as prose.
+
+const timestampRules = `Timestamps: where the transcript carries time markers like [12:34], give each
+timestamp as the marker at or just before the passage, written "m:ss" or
+"h:mm:ss". Where the transcript has no time markers, every timestamp is null.
+Never invent a time.`
+
+const formatRules = `Formatting: plain sentences in every field. **bold** is allowed inside chapter
+summaries and action items. No *italic*, no headings, no lists inside a field.`
+
+const jsonContract = `Return ONLY valid JSON with these fields:
+{
+  "in_short": "Two or three sentences.",
+  "key_points": [{"claim": "One short sentence.", "detail": "One supporting sentence.", "timestamp": "1:30"}],
+  "chapters": [{"title": "Two to five words", "timestamp": "0:00", "summary": "..."}],
+  "action_items": ["**Short imperative sentence.** One sentence on why or how."],
+  "topics": ["tag1", "tag2"]
+}`
+
+const videoIntro = `You are a video summary assistant. Summarize the following video transcript for
+a reader who wants to know what it says without watching it.
 
 Video title: {{TITLE}}
 
 {{LANGUAGE}}
+`
 
-Create a summary with:
-- 3-5 paragraphs covering the main content
-- Key points as a bullet list
-- Action items or takeaways (if applicable)
-- Topic tags (3-7 lowercase tags)
-
-Formatting: Use **bold** for emphasis. Do not use *italic*.
-
-Return ONLY valid JSON with these fields:
-{
-  "text": "The summary text in markdown format",
-  "topics": ["tag1", "tag2"],
-  "key_points": ["point 1", "point 2"],
-  "action_items": ["item 1"]
-}
-
-Transcript:
-{{TRANSCRIPT}}`
-
-const deepPrompt = `You are a video summary assistant. Create a detailed, chapter-by-chapter summary of the following video transcript.
-
-Video title: {{TITLE}}
-
-{{LANGUAGE}}
-
-Create a comprehensive summary with:
-- Chapter-by-chapter breakdown with headers
-- Key quotes where relevant (use blockquotes)
-- Detailed key points
-- Specific action items and takeaways
-- Topic tags (5-10 lowercase tags)
-
-Formatting: Use **bold** for emphasis. Do not use *italic*.
-
-Return ONLY valid JSON with these fields:
-{
-  "text": "The detailed summary in markdown format with ## chapter headers",
-  "topics": ["tag1", "tag2"],
-  "key_points": ["point 1", "point 2"],
-  "action_items": ["item 1"]
-}
-
-Transcript:
-{{TRANSCRIPT}}`
-
-// The podcast prompts differ from the video ones in what they have to cope
-// with: conversation rather than presentation, 30 minutes to 3 hours of it, no
-// chapter marks, and speaker labels that cannot be relied on. The JSON shape is
-// identical so parseSummaryJSON needs no special case.
-
-const podcastMediumPrompt = `You are a podcast summary assistant. Summarize the following podcast episode transcript.
+const podcastIntro = `You are a podcast summary assistant. Summarize the following podcast episode
+transcript for a reader who wants to know what was said without listening.
 
 Episode: {{TITLE}}
 
@@ -66,71 +42,77 @@ Episode: {{TITLE}}
 
 This is a conversation, not a presentation. The transcript has no chapter marks
 and any speaker labels in it may be wrong or missing. Work out from the content
-who is speaking.
+who is speaking, and derive the chapters from where the subject changes.
 
 Skip entirely: advertising and sponsor reads, subscription and review appeals,
 and the recurring intro and outro banter. They carry no content.
 
-Create a summary with:
-- 3-5 paragraphs covering what was actually discussed
-- The hosts and any guests, introduced by name and by what they do
-- Positions attributed to the person who held them, by name
-- Disagreements left standing as disagreements rather than smoothed into consensus
-- Key points as a bullet list
-- Action items or takeaways (if applicable)
-- Topic tags (3-7 lowercase tags)
+Introduce the hosts and any guests by name and by what they do, attribute
+positions to the person who held them, and leave disagreements standing as
+disagreements rather than smoothing them into consensus.
+`
 
-Formatting: Use **bold** for emphasis. Do not use *italic*.
+const inShortRule = `- "in_short": two or three sentences that state what it says, not what it is
+  about. No lead-in such as "This video" or "In this episode".
+- "key_points": three to five. Each "claim" is one short sentence that stands on
+  its own, each "detail" one sentence that supports it.`
 
-Return ONLY valid JSON with these fields:
-{
-  "text": "The summary text in markdown format",
-  "topics": ["tag1", "tag2"],
-  "key_points": ["point 1", "point 2"],
-  "action_items": ["item 1"]
-}
+const topicsRule = `- "action_items": what a reader could do or try, each starting with a short
+  imperative sentence in **bold**. An empty list if there is nothing to do.
+- "topics": 3-7 lowercase tags.`
 
-Transcript:
-{{TRANSCRIPT}}`
+const shortBody = `
+Write a short summary:
+` + inShortRule + `
+- "chapters": the source in running order, one entry per subject, usually four
+  to ten. Each "title" is two to five words. Leave every "summary" an empty
+  string: at this length the chapters are a table of contents only.
+` + topicsRule + `
+`
 
-const podcastDeepPrompt = `You are a podcast summary assistant. Create a detailed, segment-by-segment summary of the following podcast episode transcript.
+const mediumBody = `
+Write a summary:
+` + inShortRule + `
+- "chapters": the source in running order, one entry per subject, usually four
+  to ten. Each "title" is two to five words, never a sentence. Each "summary"
+  is one paragraph of two to four sentences that retells the chapter.
+` + topicsRule + `
+`
 
-Episode: {{TITLE}}
+const deepBody = `
+Write a detailed summary:
+` + inShortRule + `
+- "chapters": the source in running order, one entry per subject, usually five
+  to twelve. Each "title" is two to five words, never a sentence. Each
+  "summary" retells the chapter in full: two to four paragraphs separated by a
+  blank line, with the argument, the examples and the numbers given. A quote
+  that carries the argument goes on its own line starting with "> ".
+` + topicsRule + `
+`
 
-{{LANGUAGE}}
+const podcastReferencesRule = `- "references": every person, book, paper, tool, company and link mentioned,
+  one per entry. Omit the field if nothing was mentioned.
+`
 
-This is a conversation, not a presentation. The transcript has no chapter marks
-and any speaker labels in it may be wrong or missing. Work out from the content
-who is speaking, and derive the segment boundaries from where the subject
-changes.
+const promptTail = `
+` + timestampRules + `
 
-Skip entirely: advertising and sponsor reads, subscription and review appeals,
-and the recurring intro and outro banter. They carry no content.
+` + formatRules + `
 
-Create a comprehensive summary with:
-- A segment-by-segment breakdown with ## headers, one per subject
-- The hosts and any guests, introduced by name and by what they do
-- Positions attributed to the person who held them, by name
-- Disagreements left standing as disagreements, with both sides stated
-- Key quotes where they carry the argument (use blockquotes, name the speaker)
-- Detailed key points
-- Specific action items and takeaways
-- A final "## References" section listing every person, book, paper, tool,
-  company and link mentioned. Omit the section if nothing was mentioned.
-- Topic tags (5-10 lowercase tags)
-
-Formatting: Use **bold** for emphasis. Do not use *italic*.
-
-Return ONLY valid JSON with these fields:
-{
-  "text": "The detailed summary in markdown format with ## segment headers",
-  "topics": ["tag1", "tag2"],
-  "key_points": ["point 1", "point 2"],
-  "action_items": ["item 1"]
-}
+` + jsonContract + `
 
 Transcript:
 {{TRANSCRIPT}}`
+
+const (
+	shortPrompt  = videoIntro + shortBody + promptTail
+	mediumPrompt = videoIntro + mediumBody + promptTail
+	deepPrompt   = videoIntro + deepBody + promptTail
+
+	podcastShortPrompt  = podcastIntro + shortBody + promptTail
+	podcastMediumPrompt = podcastIntro + mediumBody + promptTail
+	podcastDeepPrompt   = podcastIntro + deepBody + podcastReferencesRule + promptTail
+)
 
 // LangSameAsTranscript asks for the transcript's own language. cast2md reports
 // no language for an episode, so the podcast path passes this rather than an
@@ -138,15 +120,22 @@ Transcript:
 const LangSameAsTranscript = "same"
 
 // promptFor returns the built-in prompt template for a source and level.
-// An unknown source falls back to the video prompts.
+// An unknown source falls back to the video prompts, an unknown level to
+// medium.
 func promptFor(source, level string) string {
 	if source == "podcast" {
-		if level == "deep" {
+		switch level {
+		case LevelShort:
+			return podcastShortPrompt
+		case LevelDeep:
 			return podcastDeepPrompt
 		}
 		return podcastMediumPrompt
 	}
-	if level == "deep" {
+	switch level {
+	case LevelShort:
+		return shortPrompt
+	case LevelDeep:
 		return deepPrompt
 	}
 	return mediumPrompt

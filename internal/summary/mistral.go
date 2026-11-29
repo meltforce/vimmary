@@ -12,6 +12,9 @@ import (
 
 const mistralAPIURL = "https://api.mistral.ai/v1/chat/completions"
 
+// defaultMistralModel is used when the request names no model.
+const defaultMistralModel = "mistral-large-latest"
+
 // MistralSummarizer uses the Mistral API for summary generation.
 type MistralSummarizer struct {
 	apiKey string
@@ -27,24 +30,22 @@ func NewMistralSummarizer(apiKey string) *MistralSummarizer {
 }
 
 func (m *MistralSummarizer) Summarize(ctx context.Context, req Request) (*Summary, error) {
-	template := promptFor(req.Source, req.Level)
-	if req.CustomPrompt != "" {
-		template = req.CustomPrompt
-	}
-	prompt := WithTopicReuseHint(
-		BuildPrompt(template, req.Title, req.Language, truncateTranscript(req.Transcript)),
-		req.ExistingTopics)
+	prompt := req.prompt()
 
 	text, usage, err := m.complete(ctx, req.Model, prompt, maxOutputTokens(req.Level), true)
 	if err != nil {
 		return nil, err
 	}
 
-	sum, err := parseSummaryJSON(text)
+	sum, err := parseSummaryJSON(text, req.DurationSeconds)
 	if err != nil {
 		return nil, err
 	}
 	sum.Usage = *usage
+	sum.Model = req.Model
+	if sum.Model == "" {
+		sum.Model = defaultMistralModel
+	}
 	return sum, nil
 }
 
@@ -56,7 +57,7 @@ func (m *MistralSummarizer) Complete(ctx context.Context, prompt string, maxToke
 
 func (m *MistralSummarizer) complete(ctx context.Context, model, prompt string, maxTokens int, jsonMode bool) (string, *Usage, error) {
 	if model == "" {
-		model = "mistral-large-latest"
+		model = defaultMistralModel
 	}
 
 	// max_tokens is set explicitly rather than left to the provider default, so

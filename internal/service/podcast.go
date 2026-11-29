@@ -327,8 +327,9 @@ func (s *Service) SetPodcastSubscription(ctx context.Context, userID int, feedID
 	if detailLevel == "" {
 		detailLevel = s.summaryCfg.DefaultLevel
 	}
-	if detailLevel != "medium" && detailLevel != "deep" {
-		return nil, fmt.Errorf("invalid detail level: %q (must be medium or deep)", detailLevel)
+	detailLevel, ok := LevelForDepth(detailLevel)
+	if !ok {
+		return nil, fmt.Errorf("invalid detail level: %q (must be short, medium or deep)", detailLevel)
 	}
 	if initialBackfill < 0 || initialBackfill > MaxInitialBackfill {
 		return nil, fmt.Errorf("invalid initial backfill: %d (must be between 0 and %d)", initialBackfill, MaxInitialBackfill)

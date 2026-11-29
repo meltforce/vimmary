@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/meltforce/vimmary/internal/service"
 	"github.com/meltforce/vimmary/internal/storage"
 )
 
@@ -67,7 +68,7 @@ func (h *handlers) getVideo(ctx context.Context, req mcp.CallToolRequest) (*mcp.
 	}
 
 	userID := UserIDFromContext(ctx)
-	video, err := h.svc.GetVideo(ctx, userID, id)
+	video, err := h.svc.VideoDetail(ctx, userID, id)
 	if err != nil {
 		if errors.Is(err, storage.ErrNotFound) {
 			return mcp.NewToolResultError("video not found"), nil
@@ -77,6 +78,54 @@ func (h *handlers) getVideo(ctx context.Context, req mcp.CallToolRequest) (*mcp.
 	}
 
 	resp, err := mcp.NewToolResultJSON(video)
+	if err != nil {
+		return mcp.NewToolResultError("serialization failed"), nil
+	}
+	return resp, nil
+}
+
+// getSummary returns one depth of a summary. With generate it starts writing
+// a depth that is missing; it never rewrites a stored one.
+func (h *handlers) getSummary(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+	idStr, err := req.RequireString("id")
+	if err != nil {
+		return mcp.NewToolResultError("id is required"), nil
+	}
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		return mcp.NewToolResultError("invalid video ID"), nil
+	}
+	depth := req.GetString("depth", service.DepthMedium)
+	userID := UserIDFromContext(ctx)
+
+	view, err := h.svc.SummaryAtDepth(ctx, userID, id, depth)
+	if err == nil {
+		resp, err := mcp.NewToolResultJSON(view)
+		if err != nil {
+			return mcp.NewToolResultError("serialization failed"), nil
+		}
+		return resp, nil
+	}
+	if errors.Is(err, service.ErrInvalidDepth) {
+		return mcp.NewToolResultError(err.Error()), nil
+	}
+	if !errors.Is(err, storage.ErrNotFound) {
+		h.log.Error("get summary failed", "error", err)
+		return mcp.NewToolResultError(fmt.Sprintf("get summary failed: %v", err)), nil
+	}
+	if !req.GetBool("generate", false) {
+		return mcp.NewToolResultError(fmt.Sprintf(
+			"no %s summary is stored for this item (or the item does not exist). Call again with generate=true to write one; get_video lists the stored depths.", depth)), nil
+	}
+
+	state, err := h.svc.EnsureSummary(ctx, userID, id, depth)
+	if err != nil {
+		if errors.Is(err, storage.ErrNotFound) {
+			return mcp.NewToolResultError("video not found"), nil
+		}
+		return mcp.NewToolResultError(fmt.Sprintf("starting the summary failed: %v", err)), nil
+	}
+	resp, err := mcp.NewToolResultJSON(state)
 	if err != nil {
 		return mcp.NewToolResultError("serialization failed"), nil
 	}
@@ -103,7 +152,7 @@ func (h *handlers) resummarize(ctx context.Context, req mcp.CallToolRequest) (*m
 		return mcp.NewToolResultError(fmt.Sprintf("resummarize failed: %v", err)), nil
 	}
 
-	return mcp.NewToolResultText(fmt.Sprintf("Video resummarized at '%s' detail level.", level)), nil
+	return mcp.NewToolResultText(fmt.Sprintf("Summary rewritten at the '%s' depth.", level)), nil
 }
 
 func (h *handlers) listRecent(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

@@ -5,11 +5,16 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
+	"github.com/meltforce/vimmary/internal/summary"
 )
 
 // ResummarizeAsync starts resummarization in a background goroutine.
 func (s *Service) ResummarizeAsync(userID int, videoID uuid.UUID, level, language, provider string) error {
 	ctx := context.Background()
+
+	if _, ok := LevelForDepth(level); level != "" && !ok {
+		return fmt.Errorf("%w: %q (short, medium or long)", ErrInvalidDepth, level)
+	}
 
 	// Validate video exists and has transcript before going async
 	video, err := s.db.GetVideo(ctx, userID, videoID)
@@ -34,10 +39,17 @@ func (s *Service) ResummarizeAsync(userID int, videoID uuid.UUID, level, languag
 	return nil
 }
 
-// Resummarize regenerates the summary for a video with a new detail level.
+// Resummarize regenerates the summary of a video at one depth and makes it
+// the row's own. It is the only call that rewrites a stored depth. level is a
+// depth name ("short", "medium", "long") or the stored key "deep"; empty
+// means deep.
 func (s *Service) Resummarize(ctx context.Context, userID int, videoID uuid.UUID, level, language, provider string) error {
 	if level == "" {
-		level = "deep"
+		level = summary.LevelDeep
+	}
+	level, ok := LevelForDepth(level)
+	if !ok {
+		return fmt.Errorf("%w: %q (short, medium or long)", ErrInvalidDepth, level)
 	}
 
 	video, err := s.db.GetVideo(ctx, userID, videoID)

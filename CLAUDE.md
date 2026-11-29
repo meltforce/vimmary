@@ -72,6 +72,19 @@ Data model
   fields address every such row. `UpdateVideoStatus` does not fan out.
 - The summary prompt and model preference are service-wide but stored per
   user; Karakeep key, webhook token and feed token stay private.
+- A summary exists per depth in `video_summaries`, keyed by content and level
+  (`short`, `medium`, `deep`; clients say `long` for `deep`). `videos.summary`
+  and `detail_level` hold the depth ingest or Resummarize wrote last, and
+  lists, search, feeds and the embedding read only that. The length control
+  (`EnsureSummary`) writes a missing depth beside it and never rewrites one.
+  Where the column and its stored depth disagree, the column wins: that is a
+  row from before the table, or one rewritten by an older image.
+- `content` is NULL for a prose summary: an old row, or a custom prompt still
+  in the `{"text": ...}` format. The short depth has no custom prompt
+  (`user_prompts` allows `medium` and `deep` only).
+- Timestamps in a summary come from the time markers the prompt gets with
+  `transcript_segments`; a podcast or Voxtral transcript has none, and the
+  model is told to answer null rather than invent one.
 - `seed_fixtures: true` writes `internal/storage/fixtures/preview.json` for
   user 1 when `videos` is empty. The preview and e2e run with it, without
   `auth:` and without Tailscale.

@@ -62,7 +62,7 @@ type SummaryConfig struct {
 	Provider     string `yaml:"provider"`      // "claude" or "mistral"
 	ClaudeModel  string `yaml:"claude_model"`  // e.g. "claude-sonnet-4-6-latest"
 	MistralModel string `yaml:"mistral_model"` // e.g. "mistral-large-latest"
-	DefaultLevel string `yaml:"default_level"` // "medium" or "deep"
+	DefaultLevel string `yaml:"default_level"` // "short", "medium" or "deep"
 }
 
 type KarakeepConfig struct {

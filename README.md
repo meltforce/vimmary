@@ -28,14 +28,14 @@ cast2md ──poll/deep-link─▶│                     ┌──────�
 - **Manual URL submission** — paste any YouTube URL in the web UI to process it immediately
 - **Automatic summaries** — triggered by Karakeep webhooks, no manual action needed
 - **Bulk import** — import all existing YouTube bookmarks from Karakeep via Settings page
-- **Two detail levels** — medium (automatic) and deep (on-demand via MCP or web UI)
+- **Three depths** — short, medium and long. One is written at ingest (`summary.default_level`); the others are written when first asked for, in the web UI or over MCP, and kept
 - **Hybrid search** — keyword + semantic search with Reciprocal Rank Fusion
 - **Adaptive rate limiting** — YouTube API delays scale with queue depth (10s–45s) to avoid 429s during bulk operations
 - **Auto-retry** — transcript fetch failures are automatically retried with exponential backoff (2m/5m/10m, max 3 retries)
 - **Retry all failed** — batch-retry all failed videos from the web UI
 - **Podcast summaries** — subscribe to cast2md feeds per user; every episode transcribed from then on is summarized automatically, with per-source prompts and a separate worker queue
 - **Podcast backfill** — subscribing summarizes the 3 newest episodes by default; per feed you can pull the last N, summarize the whole back catalogue, or ask cast2md to transcribe the rest of the feed. None of it disturbs the running poll.
-- **MCP server** — 5 tools for searching and browsing summaries of both kinds
+- **MCP server** — 6 tools for searching and browsing summaries of both kinds
 - **RSS feeds** — three Atom feeds per user (videos, podcasts, both), with per-user feed tokens for authentication
 - **Web UI** — React frontend embedded in the Go binary (Videos, Inbox, Podcasts, Channels, Stats, Settings)
 - **Tailscale identity** — on a tailnet (tsnet), the calling device's Tailscale login is the account; no password
@@ -399,7 +399,8 @@ docker buildx build --platform linux/amd64 -t vimmary:local .
 | `search_videos`   | Hybrid search (keyword + semantic, RRF)          |
 | `get_video`       | Retrieve full video details by ID                |
 | `list_recent`     | Browse recent videos with filters                |
-| `resummarize`     | Regenerate summary with different detail level   |
+| `get_summary`     | Read one depth; `generate` writes a missing one  |
+| `resummarize`     | Rewrite the summary at one depth                 |
 | `stats`           | Aggregate statistics, optionally per source      |
 
 ## Checks

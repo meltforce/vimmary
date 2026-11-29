@@ -29,9 +29,10 @@ ALWAYS use this when the user:
 Video summaries are generated when a video is bookmarked in Karakeep; podcast summaries when an episode finishes transcribing in cast2md.
 
 Use search_videos for semantic search across every summary and transcript, of both kinds.
-Use get_video to retrieve the full summary and transcript for a specific item.
+Use get_video to retrieve the full summary and transcript for a specific item. Its "structured" field is the summary laid out (in_short, key_points with timestamps in seconds, chapters); "depths" says which of short, medium and long are stored.
+Use get_summary to read another stored depth, or with generate=true to have a missing one written.
 Use list_recent to browse recent items — it lists videos unless the source argument says otherwise.
-Use resummarize to regenerate a summary with a different detail level.
+Use resummarize to rewrite a summary at one depth; it replaces what is stored there.
 Use stats for aggregate statistics, optionally per source.`)
 
 	h := &handlers{svc: svc, log: log}
@@ -39,6 +40,7 @@ Use stats for aggregate statistics, optionally per source.`)
 	s.AddTools(
 		server.ServerTool{Tool: toolSearchVideos, Handler: h.searchVideos},
 		server.ServerTool{Tool: toolGetVideo, Handler: h.getVideo},
+		server.ServerTool{Tool: toolGetSummary, Handler: h.getSummary},
 		server.ServerTool{Tool: toolResummarize, Handler: h.resummarize},
 		server.ServerTool{Tool: toolListRecent, Handler: h.listRecent},
 		server.ServerTool{Tool: toolStats, Handler: h.stats},
@@ -74,14 +76,28 @@ var toolGetVideo = mcp.NewTool("get_video",
 	),
 )
 
+var toolGetSummary = mcp.NewTool("get_summary",
+	mcp.WithDescription("Get the summary of a video or episode at one depth: short (in short and key points), medium (adds the chapters) or long (chapters retold in full). Returns the stored summary; a depth that has not been written is reported as missing unless generate is true, which starts writing it in the background."),
+	mcp.WithString("id",
+		mcp.Required(),
+		mcp.Description("UUID of the video."),
+	),
+	mcp.WithString("depth",
+		mcp.Description("'short', 'medium' or 'long'. Default: medium."),
+	),
+	mcp.WithBoolean("generate",
+		mcp.Description("Start writing the depth when it is not stored. The answer then carries state 'generating'; call again without generate to read it once done. Default: false."),
+	),
+)
+
 var toolResummarize = mcp.NewTool("resummarize",
-	mcp.WithDescription("Regenerate the summary for a video with a different detail level."),
+	mcp.WithDescription("Rewrite the summary of a video at one depth, replacing what is stored there. The rewritten depth becomes the summary lists and search show."),
 	mcp.WithString("id",
 		mcp.Required(),
 		mcp.Description("UUID of the video to resummarize."),
 	),
 	mcp.WithString("level",
-		mcp.Description("Detail level: 'medium' (3-5 paragraphs) or 'deep' (chapter-by-chapter). Default: deep."),
+		mcp.Description("Depth: 'short', 'medium' or 'long' ('deep' is accepted for long). Default: long."),
 	),
 	mcp.WithString("language",
 		mcp.Description("Override language for the summary (e.g. 'de', 'en', 'fr'). If omitted, uses the detected transcript language."),

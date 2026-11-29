@@ -53,6 +53,24 @@ http_checks() {
   expect_json "$base/api/v1/search?q=Postgres" '.count >= 1' \
     "/api/v1/search finds a fixture by keyword"
   expect_json "$base/api/v1/stats" '.total_count >= 1' "/api/v1/stats counts the rows"
+  local id
+  id=$(get "$base/api/v1/videos" | jq -r '.videos[0].id')
+  expect_json "$base/api/v1/videos/$id" \
+    '(.depths | map(.depth)) == ["short", "medium", "long"] and (.structured.text | length) > 0 and (.depth as $d | any(.depths[]; .depth == $d and .state == "stored"))' \
+    "/api/v1/videos/{id} carries the summary depths and the row's own summary laid out"
+  local depth
+  depth=$(get "$base/api/v1/videos/$id" | jq -r '.depth')
+  expect_json "$base/api/v1/videos/$id/summaries/$depth" '.format == "structured" or .format == "prose"' \
+    "/api/v1/videos/{id}/summaries/{depth} serves the stored depth"
+  # The length control on a depth that exists: 200, stored, and no model call.
+  local picked
+  picked=$(curl -fsS --max-time 10 -X POST "$base/api/v1/videos/$id/summaries/$depth") ||
+    fail "POST $base/api/v1/videos/$id/summaries/$depth"
+  jq -e '.state == "stored"' >/dev/null <<<"$picked" || fail "picking a stored depth did not answer stored: $picked"
+  echo "ok   POST /api/v1/videos/{id}/summaries/{depth} reports a stored depth as stored"
+  [[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/api/v1/videos/$id/summaries/enormous")" == 400 ]] ||
+    fail "an unknown summary depth is not answered with 400"
+  echo "ok   an unknown summary depth is a 400"
   local html
   html=$(get "$base/") || fail "GET $base/"
   grep -q '<div id="root">' <<<"$html" || fail "GET / does not serve the frontend"

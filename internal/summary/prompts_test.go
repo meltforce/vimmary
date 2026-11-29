@@ -11,15 +11,17 @@ func TestPromptFor(t *testing.T) {
 		level    string
 		contains string
 	}{
-		{"youtube", "medium", "3-5 paragraphs"},
-		{"youtube", "deep", "chapter-by-chapter"},
-		{"youtube", "", "3-5 paragraphs"},        // default to medium
-		{"youtube", "unknown", "3-5 paragraphs"}, // unknown defaults to medium
+		{"youtube", "short", "table of contents only"},
+		{"youtube", "medium", "one paragraph of two to four sentences"},
+		{"youtube", "deep", "two to four paragraphs"},
+		{"youtube", "", "one paragraph of two to four sentences"},        // default to medium
+		{"youtube", "unknown", "one paragraph of two to four sentences"}, // unknown defaults to medium
+		{"podcast", "short", "This is a conversation"},
 		{"podcast", "medium", "This is a conversation"},
-		{"podcast", "deep", "segment-by-segment"},
+		{"podcast", "deep", "two to four paragraphs"},
 		{"podcast", "", "This is a conversation"},
-		{"", "medium", "3-5 paragraphs"}, // unknown source falls back to video
-		{"unknown", "deep", "chapter-by-chapter"},
+		{"", "medium", "video summary assistant"}, // unknown source falls back to video
+		{"unknown", "deep", "video summary assistant"},
 	}
 
 	for _, tt := range tests {
@@ -32,15 +34,57 @@ func TestPromptFor(t *testing.T) {
 	}
 }
 
-func TestDefaultPromptFor(t *testing.T) {
-	if !strings.Contains(DefaultPromptFor("youtube", "medium"), "3-5 paragraphs") {
-		t.Error("video medium prompt should contain '3-5 paragraphs'")
+// Every built-in prompt asks for the structured format the reading view lays
+// out, and tells the model what to do where the transcript has no timing.
+func TestBuiltInPromptsAskForTheStructuredFormat(t *testing.T) {
+	for _, source := range []string{"youtube", "podcast"} {
+		for _, level := range Levels {
+			tmpl := DefaultPromptFor(source, level)
+			for _, want := range []string{`"in_short"`, `"key_points"`, `"claim"`, `"chapters"`, `"topics"`, `"action_items"`, "every timestamp is null", "Two to five words"} {
+				if !strings.Contains(tmpl, want) {
+					t.Errorf("%s/%s prompt is missing %s", source, level, want)
+				}
+			}
+		}
 	}
-	if !strings.Contains(DefaultPromptFor("youtube", "deep"), "chapter-by-chapter") {
-		t.Error("video deep prompt should contain 'chapter-by-chapter'")
+	if !strings.Contains(DefaultPromptFor("podcast", "deep"), `"references"`) {
+		t.Error("podcast deep prompt should ask for references")
 	}
-	if !strings.Contains(DefaultPromptFor("podcast", "deep"), "## References") {
-		t.Error("podcast deep prompt should ask for a References section")
+	if strings.Contains(DefaultPromptFor("youtube", "deep"), `"references"`) {
+		t.Error("video prompts carry no references field")
+	}
+}
+
+// With segments the model sees a marker about every thirty seconds; without
+// them the transcript goes in as it is.
+func TestRequestTranscriptText(t *testing.T) {
+	plain := Request{Transcript: "one two three"}
+	if got := plain.transcriptText(); got != "one two three" {
+		t.Errorf("without segments = %q", got)
+	}
+	timed := Request{
+		Transcript: "ignored",
+		Segments: []Segment{
+			{Start: 0, Text: "Welcome."},
+			{Start: 12.4, Text: " Today, indexes. "},
+			{Start: 31, Text: "A B-tree keeps keys sorted."},
+			{Start: 3725, Text: "Thanks."},
+		},
+	}
+	want := "[0:00] Welcome. Today, indexes.\n[0:31] A B-tree keeps keys sorted.\n[1:02:05] Thanks."
+	if got := timed.transcriptText(); got != want {
+		t.Errorf("with segments = %q, want %q", got, want)
+	}
+	if !strings.Contains(timed.prompt(), "[0:31] A B-tree") {
+		t.Error("prompt() should carry the timed transcript")
+	}
+}
+
+func TestReadMinutes(t *testing.T) {
+	for words, want := range map[int]int{0: 0, 1: 1, 100: 1, 230: 1, 400: 2, 920: 4} {
+		if got := ReadMinutes(words); got != want {
+			t.Errorf("ReadMinutes(%d) = %d, want %d", words, got, want)
+		}
 	}
 }
 
@@ -48,7 +92,7 @@ func TestDefaultPromptFor(t *testing.T) {
 // BuildPrompt silently drops the transcript or the language instruction.
 func TestPromptPlaceholders(t *testing.T) {
 	for _, source := range []string{"youtube", "podcast"} {
-		for _, level := range []string{"medium", "deep"} {
+		for _, level := range Levels {
 			t.Run(source+"/"+level, func(t *testing.T) {
 				tmpl := DefaultPromptFor(source, level)
 				for _, ph := range []string{"{{TITLE}}", "{{LANGUAGE}}", "{{TRANSCRIPT}}"} {
@@ -81,14 +125,17 @@ func TestLangSameAsTranscript(t *testing.T) {
 }
 
 func TestMaxOutputTokens(t *testing.T) {
-	if got := maxOutputTokens("medium"); got != 4096 {
-		t.Errorf("medium budget = %d, want 4096", got)
+	if got := maxOutputTokens("short"); got != 3000 {
+		t.Errorf("short budget = %d, want 3000", got)
+	}
+	if got := maxOutputTokens("medium"); got != 6000 {
+		t.Errorf("medium budget = %d, want 6000", got)
 	}
 	if got := maxOutputTokens("deep"); got != 16000 {
 		t.Errorf("deep budget = %d, want 16000", got)
 	}
-	if got := maxOutputTokens(""); got != 4096 {
-		t.Errorf("empty level budget = %d, want the medium budget 4096", got)
+	if got := maxOutputTokens(""); got != 6000 {
+		t.Errorf("empty level budget = %d, want the medium budget 6000", got)
 	}
 }
 

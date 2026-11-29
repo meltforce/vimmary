@@ -98,8 +98,8 @@ func TestClaudeRequest_BudgetModelAndFallbacks(t *testing.T) {
 		if got := (*body)["model"]; got != DefaultClaudeModel {
 			t.Errorf("model = %v, want %q", got, DefaultClaudeModel)
 		}
-		if got := (*body)["max_tokens"]; got != float64(4096+claudeThinkingHeadroom) {
-			t.Errorf("max_tokens = %v, want %d", got, 4096+claudeThinkingHeadroom)
+		if got := (*body)["max_tokens"]; got != float64(6000+claudeThinkingHeadroom) {
+			t.Errorf("max_tokens = %v, want %d", got, 6000+claudeThinkingHeadroom)
 		}
 		if got := (*body)["fallbacks"]; got != "default" {
 			t.Errorf("fallbacks = %v, want \"default\"", got)
