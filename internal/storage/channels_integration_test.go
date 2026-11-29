@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/meltforce/vimmary/internal/storage"
 )
 
@@ -53,7 +54,7 @@ func TestChannelSubscriptionLifecycle(t *testing.T) {
 	}
 
 	// Error bookkeeping round trip.
-	if err := store.SetChannelError(ctx, sub.ID, "status 404"); err != nil {
+	if err := store.SetChannelError(ctx, sub.ID, "status 404", true); err != nil {
 		t.Fatalf("SetChannelError: %v", err)
 	}
 	got, _ := store.GetChannelSubscription(ctx, 1, sub.ID)
@@ -66,6 +67,98 @@ func TestChannelSubscriptionLifecycle(t *testing.T) {
 	got, _ = store.GetChannelSubscription(ctx, 1, sub.ID)
 	if got.LastError != "" {
 		t.Errorf("last_error = %q, want it cleared", got.LastError)
+	}
+}
+
+// feed_misses counts only the cycles that ended in 404, survives a failure of
+// another kind, and goes back to zero with the first successful poll, which
+// is also the only thing that moves last_success_at.
+func TestChannelFeedMisses(t *testing.T) {
+	store := setupTestDB(t)
+	ctx := context.Background()
+	channelID := "UCtest_feedmisses_000000"
+	t.Cleanup(func() {
+		_, _ = store.Pool.Exec(ctx,
+			`DELETE FROM channel_subscriptions WHERE user_id = 1 AND channel_id = $1`, channelID)
+	})
+	sub, err := store.UpsertChannelSubscription(ctx, 1, channelID, "Misses", "")
+	if err != nil {
+		t.Fatalf("UpsertChannelSubscription: %v", err)
+	}
+	if sub.FeedMisses != 0 || sub.LastSuccessAt != nil {
+		t.Fatalf("fresh subscription = %d misses, last success %v", sub.FeedMisses, sub.LastSuccessAt)
+	}
+
+	get := func() *storage.ChannelSubscription {
+		t.Helper()
+		got, err := store.GetChannelSubscription(ctx, 1, sub.ID)
+		if err != nil {
+			t.Fatalf("GetChannelSubscription: %v", err)
+		}
+		return got
+	}
+
+	for range 2 {
+		if err := store.SetChannelError(ctx, sub.ID, "channel feed returned status 404", true); err != nil {
+			t.Fatalf("SetChannelError: %v", err)
+		}
+	}
+	if err := store.SetChannelError(ctx, sub.ID, "channel feed returned status 503", false); err != nil {
+		t.Fatalf("SetChannelError: %v", err)
+	}
+	got := get()
+	if got.FeedMisses != 2 {
+		t.Errorf("feed_misses = %d, want 2: two 404 cycles, and the 503 neither counts nor resets", got.FeedMisses)
+	}
+	if got.LastSuccessAt != nil {
+		t.Errorf("last_success_at = %v after failures only, want none", got.LastSuccessAt)
+	}
+	if got.LastPolledAt == nil {
+		t.Error("last_polled_at should move on a failed poll")
+	}
+
+	if err := store.SetChannelPolled(ctx, sub.ID); err != nil {
+		t.Fatalf("SetChannelPolled: %v", err)
+	}
+	got = get()
+	if got.FeedMisses != 0 || got.LastSuccessAt == nil {
+		t.Errorf("after a successful poll: %d misses, last success %v", got.FeedMisses, got.LastSuccessAt)
+	}
+	success := *got.LastSuccessAt
+
+	if err := store.SetChannelError(ctx, sub.ID, "channel feed returned status 404", true); err != nil {
+		t.Fatalf("SetChannelError: %v", err)
+	}
+	got = get()
+	if got.FeedMisses != 1 || got.LastSuccessAt == nil || !got.LastSuccessAt.Equal(success) {
+		t.Errorf("after one more miss: %d misses, last success %v (was %v)", got.FeedMisses, got.LastSuccessAt, success)
+	}
+
+	// The list carries the same columns, and the channel's library rows by name.
+	video := &storage.Video{
+		ID: uuid.New(), UserID: 1, YouTubeID: "feedmiss_" + uuid.NewString()[:8],
+		Channel: "Misses", DetailLevel: "medium", Status: "completed",
+	}
+	if err := store.InsertVideo(ctx, video); err != nil {
+		t.Fatalf("InsertVideo: %v", err)
+	}
+	t.Cleanup(func() { _ = store.DeleteVideo(ctx, 1, video.ID) })
+	subs, err := store.ListChannelSubscriptions(ctx, 1)
+	if err != nil {
+		t.Fatalf("ListChannelSubscriptions: %v", err)
+	}
+	found := false
+	for _, s := range subs {
+		if s.ID != sub.ID {
+			continue
+		}
+		found = true
+		if s.FeedMisses != 1 || s.LastSuccessAt == nil || s.LibraryCount != 1 {
+			t.Errorf("listed = %d misses, last success %v, %d in library", s.FeedMisses, s.LastSuccessAt, s.LibraryCount)
+		}
+	}
+	if !found {
+		t.Error("the subscription is missing from the list")
 	}
 }
 

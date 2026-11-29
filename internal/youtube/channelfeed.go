@@ -5,6 +5,7 @@ package youtube
 import (
 	"context"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -70,6 +71,24 @@ func (c *Client) FetchChannelFeed(ctx context.Context, channelID string) ([]Feed
 	}
 }
 
+// FeedStatusError is a feed request that was answered, but not with 200. It
+// is what FetchChannelFeed returns once the retries are used up.
+type FeedStatusError struct {
+	Status int
+}
+
+func (e *FeedStatusError) Error() string {
+	return fmt.Sprintf("channel feed returned status %d", e.Status)
+}
+
+// IsFeedNotFound reports whether err is a feed fetch that ended in 404 on
+// every attempt. One such cycle says little, because the endpoint answers 404
+// for live channels too; the caller counts them.
+func IsFeedNotFound(err error) bool {
+	var statusErr *FeedStatusError
+	return errors.As(err, &statusErr) && statusErr.Status == http.StatusNotFound
+}
+
 // retryableFeedStatus decides which failures a second attempt can still turn
 // into a feed. 0 stands for a request that produced no response at all.
 func retryableFeedStatus(status int) bool {
@@ -89,7 +108,7 @@ func fetchChannelFeedOnce(req *http.Request) ([]byte, int, error) {
 	// A 404 that survives every attempt is a deleted or mistyped channel; it
 	// belongs in the subscription's last_error, not in a silent empty result.
 	if resp.StatusCode != http.StatusOK {
-		return nil, resp.StatusCode, fmt.Errorf("channel feed returned status %d", resp.StatusCode)
+		return nil, resp.StatusCode, &FeedStatusError{Status: resp.StatusCode}
 	}
 
 	body, err := io.ReadAll(resp.Body)

@@ -661,12 +661,22 @@ export interface ChannelSubscription {
   title: string;
   thumbnail_url?: string;
   enabled: boolean;
+  /** The last attempt, successful or not. */
   last_polled_at?: string;
   last_error?: string;
+  /** Poll cycles in a row that ended in 404 on every attempt. */
+  feed_misses: number;
+  /** The last poll that read the feed. */
+  last_success_at?: string;
   created_at: string;
   updated_at: string;
   /** Items still awaiting triage; filled by the list endpoint. */
   new_count: number;
+  /** The channel's summarized videos; filled by the list endpoint. */
+  library_count: number;
+  /** The feed has been missing for long enough that the channel is probably
+   * renamed or deleted. One missed cycle is not that. */
+  feed_not_found: boolean;
 }
 
 export interface InboxItem {
@@ -932,4 +942,14 @@ export function fetchAccountPolicy(): Promise<AccountPolicy> {
 
 export function saveAccountPolicy(p: AccountPolicy): Promise<AccountPolicy> {
   return sendJSON("PUT", "/api/v1/admin/account-policy", p);
+}
+
+/** Follows a channel the library holds videos of but no subscription for, by
+ * its name there. The server finds the channel through its newest video. */
+export function followLibraryChannel(channel: string): Promise<ChannelSubscription> {
+  return fetchJSON("/api/v1/channels", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ channel }),
+  });
 }

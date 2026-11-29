@@ -1,0 +1,142 @@
+/* Channels (design/direction-2/mockups/Channels.dc.html): rows on the page
+   ground separated by hairlines. Who, what the last poll found, and the two
+   things one does with a subscription. */
+
+.ch-follow { margin-top: 28px; padding-bottom: 24px; border-bottom: var(--rule); }
+.ch-follow > label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ch-follow-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ch-follow-line .input { flex: 1 1 280px; width: auto; max-width: 520px; padding: 0 14px; }
+.ch-follow-line .btn-primary { padding: 0 18px; }
+.ch-follow-line .btn { min-height: 40px; padding: 0 16px; }
+.ch-follow-line .btn[aria-expanded="true"] { border-color: var(--ink); font-weight: 600; }
+.ch-follow .hint { margin: 10px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.ch-follow .field-error { font-size: 13px; }
+
+.ch-import { margin-top: 20px; padding-top: 18px; border-top: var(--rule); max-width: 720px; }
+.ch-import > label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.ch-import > p { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.ch-import .textarea { display: block; min-height: 120px; font: 400 12px/1.5 var(--font-mono); }
+.ch-import-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.ch-import-line .btn-primary { padding: 0 18px; }
+.ch-import-line [role="status"] { font-size: 13px; color: var(--ink-3); }
+.ch-import-line [role="status"] .mono { color: var(--ink); }
+
+.ch-section { margin-top: 36px; }
+.ch-section + .ch-section, .ch-more + .ch-section { margin-top: 40px; }
+.ch-section-note { margin: 12px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+
+.ch-list { margin: 0; padding: 0; list-style: none; }
+.ch-list > li { border-bottom: var(--rule); }
+.ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; }
+.ch-list.is-compact .ch-row { padding: 10px 0; }
+
+.ch-who {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  color: inherit;
+}
+.ch-who:hover { color: inherit; }
+.ch-who:hover .ch-name { text-decoration: underline; text-underline-offset: 3px; }
+.ch-who-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ch-name {
+  font: 600 17px/1.2 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.ch-meta { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+
+/* A channel's mark is round, a show's is square: that is how the two kinds
+   are told apart everywhere. Paused turns the mark from ink to fill. */
+.ch-mark {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ch-mark.is-show { border-radius: var(--r-control); background: var(--ink-2); }
+.ch-mark.is-quiet { background: var(--fill); color: var(--ink); }
+.ch-mark.is-sm { width: 28px; height: 28px; font-size: 12px; }
+.ch-mark img { width: 100%; height: 100%; object-fit: cover; }
+
+.ch-list.is-compact .ch-who { gap: 12px; }
+.ch-list.is-compact .ch-name { font: 500 14px/1.3 var(--font-ui); letter-spacing: 0; }
+
+/* The middle of a row: what the last poll found. */
+.ch-new { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.ch-new:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.ch-quiet { font-size: 13px; color: var(--ink-muted); }
+.ch-paused { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.ch-note {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.ch-note > svg { flex: none; margin-top: 2px; }
+.ch-note.is-alert { color: var(--ink); }
+.ch-note strong { font-weight: 600; }
+.ch-note a { font-weight: 500; }
+.ch-note .quoted-inline { font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+
+.ch-actions { display: flex; gap: 8px; }
+.ch-actions .btn, .ch-confirm .btn, .ch-manage { padding: 0 14px; }
+.ch-actions .btn[aria-expanded="true"] { border-color: var(--ink); font-weight: 600; }
+.ch-row > .field-error { flex: 1 0 100%; margin: 0; font-size: 13px; }
+
+/* Unfollow asks under its row, not in a dialog over the page. */
+.ch-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0 0 16px 54px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line-strong);
+}
+.ch-confirm > div:first-child { flex: 1 1 320px; min-width: 0; }
+.ch-confirm .title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.ch-confirm p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.ch-confirm .btn-danger.is-solid { min-height: 36px; border-radius: var(--r-control); font-size: 13px; }
+
+.ch-more {
+  margin-top: 10px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ch-open { margin-top: 10px; min-height: 40px; padding: 0 16px; }
+.ch-add-show { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 10px; font-size: 13px; font-weight: 500; }
+
+@media (max-width: 767px) {
+  .ch-who { flex-basis: 100%; }
+  .ch-confirm { margin-left: 0; }
+  .ch-note { flex-basis: 100%; }
+  .ch-actions { margin-left: auto; }
+  .ch-list.is-compact .ch-who { flex: 1 1 0; }
+}
+
+@media (max-width: 767px) {
+  .ch-manage { margin-left: auto; }
+}

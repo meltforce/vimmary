@@ -101,6 +101,8 @@ Data model
 - List rows carry `in_short`, `chapter_count` and `read_minutes` of the
   row's own summary (`ListRecentRows`); a stored depth whose text differs
   from `videos.summary` is ignored there as in the reading view.
+- A followed channel and its library rows are joined by channel name only
+  (`library_count`, `FollowLibraryChannel`); a renamed channel splits.
 - `videos.read_at` is per row, set once by the reading view and never
   cleared. The migration marked everything then completed as read; no
   content fan-out touches it.
@@ -133,6 +135,11 @@ External services
 - The YouTube channel feed answers 404 for a live channel in about half of all
   requests; `FetchChannelFeed` retries (404, 5xx, no response). Only a 404 on
   every attempt over several cycles means a wrong or deleted channel.
+- `channel_subscriptions.feed_misses` counts poll cycles in a row that ended
+  in 404 on every attempt; a success resets it, any other failure leaves it.
+  The UI says "feed not found" only from `ChannelFeedMissThreshold` (6, three
+  hours). `last_polled_at` is the last attempt, `last_success_at` the last
+  poll that read the feed.
 - The InnerTube spacing is adaptive (10–45 s with queue depth); a bulk import
   that looks stalled is usually that. Two queues, two workers, so a long
   podcast does not block YouTube jobs.

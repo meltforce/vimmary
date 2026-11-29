@@ -40,7 +40,6 @@ test("search narrows the library to the matching video", async ({ page }) => {
 
 for (const [path, heading] of [
   ["/inbox", "Inbox"],
-  ["/channels", "Channels & shows"],
   ["/stats", "Stats"],
   ["/settings", "Settings"],
 ] as const) {

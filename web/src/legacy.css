@@ -457,7 +457,6 @@
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar.is-show { border-radius: 6px; }
 .avatar.is-lg { width: 34px; height: 34px; font-size: 13px; }
-.avatar.is-xl { width: 72px; height: 72px; font-size: 22px; }
 
 @media (max-width: 767px) {
   /* The phone stacks artwork over text on the lead and on video rows; podcast
@@ -571,45 +570,6 @@
 
 /* ── Rules that lived in index.css ───────────────────────────────────────── */
 
-/* ── Channels and shows ──────────────────────────────────────────────────── */
-
-/* Two shelves of cards. Round avatar = video channel, rounded-square cover =
-   podcast show; the shape is the media-type marker everywhere in the app. */
-.shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); }
-
-.shelf-card {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
-}
-.shelf-card .badge-new { position: absolute; top: 14px; right: 14px; }
-.shelf-card .name { font-family: var(--font-heading); font-weight: 600; font-size: 16px; letter-spacing: -0.015em; line-height: 1.25; margin-top: 14px; }
-.shelf-card .meta { font: 400 12.5px/1 var(--font-body); color: var(--color-text-2); margin-top: 6px; }
-
-/* Karakeep one-shot channels and the follow affordance: dashed, not filled. */
-.shelf-card.is-fold { border: 1px dashed var(--color-neutral-400); }
-.shelf-add {
-  border-radius: var(--radius-lg);
-  border: 1px dashed var(--color-neutral-400);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-align: center;
-}
-
-@media (max-width: 767px) {
-  .shelf { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-  .shelf-card { padding: 16px; }
-}
 
 /* The library's channel strip: below 1280px this replaces the rail. */
 .channel-strip {

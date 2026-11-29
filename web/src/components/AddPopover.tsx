@@ -8,6 +8,7 @@ import { inboxPath, isEditable, pastedURL } from "../inbox.ts";
 import { ChevronRightIcon, MicIcon, PlusIcon } from "./icons.tsx";
 import { useShowToast } from "./Toast.tsx";
 import { ADD_EVENT } from "../today.ts";
+import { SHOWS_PATH } from "../subscriptions.ts";
 
 /**
  * The Add button and its popover: one URL field, and the way to a podcast
@@ -128,8 +129,7 @@ export default function AddPopover() {
           {podcasts ? (
             <>
               <div className="menu-sep" style={{ margin: "16px 0 6px" }} />
-              {/* Subscriptions live in Settings until the Podcasts view exists. */}
-              <Link to="/settings?tab=podcasts" className="add-pop-row" onClick={close}>
+              <Link to={SHOWS_PATH} className="add-pop-row" onClick={close}>
                 <span className="glyph">
                   <MicIcon size={18} />
                 </span>
