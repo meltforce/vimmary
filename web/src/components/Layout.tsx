@@ -1,10 +1,9 @@
 import { ReactNode, useEffect, useRef, useState, type ComponentType } from "react";
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { usePodcastsEnabled } from "../features.ts";
 import { useInboxCount } from "../hooks/useInboxCount.ts";
 import AccountMenu from "./AccountMenu.tsx";
 import AddPopover from "./AddPopover.tsx";
-import { BroadcastIcon, CalendarIcon, InboxIcon, MagnifierIcon, MicIcon } from "./icons.tsx";
+import { BroadcastIcon, CalendarIcon, InboxIcon, LibraryIcon, MagnifierIcon } from "./icons.tsx";
 import { ToastProvider } from "./Toast.tsx";
 
 /**
@@ -38,14 +37,14 @@ interface NavItem {
 }
 
 /**
- * The header's search field. It submits to the list's `?q=`; ⌘K or Ctrl+K
+ * The header's search field. It submits to the Library's `?q=`; ⌘K or Ctrl+K
  * focuses it from anywhere.
  */
 function HeaderSearch() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
-  const current = location.pathname === "/" ? (params.get("q") ?? "") : "";
+  const current = location.pathname === "/library" ? (params.get("q") ?? "") : "";
   const [value, setValue] = useState(current);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -72,7 +71,7 @@ function HeaderSearch() {
       onSubmit={(e) => {
         e.preventDefault();
         const q = value.trim();
-        navigate(q ? `/?q=${encodeURIComponent(q)}` : "/");
+        navigate(q ? `/library?q=${encodeURIComponent(q)}` : "/library");
       }}
     >
       <label className="header-search">
@@ -97,16 +96,13 @@ function HeaderSearch() {
  * bar at the bottom edge.
  */
 export default function Layout({ children }: { children: ReactNode }) {
-  const podcasts = usePodcastsEnabled();
   const inbox = useInboxCount();
   const headerRef = useNavHeight();
 
   const items: NavItem[] = [
     { to: "/", label: "Today", end: true, icon: CalendarIcon },
     { to: "/inbox", label: "Inbox", end: false, icon: InboxIcon, badge: inbox },
-    // Until one feed lists both types, the episode list keeps its own entry.
-    // Without cast2md it is absent rather than disabled.
-    ...(podcasts ? [{ to: "/podcasts", label: "Podcasts", end: false, icon: MicIcon }] : []),
+    { to: "/library", label: "Library", end: false, icon: LibraryIcon },
     { to: "/channels", label: "Channels", end: false, icon: BroadcastIcon },
   ];
 

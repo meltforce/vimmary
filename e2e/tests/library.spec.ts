@@ -9,7 +9,7 @@ const videoTitles = [
 ];
 
 test("the library lists the fixture videos and no podcast episodes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/library");
   for (const title of videoTitles) {
     await expect(page.getByRole("heading", { name: title, level: 3 })).toBeVisible();
   }
@@ -17,7 +17,7 @@ test("the library lists the fixture videos and no podcast episodes", async ({ pa
 });
 
 test("opening a video shows its summary", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/library");
   await page.getByRole("link", { name: /Context cancellation in Go/ }).click();
   await expect(page).toHaveURL(/\/video\/[0-9a-f-]{36}$/);
   await expect(
@@ -27,10 +27,11 @@ test("opening a video shows its summary", async ({ page }) => {
 });
 
 test("search narrows the library to the matching video", async ({ page }) => {
+  // From any page: the header's field searches the library.
   await page.goto("/");
   await page.getByRole("searchbox", { name: "Search" }).fill("sourdough");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\?q=sourdough$/);
+  await expect(page).toHaveURL(/\/library\?q=sourdough$/);
   await expect(
     page.getByRole("heading", { name: "Fixture: Sourdough starter from scratch" }),
   ).toBeVisible();
@@ -82,7 +83,7 @@ test("the three Direction 2 font families are served by the instance", async ({ 
 test("the header carries the nav, and Add opens the URL field", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Today", "Inbox", "Channels"]) {
+  for (const name of ["Today", "Inbox", "Library", "Channels"]) {
     await expect(nav.getByRole("link", { name })).toBeVisible();
   }
   await expect(nav.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");

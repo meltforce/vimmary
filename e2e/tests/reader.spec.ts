@@ -43,7 +43,11 @@ test("a structured summary is laid out as in short, key points, chapters and thi
   await expect(footer.getByRole("button", { name: /Resummarize/ })).toBeVisible();
 
   // Head row: back link, channel, type, length; actions.
-  await expect(page.getByRole("link", { name: "Today" }).first()).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Today" })).toHaveAttribute("href", "/");
+  await expect(page.getByRole("main").getByRole("link", { name: "Fixture Engineering" })).toHaveAttribute(
+    "href",
+    "/library?channel=Fixture%20Engineering",
+  );
   await expect(page.getByText("15 min", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "YouTube" })).toHaveAttribute("href", /youtube\.com\/watch\?v=fxTalk00001/);
 });
@@ -59,7 +63,7 @@ test("the rail has the player entry, the chapter list, three topics and the rest
   await expect(chapters.getByRole("link")).toHaveCount(6);
   await expect(chapters.getByRole("link", { name: /Why indexes/ })).toHaveAttribute("aria-current", "true");
 
-  await expect(rail.getByRole("link", { name: "postgres" })).toHaveAttribute("href", "/?topic=postgres");
+  await expect(rail.getByRole("link", { name: "postgres" })).toHaveAttribute("href", "/library?topic=postgres");
   await expect(rail.getByRole("link", { name: "sql" })).toHaveCount(0);
   await rail.getByRole("button", { name: "Show 1 more topics" }).click();
   await expect(rail.getByRole("link", { name: "sql" })).toBeVisible();

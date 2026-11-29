@@ -5,6 +5,7 @@ import Layout from "./components/Layout.tsx";
 import { Skel } from "./components/LoadingSkeleton.tsx";
 import { useFeaturesResolved, usePodcastsEnabled } from "./features.ts";
 
+const TodayPage = lazy(() => import("./pages/TodayPage.tsx"));
 const VideoListPage = lazy(() => import("./pages/VideoListPage.tsx"));
 const ReaderPage = lazy(() => import("./pages/ReaderPage.tsx"));
 const InboxPage = lazy(() => import("./pages/InboxPage.tsx"));
@@ -39,7 +40,10 @@ export default function App() {
       <ErrorBoundary>
         <Suspense fallback={<Loading />}>
           <Routes>
-            <Route path="/" element={<VideoListPage />} />
+            <Route path="/" element={<TodayPage />} />
+            {/* The list with its search and filters; restyled as the Library in a
+                later step of the redesign. */}
+            <Route path="/library" element={<VideoListPage />} />
             <Route path="/video/:id" element={<ReaderPage />} />
             <Route path="/inbox" element={<InboxPage />} />
             {/* Without cast2md the podcast routes are not registered at all, so

@@ -1,0 +1,106 @@
+/* Today (design/direction-2/mockups/Main.dc.html, and Mobile-Today.dc.html
+   below 768px). The feed's rows, lead and day labels are in vimmary.css: the
+   Library lists the same things. */
+
+.today-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px 56px;
+  margin-top: 28px;
+}
+.today-feed { flex: 999 1 560px; min-width: 0; }
+/* The rail comes first in the document, so on a phone the type control is
+   above the feed; on a wide window it stands to the right of it. */
+.today-rail {
+  order: 2;
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: var(--rail-home-max);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.today-rail-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.today-filters-btn { display: none; }
+/* Without cast2md there is no type control, and on a wide window nothing
+   else in this row. */
+.today-rail-top.is-bare { display: none; }
+
+.today-facets { display: flex; flex-direction: column; gap: 32px; }
+.today-facets .label { margin: 0 0 8px; }
+.today-facets ul { margin: 0; padding: 0; list-style: none; }
+.today-facet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.today-facet.is-topic { min-height: 34px; }
+.today-facet:hover { color: var(--ink); }
+.today-facet:hover .today-facet-name { text-decoration: underline; }
+.today-facet-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.today-facet-count { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.today-avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: var(--fill); }
+.today-more { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 500; }
+
+.today-day { margin-top: 36px; }
+.lead-item + .today-day { margin-top: 44px; }
+.today-day.is-first { margin-top: 0; }
+
+.today-earlier { display: flex; justify-content: center; margin-top: 24px; }
+.today-earlier .btn { min-height: 40px; padding: 0 18px; }
+
+/* The feed could not be fetched: a row above what was loaded before. */
+.today-offline {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 0;
+  border-top: var(--rule-heavy);
+  border-bottom: var(--rule);
+}
+.today-offline > svg { flex: none; margin-top: 1px; color: var(--ink); }
+.today-offline > div { flex: 1; min-width: 0; }
+.today-offline p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.today-offline strong { font-weight: 600; }
+.today-offline .today-offline-detail {
+  margin-top: 4px;
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.today-offline .btn { flex: none; }
+
+@media (max-width: 767px) {
+  .today-cols { display: block; margin-top: 16px; }
+  .today-rail { max-width: none; gap: 0; }
+  .today-rail .seg > button { height: 38px; }
+  .today-rail-top.is-bare { display: flex; }
+  .today-filters-btn { display: inline-flex; min-height: 44px; }
+  .today-filters-btn.is-open { border-color: var(--ink); background: var(--ink); color: var(--on-ink); font-weight: 600; }
+  .today-filters-btn.is-open:hover:not(:disabled) { background: var(--ink); color: var(--on-ink); }
+
+  /* Channels and topics open under the type control instead of standing
+     beside the feed. */
+  .today-facets { display: none; }
+  .today-facets.is-open {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .today-facets .label { margin-bottom: 4px; }
+  .today-facet, .today-facet.is-topic { gap: 12px; min-height: 44px; border-bottom: var(--rule); font-size: 15px; }
+  .today-more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0; font-size: 14px; }
+
+  .today-feed { margin-top: 24px; }
+  .today-day, .lead-item + .today-day { margin-top: 32px; }
+  .today-day.is-first { margin-top: 0; }
+  .lead-item + .today-day { margin-top: 24px; }
+  .today-offline { flex-wrap: wrap; }
+}

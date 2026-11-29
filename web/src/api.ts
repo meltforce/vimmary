@@ -37,6 +37,14 @@ export interface Video {
   updated_at: string;
   /** When this user opened the summary; absent while unread. */
   read_at?: string;
+  /** List rows only: the two or three "in short" sentences of the row's own
+   * summary where that is structured. A prose row has none; its teaser comes
+   * from `summary`. */
+  in_short?: string;
+  /** List rows only: how many chapters the row's own summary has. */
+  chapter_count?: number;
+  /** List rows only: the read time of the row's own summary. */
+  read_minutes?: number;
 }
 
 /** The three depths a summary is written at. The API also accepts the stored

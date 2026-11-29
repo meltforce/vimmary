@@ -221,7 +221,7 @@ export default function ReaderPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["videos"] });
       queryClient.invalidateQueries({ queryKey: ["stats"] });
-      navigate(video?.source === "podcast" ? "/podcasts" : "/");
+      navigate("/");
     },
   });
 
@@ -252,7 +252,9 @@ export default function ReaderPage() {
 
   const isPodcast = video.source === "podcast";
   const noun = isPodcast ? "episode" : "video";
-  const listPath = isPodcast ? "/podcasts" : "/";
+  // Where the list filtered by a channel lives. Episodes keep their own list
+  // until the Library has a type filter.
+  const listPath = isPodcast ? "/podcasts" : "/library";
   const externalUrl = isPodcast ? (video.source_url ?? "") : `https://youtube.com/watch?v=${video.youtube_id}`;
   const karakeepUrl =
     !isPodcast && video.karakeep_bookmark_id && karakeep?.base_url
@@ -296,9 +298,9 @@ export default function ReaderPage() {
     <div className="page reader-page">
       <div className="reader-head">
         <div className="reader-crumbs">
-          <Link to={listPath} className="reader-back">
+          <Link to="/" className="reader-back">
             <ChevronLeftIcon size={14} />
-            {isPodcast ? "Podcasts" : "Today"}
+            Today
           </Link>
           <span aria-hidden className="reader-slash">
             /
@@ -994,7 +996,7 @@ function Rail({
   onChapter: (index: number) => void;
 }) {
   const isPodcast = video.source === "podcast";
-  const listPath = isPodcast ? "/podcasts" : "/";
+  const listPath = isPodcast ? "/podcasts" : "/library";
   const chapters = view?.format === "structured" ? (view.chapters ?? []) : [];
   const retold = chapters.some((c) => c.summary.trim() !== "");
   const topics = video.metadata?.topics ?? [];

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -19,6 +18,7 @@ import { Skel } from "../components/LoadingSkeleton.tsx";
 import { AlertIcon } from "../components/icons.tsx";
 import { useInboxCount } from "../hooks/useInboxCount.ts";
 import { isInFlight, longDate } from "../display.ts";
+import { usePodcastsEnabled } from "../features.ts";
 
 const PAGE_SIZE = 20;
 
@@ -67,6 +67,7 @@ function matchToRow(m: HybridMatch): Row {
 export default function VideoListPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const podcasts = usePodcastsEnabled();
 
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
@@ -108,30 +109,6 @@ export default function VideoListPage() {
     queryClient.invalidateQueries({ queryKey: ["videos"] });
     queryClient.invalidateQueries({ queryKey: ["stats"] });
   };
-
-  /* The share target (GET /submit) has no way to report back except through the
-     URL it redirects to, so the confirmation lives here. The parameter is
-     stripped again with `replace`, or a reload would repeat the toast for a job
-     that was queued once. */
-  const submitted = params.get("submitted");
-  const submitError = params.get("submit_error");
-  useEffect(() => {
-    if (!submitted && !submitError) return;
-    if (submitted) {
-      invalidate();
-      toast.show("Queued. It appears in the list once the transcript is in.");
-    } else if (submitError === "invalid_url") {
-      toast.show("That link carries no YouTube video ID.");
-    } else {
-      toast.show("Submission failed.");
-    }
-    const next = new URLSearchParams(params);
-    next.delete("submitted");
-    next.delete("submit_error");
-    setParams(next, { replace: true });
-    // Runs on the parameter, not on the identity of the callbacks above.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitted, submitError]);
 
   const retryAll = useMutation({
     mutationFn: retryAllFailed,
@@ -208,7 +185,7 @@ export default function VideoListPage() {
   return (
     <div className="feed-page">
       <PageHeader
-        kicker="Videos"
+        kicker="Library"
         title={longDate(new Date())}
         actions={
           <div className="page-head-figures">
@@ -232,7 +209,7 @@ export default function VideoListPage() {
         {failedCount > 0 ? (
           <>
             {" · "}
-            <Link to="/?status=failed" className="alert">
+            <Link to="/library?status=failed" className="alert">
               {failedCount.toLocaleString()} failed
             </Link>
           </>
@@ -378,6 +355,13 @@ export default function VideoListPage() {
             Transcribe {noCaptionsCount} without captions →
           </button>
         ) : null}
+        {/* The episode list has no nav entry any more; until the Library
+            lists both types it is reached from here. */}
+        {podcasts ? (
+          <Link className="btn btn-ghost" style={{ fontSize: 12.5 }} to="/podcasts">
+            Podcast episodes →
+          </Link>
+        ) : null}
         {feed.data ? (
           <a className="btn btn-ghost" style={{ fontSize: 12.5 }} href={feed.data.urls.videos}>
             Open the Atom feed →
@@ -430,7 +414,7 @@ function EmptyState({
         <div className="kick">Search</div>
         <h3>Nothing matches “{query}”.</h3>
         <p>Hybrid search reads the summary text and its embedding. A narrower phrase usually helps more than a broader one.</p>
-        <Link to="/" className="btn btn-secondary">Back to all videos</Link>
+        <Link to="/library" className="btn btn-secondary">Back to all videos</Link>
       </div>
     );
   }
@@ -441,7 +425,7 @@ function EmptyState({
         <div className="kick">Library</div>
         <h3>Nothing matches the selected filters.</h3>
         <p>No video currently carries the selected status, channel or topic.</p>
-        <Link to="/" className="btn btn-secondary">Show all</Link>
+        <Link to="/library" className="btn btn-secondary">Show all</Link>
       </div>
     );
   }

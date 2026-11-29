@@ -945,3 +945,64 @@ a.chip:hover, button.chip:hover { background: var(--line-strong); color: var(--i
   font-weight: 600;
 }
 .initial.is-md { width: 24px; height: 24px; }
+
+/* ── Feed ────────────────────────────────────────────────────────────────── */
+
+/* The list of summaries on Today and in the Library: a lead item, mono day
+   labels, and rows that are one link each. No cards; hairlines separate. */
+
+.unread-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.unread-dot.is-lg { width: 8px; height: 8px; }
+.feed-channel { font-weight: 600; color: var(--ink); }
+
+.feed-row {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  column-gap: 20px;
+  padding: 20px 0;
+  border-bottom: var(--rule);
+  color: inherit;
+}
+.feed-row:hover { color: inherit; }
+.feed-row:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.feed-row-art { grid-row: 1 / span 2; align-self: start; width: 168px; }
+.feed-row-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.feed-row-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12px; color: var(--ink-muted); }
+.feed-row h3 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); }
+.feed-row-teaser {
+  grid-column: 2;
+  margin: 6px 0 0;
+  font: 400 16px/1.5 var(--font-read);
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lead-item { display: flex; flex-wrap: wrap; gap: 24px 28px; color: inherit; }
+.lead-item:hover { color: inherit; }
+.lead-item:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.lead-item-art { flex: 1 1 300px; max-width: 400px; align-self: flex-start; }
+.lead-item-text { flex: 999 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.lead-item-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+.lead-item h2 { margin: 0; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); }
+.lead-item p { margin: 0; font: 400 18px/1.55 var(--font-read); color: var(--ink-2); text-wrap: pretty; }
+.lead-item-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 2px; }
+.lead-item-read { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+
+@media (max-width: 767px) {
+  /* The teaser runs under artwork and title, the full width of the row. */
+  .feed-row { grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; padding: 16px 0; }
+  .feed-row-art { grid-row: 1; width: 112px; }
+  .feed-row-art .thumb-dur { right: 4px; bottom: 4px; padding: 1px 4px; }
+  .feed-row-text { gap: 4px; }
+  .feed-row h3 { font-size: 17px; line-height: 1.22; }
+  .feed-row-teaser { grid-column: 1 / -1; margin-top: 10px; }
+
+  .lead-item { flex-direction: column; flex-wrap: nowrap; gap: 12px; padding-bottom: 24px; border-bottom: var(--rule); }
+  .lead-item-art { flex: none; width: 100%; max-width: none; }
+  .lead-item-text { flex: none; gap: 12px; }
+  .lead-item-meta { margin-top: 4px; }
+  .lead-item h2 { font-size: 26px; }
+}
