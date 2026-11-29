@@ -60,3 +60,45 @@ describe("formatTimestamp", () => {
     expect(formatTimestamp(-3)).toBe("0:00");
   });
 });
+
+import { chapterLineStarts, findChapterIndex, splitMatches } from "./transcript.ts";
+
+describe("chapters in the player", () => {
+  const chapters = [
+    { title: "Why", start: 0 },
+    { title: "B-tree", start: 95 },
+    { title: "GIN", start: 240 },
+  ];
+  it("finds the chapter playing at a time", () => {
+    expect(findChapterIndex(chapters, 0)).toBe(0);
+    expect(findChapterIndex(chapters, 94)).toBe(0);
+    expect(findChapterIndex(chapters, 95)).toBe(1);
+    expect(findChapterIndex(chapters, 900)).toBe(2);
+    expect(findChapterIndex([{ title: "Late", start: 30 }], 10)).toBe(-1);
+  });
+  it("puts each chapter heading before the first line at or after its start", () => {
+    const segments = [0, 6, 48, 95, 101, 246].map((s) => ({ s, d: 1, t: "x" }));
+    // GIN starts at 240 and the next line is at 246.
+    expect([...chapterLineStarts(segments, chapters)]).toEqual([
+      [0, 0],
+      [3, 1],
+      [5, 2],
+    ]);
+    // A chapter after the last line has no line to stand before.
+    expect(chapterLineStarts(segments, [{ title: "End", start: 999 }]).size).toBe(0);
+  });
+});
+
+describe("splitMatches", () => {
+  it("splits a line around every match, case-insensitive", () => {
+    expect(splitMatches("Sandbox first, then a sandbox again", "sandbox")).toEqual([
+      { text: "Sandbox", match: true },
+      { text: " first, then a ", match: false },
+      { text: "sandbox", match: true },
+      { text: " again", match: false },
+    ]);
+  });
+  it("leaves the line whole without a query", () => {
+    expect(splitMatches("plain", " ")).toEqual([{ text: "plain", match: false }]);
+  });
+});

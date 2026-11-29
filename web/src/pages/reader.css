@@ -266,19 +266,177 @@ ul.reader-list > li { gap: 14px; }
 .rail-related a > span:last-child { font-size: 12px; color: var(--ink-muted); }
 .rail-related a:hover > span:first-child { text-decoration: underline; }
 
-/* ── The player, until it moves into the rail ────────────────────────────── */
+/* ── The player in the rail (Reader-Player.dc.html) ──────────────────────── */
 
-.reader-watch { margin-top: 32px; padding-top: 16px; border-top: var(--rule-heavy); }
-.reader-watch .backlink { border: 0; background: transparent; padding: 0; margin-bottom: 12px; }
-.reader-watch .detail-page.is-player { display: block; max-width: none; margin: 0; }
-.reader-watch .detail-content { padding: 0; background: transparent; box-shadow: none; }
-.reader-transcript {
-  max-width: 76ch;
-  padding: 16px 0;
-  font-size: 14px;
-  line-height: 1.65;
+/* While it plays the rail is a little wider and its player and transcript
+   stay in view as the article scrolls. */
+.reader-rail.is-playing { flex: 1 1 300px; max-width: 380px; gap: 28px; align-self: stretch; }
+.rail-sticky { display: flex; flex-direction: column; gap: 28px; }
+@media (min-width: 960px) {
+  .rail-sticky { position: sticky; top: calc(var(--nav-h, 64px) + 16px); }
+}
+
+.chapter-playing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 12px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rp-head .label { margin: 0; }
+.rp-player .rp-head { margin-bottom: 8px; }
+.rp-head-actions { display: flex; align-items: center; gap: 2px; }
+.rp-head-actions a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rp-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+}
+.rp-close:hover, .rp-head-actions a:hover { background: var(--fill); color: var(--ink); border-radius: var(--r-control); }
+
+.rp-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  overflow: hidden;
+  border-radius: var(--r-media);
+  background: var(--media);
+}
+.rp-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rp-unavailable { padding: 16px; border: var(--rule); border-radius: var(--r-media); background: var(--surface); }
+.rp-unavailable p { margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.rp-unavailable strong { font-weight: 600; color: var(--ink); }
+
+.rp-chapter { margin-top: 14px; }
+.rp-chapter-row { display: flex; align-items: center; gap: 10px; }
+.rp-chapter-now { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.rp-chapter-now > span:first-child { flex: none; font: 600 12px/1.3 var(--font-mono); color: var(--accent); }
+.rp-chapter-now > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 16px/1.3 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.rp-timeline { display: flex; gap: 3px; margin-top: 8px; }
+.rp-timeline button {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+.rp-timeline button > span { flex: 1; height: 6px; border-radius: 2px; background: var(--line-strong); }
+.rp-timeline button.is-past > span { background: var(--ink); }
+.rp-timeline button.is-current > span { background: var(--accent); }
+
+.rp-count { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.rp-transcript .rp-head { align-items: baseline; }
+.rp-search { display: flex; gap: 6px; margin-top: 10px; }
+.rp-search label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+.rp-search label:focus-within { border-color: var(--ink); outline: 2px solid var(--ink); outline-offset: 2px; }
+.rp-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: var(--ink); outline: none; }
+.rp-search input::placeholder { color: var(--ink-muted); opacity: 1; }
+.rp-search input::-webkit-search-cancel-button { display: none; }
+.rp-hits { font: 400 12px/1 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.rp-search .btn-icon { flex: none; width: 40px; min-height: 40px; }
+.rp-hint { margin: 8px 0 0; font: 400 12px/1.5 var(--font-mono); color: var(--ink-muted); }
+.rp-link { padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; text-decoration: underline; }
+
+/* The lines scroll inside the pane, not with the page: the article beside
+   the player is being read. Its height follows the window so the search
+   field above it never leaves the screen. */
+.rp-pane {
+  position: relative;
+  margin-top: 10px;
+  max-height: min(560px, max(120px, calc(100vh - var(--nav-h, 64px) - 530px)));
+  overflow-y: auto;
+  padding: 4px 0 10px;
+  border-top: var(--rule);
+  border-bottom: var(--rule);
+}
+.rp-plain { padding: 12px 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; }
+.rp-divider { display: flex; align-items: center; gap: 10px; padding: 16px 0 6px 14px; }
+.rp-divider > span:first-child { font: 600 12px/1.3 var(--font-mono); color: var(--accent); }
+.rp-divider > span:last-child { font-size: 13px; font-weight: 600; color: var(--ink); }
+.rp-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.rp-line {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px 8px 12px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  font: 400 14px/1.5 var(--font-ui);
   color: var(--ink-2);
-  white-space: pre-wrap;
+}
+.rp-line:hover { background: color-mix(in srgb, var(--fill) 50%, transparent); color: var(--ink-2); }
+.rp-line[aria-current="true"] {
+  border-left-color: var(--accent);
+  border-radius: 0 6px 6px 0;
+  background: var(--fill);
+  font-weight: 500;
+  color: var(--ink);
+}
+.rp-time {
+  flex: none;
+  width: 36px;
+  padding-top: 2px;
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rp-text { flex: 1; min-width: 0; }
+.rp-text mark { padding: 0 2px; border-radius: 3px; background: var(--line-strong); color: var(--ink); }
+.rp-text mark.is-current { background: var(--ink); color: var(--on-ink); }
+
+/* Between the two-column layout and the phone, the playing rail goes above
+   the article instead of under it. */
+@media (max-width: 959px) {
+  .reader-cols.is-playing { flex-direction: column; flex-wrap: nowrap; }
+  .reader-cols.is-playing > .reader-rail { order: -1; flex: none; width: 100%; max-width: none; }
+  .reader-cols.is-playing > .reader-article { flex: none; width: 100%; }
+  .reader-cols.is-playing .rp-pane { max-height: 38vh; }
 }
 
 /* The chapter row of the phone layout; see NarrowToc. */
@@ -314,11 +472,18 @@ ul.reader-list > li { gap: 14px; }
   /* The player entry comes before the article, the rest of the rail after. */
   .reader-cols { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 0; margin-top: 20px; padding-top: 0; border-top: 0; }
   .reader-rail, .reader-article { flex: none; width: 100%; max-width: none; }
-  .reader-rail { display: contents; }
+  .reader-rail, .reader-rail .rail-sticky { display: contents; }
+  .reader-cols.is-playing > .reader-article { margin-top: 28px; }
+  /* The video stays in view under the header while the transcript and the
+     article scroll; the rail's parts are laid out as parts of the page for
+     that, or the video could only stick inside the rail. */
+  .rp-player { order: -3; position: sticky; top: var(--nav-h, 60px); z-index: 5; padding: 8px 0; background: var(--ground); }
+  .rp-transcript { order: -2; margin-top: 16px; }
+  .reader-cols.is-playing .rp-pane { max-height: 34vh; }
   .rail-player { order: -1; }
   .rail-player p { margin-top: 8px; }
   .reader-article { margin-top: 24px; padding-top: 20px; border-top: var(--rule-heavy); }
-  .reader-rail > :not(.rail-player) { margin-top: 32px; }
+  .reader-rail > :not(.rail-player):not(.rail-sticky) { margin-top: 32px; }
   /* With the chapters retold, the list is the row under the length control
      and the rail's copy would be a second one. */
   .reader-rail > .rail-chapters:has(a[href^="#ch-"]) { display: none; }

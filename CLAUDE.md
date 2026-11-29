@@ -160,9 +160,14 @@ Frontend
 - A summary's `format` is `structured` or `prose`. Prose (rows from before
   the structured format, custom prompts in the older one) renders as markdown
   with key points and action items from `metadata`; nothing converts it.
-- Until the player moves into the rail, `?watch=1&t=` swaps the article for
-  the old `TranscriptPlayer` (`.detail-page.is-player` in `legacy.css`,
-  offsets from `--nav-h`).
+- The player (`components/RailPlayer.tsx`) lives in the reader's rail and is
+  part of the URL (`?watch=1&t=`). Its transcript pane scrolls itself, never
+  the page (`reveal`), follows playback, and holds for 3 s after a manual
+  scroll. On a phone the rail's parts are `display: contents` so the video
+  can stick under the header (`--nav-h`) across the whole page.
+- The browser tests replace YouTube's IFrame API with a stub
+  (`stubYouTube` in `e2e/tests/player.spec.ts`): the instance under test has
+  no route to YouTube and the fixture IDs are not videos.
 - `/` and `/podcasts` render one `FeedList`; the lead item is promoted only on
   page 1 of an unfiltered list.
 - Each Settings section owns its queries and error state; the page holds none.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
@@ -9,7 +9,6 @@ import {
   fetchProviders,
   getSummary,
   getVideo,
-  getVideoSegments,
   markRead,
   resummarizeVideo,
   retryVideo,
@@ -22,7 +21,7 @@ import {
 import ConfirmDialog from "../components/ConfirmDialog.tsx";
 import { Skel } from "../components/LoadingSkeleton.tsx";
 import Thumb from "../components/Thumb.tsx";
-import TranscriptPlayer from "../components/TranscriptPlayer.tsx";
+import RailPlayer, { type SeekRequest } from "../components/RailPlayer.tsx";
 import { useShowToast } from "../components/Toast.tsx";
 import { Failed } from "../components/states.tsx";
 import {
@@ -37,6 +36,7 @@ import {
   ExternalIcon,
   LinesIcon,
   NoCaptionsIcon,
+  PauseBarsIcon,
   PlayIcon,
   RedoIcon,
   SlidersIcon,
@@ -45,6 +45,7 @@ import {
 import { useDismiss } from "../hooks/useDismiss.ts";
 import { useMenuKeys } from "../hooks/useMenuKeys.ts";
 import { isInFlight, shortDate } from "../display.ts";
+import type { TimedChapter } from "../transcript.ts";
 import {
   DEPTHS,
   DEPTH_LABEL,
@@ -97,6 +98,9 @@ export default function ReaderPage() {
   // The depth the reader picked while it was not stored yet; it opens by
   // itself once it is.
   const [wanted, setWanted] = useState<Depth | null>(null);
+  // What the player was last asked to jump to, and the chapter it is in.
+  const [seek, setSeek] = useState<SeekRequest | null>(null);
+  const [playingChapter, setPlayingChapter] = useState(-1);
 
   const { data: providers } = useQuery({ queryKey: ["providers"], queryFn: fetchProviders });
   const { data: karakeep } = useQuery({ queryKey: ["settings", "karakeep"], queryFn: fetchKarakeepStatus });
@@ -259,19 +263,29 @@ export default function ReaderPage() {
   const watching = params.get("watch") === "1" && !failed && !!video.transcript;
   const playable = !isPodcast && video.status === "completed" && !!video.transcript;
 
+  // The player is part of the URL, so a reload or a shared link reopens it at
+  // the same second. A jump while it is open replaces the entry instead of
+  // adding one per timestamp to the history.
   const openPlayer = (seconds?: number) => {
     const next = new URLSearchParams(params);
     next.set("watch", "1");
     if (seconds !== undefined) next.set("t", String(seconds));
     else next.delete("t");
-    setParams(next);
+    setParams(next, { replace: watching });
+    if (seconds !== undefined) setSeek({ seconds, nonce: Date.now() });
   };
   const closePlayer = () => {
     const next = new URLSearchParams(params);
     next.delete("watch");
     next.delete("t");
     setParams(next);
+    setSeek(null);
+    setPlayingChapter(-1);
   };
+  // A link that carries ?t= starts there.
+  const startAt = Number(params.get("t"));
+  const initialSeek: SeekRequest | null =
+    params.get("t") && Number.isFinite(startAt) && startAt > 0 ? { seconds: startAt, nonce: 0 } : null;
 
   const copyMarkdown = () => {
     navigator.clipboard.writeText(markdownOf(video, view));
@@ -364,10 +378,8 @@ export default function ReaderPage() {
             onTranscribe={() => transcribe.mutate()}
           />
         </div>
-      ) : watching ? (
-        <WatchInterim video={video} seekTo={params.get("t")} onClose={closePlayer} />
       ) : (
-        <div className="reader-cols">
+        <div className={watching ? "reader-cols is-playing" : "reader-cols"}>
           <article className="reader-article">
             {inFlight ? (
               <div className="notice" role="status" style={{ marginBottom: 20 }}>
@@ -395,7 +407,13 @@ export default function ReaderPage() {
 
             {view ? (
               view.format === "structured" ? (
-                <StructuredSummary view={view} canSeek={playable} onSeek={openPlayer} youtubeId={video.youtube_id} />
+                <StructuredSummary
+                  view={view}
+                  canSeek={playable}
+                  onSeek={openPlayer}
+                  youtubeId={video.youtube_id}
+                  playingChapter={watching ? playingChapter : -1}
+                />
               ) : (
                 <ProseSummary video={video} view={view} canSeek={playable} onSeek={openPlayer} />
               )
@@ -433,9 +451,12 @@ export default function ReaderPage() {
             video={video}
             view={view}
             playable={playable}
+            watching={watching}
+            seek={seek ?? initialSeek}
             onPlay={() => openPlayer()}
             onSeek={openPlayer}
-            onTranscript={() => openPlayer()}
+            onClose={closePlayer}
+            onChapter={setPlayingChapter}
           />
         </div>
       )}
@@ -805,11 +826,14 @@ function StructuredSummary({
   canSeek,
   onSeek,
   youtubeId,
+  playingChapter,
 }: {
   view: SummaryView;
   canSeek: boolean;
   onSeek: (seconds: number) => void;
   youtubeId: string;
+  /** The chapter the player is in, -1 while nothing plays. */
+  playingChapter: number;
 }) {
   const keyPoints = view.key_points ?? [];
   const chapters = view.chapters ?? [];
@@ -855,6 +879,12 @@ function StructuredSummary({
                   <h3>{c.title}</h3>
                   {canSeek && c.timestamp !== null ? (
                     <Stamp seconds={c.timestamp} small youtubeId={youtubeId} onSeek={onSeek} />
+                  ) : null}
+                  {i === playingChapter ? (
+                    <span className="chapter-playing">
+                      <PauseBarsIcon />
+                      Playing
+                    </span>
                   ) : null}
                 </div>
                 {parseBlocks(c.summary).map((block, j) =>
@@ -946,27 +976,62 @@ function Rail({
   video,
   view,
   playable,
+  watching,
+  seek,
   onPlay,
   onSeek,
-  onTranscript,
+  onClose,
+  onChapter,
 }: {
   video: VideoDetail;
   view: SummaryView | undefined;
   playable: boolean;
+  watching: boolean;
+  seek: SeekRequest | null;
   onPlay: () => void;
   onSeek: (seconds: number) => void;
-  onTranscript: () => void;
+  onClose: () => void;
+  onChapter: (index: number) => void;
 }) {
   const isPodcast = video.source === "podcast";
   const listPath = isPodcast ? "/podcasts" : "/";
   const chapters = view?.format === "structured" ? (view.chapters ?? []) : [];
   const retold = chapters.some((c) => c.summary.trim() !== "");
   const topics = video.metadata?.topics ?? [];
-  const [allTopics, setAllTopics] = useState(false);
-  const shownTopics = allTopics ? topics : topics.slice(0, TOPICS_SHOWN);
   const words = useMemo(() => countWords(video.transcript), [video.transcript]);
   const current = useCurrentChapter(retold ? chapters.length : 0, view?.depth);
   const artLabel = isPodcast ? `Cover of ${video.channel}` : `Still from ${video.title}`;
+  // The player reports the chapter it is in by its place among the chapters
+  // that have a start time; the article counts all of them.
+  const timed = useMemo(() => {
+    const list: (TimedChapter & { index: number })[] = [];
+    chapters.forEach((c, index) => {
+      if (c.timestamp !== null) list.push({ title: c.title, start: c.timestamp, index });
+    });
+    return list;
+  }, [chapters]);
+
+  if (watching) {
+    return (
+      <aside aria-label={playable ? "Player and transcript" : "Transcript"} className="reader-rail is-playing">
+        <div className="rail-sticky">
+          <RailPlayer
+            videoId={video.id}
+            youtubeId={playable ? video.youtube_id : ""}
+            durationSeconds={video.duration_seconds}
+            transcript={video.transcript ?? ""}
+            words={words}
+            chapters={timed}
+            seek={seek}
+            onClose={onClose}
+            onChapter={(i) => onChapter(i < 0 ? -1 : (timed[i]?.index ?? -1))}
+          />
+        </div>
+        <RailTopics topics={topics} listPath={listPath} />
+        <RailRelated related={video.related} />
+      </aside>
+    );
+  }
 
   return (
     <aside aria-label={isPodcast ? "Episode and navigation" : "Video and navigation"} className="reader-rail">
@@ -998,7 +1063,7 @@ function Rail({
             onClick={(e) => {
               if (e.metaKey || e.ctrlKey || e.shiftKey) return;
               e.preventDefault();
-              onTranscript();
+              onPlay();
             }}
           >
             <LinesIcon size={14} />
@@ -1054,47 +1119,58 @@ function Rail({
         </nav>
       ) : null}
 
-      {topics.length > 0 ? (
-        <div>
-          <h2 className="label">Topics</h2>
-          <div className="rail-topics">
-            {shownTopics.map((t) => (
-              <Link key={t} to={`${listPath}?topic=${encodeURIComponent(t)}`} className="chip">
-                {t}
-              </Link>
-            ))}
-            {topics.length > shownTopics.length ? (
-              <button
-                type="button"
-                className="rail-more"
-                aria-label={`Show ${topics.length - shownTopics.length} more topics`}
-                onClick={() => setAllTopics(true)}
-              >
-                +{topics.length - shownTopics.length}
-              </button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-
-      {video.related?.length ? (
-        <div>
-          <h2 className="label">Related in your library</h2>
-          <ul className="rail-related">
-            {video.related.map((r) => (
-              <li key={r.id}>
-                <Link to={`/${r.source === "podcast" ? "podcast" : "video"}/${r.id}`}>
-                  <span>{r.title}</span>
-                  <span>
-                    {r.channel} · shares “{r.topic}”
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <RailTopics topics={topics} listPath={listPath} />
+      <RailRelated related={video.related} />
     </aside>
+  );
+}
+
+function RailTopics({ topics, listPath }: { topics: string[]; listPath: string }) {
+  const [all, setAll] = useState(false);
+  if (topics.length === 0) return null;
+  const shown = all ? topics : topics.slice(0, TOPICS_SHOWN);
+  return (
+    <div>
+      <h2 className="label">Topics</h2>
+      <div className="rail-topics">
+        {shown.map((t) => (
+          <Link key={t} to={`${listPath}?topic=${encodeURIComponent(t)}`} className="chip">
+            {t}
+          </Link>
+        ))}
+        {topics.length > shown.length ? (
+          <button
+            type="button"
+            className="rail-more"
+            aria-label={`Show ${topics.length - shown.length} more topics`}
+            onClick={() => setAll(true)}
+          >
+            +{topics.length - shown.length}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function RailRelated({ related }: { related: VideoDetail["related"] }) {
+  if (!related?.length) return null;
+  return (
+    <div>
+      <h2 className="label">Related in your library</h2>
+      <ul className="rail-related">
+        {related.map((r) => (
+          <li key={r.id}>
+            <Link to={`/${r.source === "podcast" ? "podcast" : "video"}/${r.id}`}>
+              <span>{r.title}</span>
+              <span>
+                {r.channel} · shares “{r.topic}”
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -1319,69 +1395,6 @@ function ResummarizeDialog({
             Cancel
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── The player, until it moves into the rail ─────────────────────────────── */
-
-/* Step 4 of the redesign puts the video and its transcript into the rail and
-   leaves the article in place. Until then the player keeps the layout it had,
-   in place of the article. */
-function WatchInterim({ video, seekTo, onClose }: { video: VideoDetail; seekTo: string | null; onClose: () => void }) {
-  const initial = seekTo !== null && seekTo !== "" && !Number.isNaN(Number(seekTo)) ? Number(seekTo) : null;
-  const [seekTarget, setSeekTarget] = useState<number | null>(initial);
-  useEffect(() => setSeekTarget(initial), [initial]);
-
-  // The timed transcript loads only when the player can use it: on a video
-  // from before the segments column this is the server's one InnerTube fetch.
-  const segments = useQuery({
-    queryKey: ["video-segments", video.id],
-    queryFn: () => getVideoSegments(video.id),
-    enabled: video.source === "youtube" && video.status === "completed",
-    staleTime: Infinity,
-    retry: false,
-  });
-
-  let body: ReactNode;
-  if (segments.data?.available) {
-    body = (
-      <TranscriptPlayer
-        youtubeId={video.youtube_id}
-        segments={segments.data.segments}
-        seekTarget={seekTarget}
-        onSeekHandled={() => setSeekTarget(null)}
-      />
-    );
-  } else {
-    body = (
-      <>
-        <p className="label" style={{ marginBottom: 10 }}>
-          {countWords(video.transcript).toLocaleString()} words
-          {segments.isLoading ? " · loading timed transcript…" : ""}
-        </p>
-        {segments.isError ? (
-          <p className="reader-none" style={{ marginBottom: 10 }}>
-            The timed transcript could not be fetched.{" "}
-            <button type="button" className="btn btn-ghost" onClick={() => segments.refetch()}>
-              Try again
-            </button>
-          </p>
-        ) : null}
-        <div className="reader-transcript">{video.transcript}</div>
-      </>
-    );
-  }
-
-  return (
-    <div className="reader-watch">
-      <button type="button" className="backlink" onClick={onClose}>
-        <ChevronLeftIcon size={14} />
-        Back to the summary
-      </button>
-      <div className="detail-page is-player">
-        <div className="detail-content">{body}</div>
       </div>
     </div>
   );
