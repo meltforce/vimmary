@@ -156,3 +156,46 @@ func (db *DB) ListSummaries(ctx context.Context, userID int, id uuid.UUID) ([]St
 	}
 	return out, rows.Err()
 }
+
+// OwnSummary is the stored depth that matches a row's own summary: the entry
+// of video_summaries at the row's detail_level whose text is the summary
+// column's text.
+type OwnSummary struct {
+	Content   json.RawMessage
+	WordCount int
+}
+
+// ListOwnSummaries returns, for the given rows of one user, the stored depth
+// behind each row's own summary, keyed by row ID. A row is absent when it has
+// none: one summarized before the depth table, or one whose column an older
+// image rewrote since — a stored depth whose text differs from the column is
+// stale, and the column is what lists, feeds and search show.
+func (db *DB) ListOwnSummaries(ctx context.Context, userID int, ids []uuid.UUID) (map[uuid.UUID]OwnSummary, error) {
+	out := make(map[uuid.UUID]OwnSummary, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := db.Pool.Query(ctx, `
+		SELECT v.id, s.content, s.word_count
+		FROM videos v
+		JOIN video_summaries s
+		  ON s.source = v.source AND s.external_id = v.external_id
+		 AND s.level = v.detail_level AND s.text = v.summary
+		WHERE v.user_id = $1 AND v.id = ANY($2)
+	`, userID, ids)
+	if err != nil {
+		return nil, fmt.Errorf("list own summaries: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id uuid.UUID
+		var content []byte
+		var own OwnSummary
+		if err := rows.Scan(&id, &content, &own.WordCount); err != nil {
+			return nil, fmt.Errorf("scan own summary: %w", err)
+		}
+		own.Content = content
+		out[id] = own
+	}
+	return out, rows.Err()
+}

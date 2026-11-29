@@ -61,7 +61,7 @@ func (s *Server) handleListVideos(w http.ResponseWriter, r *http.Request) {
 	limit, _ := strconv.Atoi(q.Get("limit"))
 	offset, _ := strconv.Atoi(q.Get("offset"))
 
-	videos, total, err := s.svc.ListRecent(r.Context(), uid, filters, limit, offset)
+	videos, total, err := s.svc.ListRecentRows(r.Context(), uid, filters, limit, offset)
 	if err != nil {
 		s.log.Error("list failed", "error", err)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "list failed"})
@@ -69,7 +69,7 @@ func (s *Server) handleListVideos(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if videos == nil {
-		videos = []storage.Video{}
+		videos = []service.ListedVideo{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"total":  total,
