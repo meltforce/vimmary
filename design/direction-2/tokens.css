@@ -1,0 +1,70 @@
+/* vimmary — Direction 2 design tokens
+   Fonts: Inter (UI), Space Grotesk (headings), Source Serif 4 (reading text).
+   Load from Google Fonts or self-host the same families/weights:
+   Inter 400/500/600 · Space Grotesk 500/600/700 · Source Serif 4 400/600 (opsz 8..60) */
+
+:root {
+  /* Colour */
+  --ground: #F4F3EF;        /* page background */
+  --surface: #FFFFFF;       /* inputs, secondary buttons */
+  --fill: #E7E5DE;          /* chips, segmented-control track, timestamp buttons */
+  --line: #E2E0D9;          /* hairlines between rows */
+  --line-strong: #D5D2C9;   /* button borders, TOC rail, day dividers */
+  --ink: #1A1917;           /* headings, primary buttons, rules */
+  --ink-2: #33312D;         /* reading text */
+  --ink-3: #4A4843;         /* inactive segment labels, status line */
+  --ink-muted: #5F5D57;     /* meta, labels, counts */
+  --accent: #C4321A;        /* signal: inbox count, chapter numbers, play, unread dot, links */
+  --accent-hover: #8F2412;
+  --on-dark: #FFFFFF;
+  --on-dark-muted: #A8A59C;
+
+  /* Type families */
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-display: "Space Grotesk", Inter, sans-serif;
+  --font-read: "Source Serif 4", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type scale: size / line-height / weight / tracking */
+  --wordmark: 700 22px/1 var(--font-display);            /* -0.04em */
+  --h1-page: 700 44px/1 var(--font-display);             /* Today; -0.04em */
+  --h1-reader: 700 clamp(28px, 3.2vw, 42px)/1.08 var(--font-display); /* -0.035em */
+  --h2-lead: 700 28px/1.12 var(--font-display);          /* lead card title; -0.03em */
+  --h2-section: 700 20px/1.2 var(--font-display);        /* Key points, Chapter by chapter; -0.02em */
+  --h3-item: 600 19px/1.2 var(--font-display);           /* feed row title, chapter title; -0.02em */
+  --lead-read: 400 24px/1.42 var(--font-read);           /* "In short" on reader; -0.01em */
+  --body-read: 400 18px/1.65 var(--font-read);           /* chapter text; lead card teaser uses 18/1.55 */
+  --teaser-read: 400 16px/1.5 var(--font-read);          /* feed row teaser */
+  --body-ui: 400 16px/1.55 var(--font-ui);               /* key points */
+  --ui: 500 14px/1.35 var(--font-ui);                    /* nav, list rows */
+  --ui-small: 500 13px/1.35 var(--font-ui);              /* buttons, meta row */
+  --meta: 400 12px/1.4 var(--font-ui);
+  --label-mono: 600 12px/1.3 var(--font-mono);           /* uppercase, 0.08em tracking */
+  --time-mono: 400 12px/1 var(--font-mono);
+
+  /* Shape */
+  --r-chip: 6px;
+  --r-control: 8px;
+  --r-field: 10px;
+  --r-media: 12px;          /* large thumbnail; small thumbnails use 8px */
+  --r-pill: 999px;
+
+  /* Layout */
+  --page-max: 1280px;
+  --page-pad-x: clamp(20px, 4vw, 56px);
+  --article-max: 740px;
+  --rail-reader-max: 360px;
+  --rail-home-max: 300px;
+  --col-gap: 56px;          /* reader uses 64px */
+  --rule-heavy: 2px solid var(--ink);
+  --rule: 1px solid var(--line);
+
+  /* Control heights */
+  --h-control: 36px;
+  --h-field: 40px;
+  --h-chip: 32px;           /* timestamp button in key points; 26px next to chapter titles */
+}
+
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-ui); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }

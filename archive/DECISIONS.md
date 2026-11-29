@@ -21,6 +21,54 @@ identifier rather than estimated.
 
 ---
 
+## 2026-11-29 — Direction 2 replaces Shelf, with four amendments to its handover
+
+**Decided:** 2026-11-29 (operator). Not implemented yet.
+
+**Decision.** The design package in `design/direction-2/` (`HANDOVER.md`,
+`tokens.css`, two reference artboards) becomes vimmary's design. It is kept as
+delivered; the points below override it where they differ. Mockups of every
+view, with these amendments applied:
+https://claude.ai/artifact/LjwSs7q7JV9QhADwPbjihZ
+
+1. **Every view moves to Direction 2.** The package designs only Today and the
+   video reading view; Inbox, Library, Search, Channels, Podcasts, Stats,
+   Settings, Login and the phone layouts are restyled with its tokens as well.
+   `vimmary.css` ("Shelf", `design/handoff.md`) is replaced, not kept alongside.
+2. **Headlines and wordmark use Libre Franklin**, not Space Grotesk
+   (`tokens.css` still names Space Grotesk). Tracking is one step looser than
+   the package's: -0.03em for wordmark and page titles, -0.025em for the
+   reader title, -0.02em for the lead title, -0.015em for feed rows and
+   section headings. Self-hosted, like every font.
+3. **The length control generates on the server and keeps what it wrote**
+   (HANDOVER §7, option b). Short, Medium and Long are summary depths. Picking
+   a depth that has not been written yet starts a summary at that depth and
+   shows progress; a depth written once is stored and shown again without a
+   new model call. Only Resummarize rewrites a stored depth.
+4. **No manual "mark unread".** Opening a summary sets `read_at`; nothing
+   clears it.
+5. **All previews in a list have one 16:9 size.** A podcast's square cover sits
+   centred in the 16:9 box; the bands left and right show the same artwork
+   enlarged and blurred. This replaces HANDOVER §4's square cover right-aligned
+   in the slot.
+
+**Reasoning.**
+- (1) Restyling only two views would leave the rest in a second visual
+  language for as long as they stay undesigned.
+- (2) Space Grotesk's geometric letterforms read as technical; the operator
+  wanted a more classic headline face. Libre Franklin was chosen over Source
+  Serif 4 Display, Newsreader and Libre Baskerville on a comparison board.
+- (3) Generating all three depths at ingest triples the summary cost of every
+  item, most of which are read at one depth. Generating on demand without
+  storing would repeat that cost on every switch.
+- (5) Mixed rows with 16:9 thumbnails and square covers break the column the
+  titles align to.
+
+**Trigger to re-open.** (3) if the wait for a new depth proves too long in use;
+(5) if real cover artwork makes the blurred bands look muddy.
+
+---
+
 ## 2026-11-06 — summaries come from Claude Sonnet 5.5, through Aperture
 
 **Decided:** 2026-11-06 (operator, after the comparison below)
