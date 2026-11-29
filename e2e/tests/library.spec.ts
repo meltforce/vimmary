@@ -50,6 +50,36 @@ for (const [path, heading] of [
   });
 }
 
+// A tailnet client has no route to a font CDN, so every font file has to come
+// from the instance itself.
+test("the three Direction 2 font families are served by the instance", async ({ page, baseURL }) => {
+  const fontURLs: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "font") fontURLs.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const family = (selector: string) =>
+    page.locator(selector).first().evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(await family("body")).toMatch(/^"?Inter Variable/);
+  expect(await family("a.wordmark")).toMatch(/^"?Libre Franklin Variable/);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--font-read"))).toMatch(
+    /Source Serif 4 Variable/,
+  );
+  const loaded = await page.evaluate(() =>
+    ["Inter Variable", "Libre Franklin Variable", "Source Serif 4 Variable"].map((name) =>
+      document.fonts.check(`16px "${name}"`),
+    ),
+  );
+  expect(loaded).toEqual([true, true, true]);
+
+  expect(fontURLs.length).toBeGreaterThan(0);
+  for (const url of fontURLs) expect(url.startsWith(baseURL!)).toBe(true);
+  expect(fontURLs.join(" ")).not.toMatch(/bricolage|public-sans/);
+});
+
 test("the header carries the nav, and Add opens the URL field", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
