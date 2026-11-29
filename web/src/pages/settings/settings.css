@@ -1,0 +1,213 @@
+/* Settings (design/direction-2/mockups/Settings.dc.html). One page: a section
+   nav beside a column of sections, each a mono heading on a rule, a paragraph
+   and rows on hairlines. */
+
+.settings .settings-role { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+
+.settings-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px 56px;
+  margin-top: 32px;
+}
+
+/* ── Section nav ─────────────────────────────────────────────────────────── */
+
+.settings-nav {
+  flex: 1 1 200px;
+  max-width: 260px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 32px;
+  position: sticky;
+  top: calc(var(--nav-h, 65px) + 24px);
+  max-height: calc(100vh - var(--nav-h, 65px) - 48px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.settings-nav::-webkit-scrollbar { display: none; }
+.settings-nav > div { flex: 1 1 160px; min-width: 0; }
+.settings-nav h2 {
+  margin: 0 0 8px;
+  font: 600 11px/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.settings-nav ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line-strong); }
+.settings-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.settings-nav a:hover { color: var(--ink); }
+.settings-nav a[aria-current="true"] {
+  margin-left: -1px;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+  font-weight: 600;
+  color: var(--ink);
+}
+.settings-nav a > span { font: 400 11px/1.3 var(--font-mono); color: var(--ink-muted); }
+
+.settings-body { flex: 999 1 560px; min-width: 0; max-width: 860px; }
+
+/* ── Section ─────────────────────────────────────────────────────────────── */
+
+/* The sticky header would cover a section's heading when a link lands on it. */
+.ssec { scroll-margin-top: calc(var(--nav-h, 65px) + 20px); }
+.ssec + .ssec { margin-top: 56px; }
+.ssec > .rule-label { gap: 12px; }
+.ssec-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-chip);
+  font: 500 11px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.ssec-lede { margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: var(--ink-3); }
+
+/* ── Row ─────────────────────────────────────────────────────────────────── */
+
+.srow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 14px 0;
+  border-bottom: var(--rule);
+}
+.srow.is-top { align-items: flex-start; }
+.srow-label { flex: 0 0 176px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--ink-3); overflow-wrap: anywhere; }
+.srow.is-top > .srow-label { padding-top: 9px; }
+.srow-val {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+}
+.srow-text { flex: 1 1 200px; min-width: 0; }
+/* Anything that is a paragraph, a form or a log takes a line of its own;
+   buttons and short controls stay beside the value. */
+.srow-val > p, .srow-val > form, .srow-val > .slog, .srow-val > .sprompt, .srow-val > .srow-controls { flex: 1 1 100%; margin: 0; }
+.srow-val > .field-hint, .srow-val > .field-error { margin: 0; line-height: 1.5; }
+.srow-val > .seg { flex: none; }
+.srow-val .btn { flex: none; }
+
+.srow-meta { font-size: 13px; color: var(--ink-muted); }
+.srow-absent { color: var(--ink-muted); }
+.srow-note { max-width: 58ch; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.srow-result { font: 400 12px/1.5 var(--font-mono); color: var(--ink-2); }
+.srow-hidden { display: inline-flex; align-items: center; gap: 10px; }
+.srow-hidden > span:first-child { font-family: var(--font-mono); letter-spacing: 0.1em; color: var(--ink-muted); }
+.srow-hidden > span:last-child { font-size: 13px; color: var(--ink-muted); }
+.srow-expired { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-weight: 600; color: var(--ink); }
+
+/* A value's controls on one wrapping line: a field with its Save and Cancel,
+   a row of actions. */
+.srow-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.srow-controls .input, .srow-controls .select { width: auto; }
+.srow-controls label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+
+/* A form whose rows are settings rows (Change password, New user). */
+.srow-form .input { max-width: 320px; }
+
+/* ── Pieces of single sections ───────────────────────────────────────────── */
+
+/* The result of a run, with the time it finished. */
+.slog { display: flex; flex-direction: column; gap: 4px; font: 400 12px/1.5 var(--font-mono); color: var(--ink-2); }
+.slog-line { display: flex; gap: 12px; }
+.slog-line > time { flex: none; color: var(--ink-muted); }
+.slog-line.is-error { color: var(--accent); }
+
+/* A new token, shown once. */
+.token-once { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--ink); border-radius: var(--r-field); background: var(--surface); }
+.token-once-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.token-once-head .label { color: var(--ink); }
+.token-once-value { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.token-once-value code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--r-chip);
+  background: var(--fill);
+  font: 400 13px/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+.token-once .field-hint { margin: 10px 0 0; }
+
+/* A user in the label column: login, then what the account is. */
+.suser { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.suser-login { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.suser-disabled { gap: 4px; color: var(--ink); }
+
+/* A prompt opened for editing. */
+.sprompt { display: flex; flex-direction: column; gap: 8px; }
+.sprompt .textarea { font: 400 12.5px/1.55 var(--font-mono); }
+.sprompt-edited { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+
+/* A podcast feed: the switch where other rows have their label. */
+.sfeed { display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-bottom: var(--rule); }
+.sfeed-switch { flex: none; padding-top: 1px; }
+.sfeed-body { flex: 1; min-width: 0; }
+.sfeed-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.sfeed-meta { margin-top: 3px; font: 400 12px/1.5 var(--font-mono); color: var(--ink-muted); }
+.sfeed-note { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.sfeed-note.is-error { display: flex; align-items: flex-start; gap: 6px; color: var(--accent); }
+.sfeed-note.is-error > svg { flex: none; margin-top: 3px; }
+.sfeed-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-top: 12px; }
+.sfeed-controls label { display: flex; flex-direction: column; gap: 4px; }
+.sfeed-controls label > span { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.sfeed-controls .select { width: auto; min-width: 104px; min-height: 36px; border-radius: var(--r-control); font-size: 13px; }
+.sfeed-controls .btn .mono { color: var(--ink-muted); }
+.sfeed-sep { align-self: stretch; width: 1px; background: var(--line-strong); }
+.sfeed-body > .field-hint, .sfeed-body > .field-error { margin: 8px 0 0; }
+.sfeed-empty { margin: 0; padding: 14px 0; font-size: 14px; color: var(--ink-3); }
+
+@media (max-width: 1023px) {
+  /* Above the sections the nav is a list to pick from, not a rail to keep. */
+  .settings-nav { position: static; max-width: none; max-height: none; overflow: visible; }
+}
+
+@media (max-width: 767px) {
+  .settings-cols { gap: 28px; margin-top: 24px; }
+  /* On a phone the groups run together as one wrapping row of links. */
+  .settings-nav { display: flex; gap: 6px; }
+  .settings-nav > div { display: contents; }
+  .settings-nav h2 { display: none; }
+  .settings-nav ul { display: contents; }
+  .settings-nav a, .settings-nav a[aria-current="true"] {
+    min-height: 36px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--fill);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .settings-nav a[aria-current="true"] { background: var(--ink); color: var(--on-ink); }
+  .settings-nav a[aria-current="true"] > span { color: var(--on-ink); }
+  .ssec + .ssec { margin-top: 44px; }
+  .srow-label { flex-basis: 100%; }
+  .srow.is-top > .srow-label { padding-top: 0; }
+  .srow-val { flex-basis: 100%; }
+  .srow-form .input { max-width: none; }
+  .sfeed-sep { display: none; }
+}

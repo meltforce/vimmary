@@ -1,47 +1,87 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchStats, listVideos, retryAllFailed, type ContentSource, type DailyCount } from "../api.ts";
 import { usePodcastsEnabled } from "../features.ts";
-import PageHeader from "../components/PageHeader.tsx";
-import RangeControl from "../components/RangeControl.tsx";
-import Toast, { useToast } from "../components/Toast.tsx";
+import PageHead from "../components/PageHead.tsx";
+import { useShowToast } from "../components/Toast.tsx";
 import { Skel } from "../components/LoadingSkeleton.tsx";
-import { shortDate, statusClass, statusLabel } from "../display.ts";
+import { CheckIcon, WarningIcon } from "../components/icons.tsx";
+import { InlineError } from "../components/states.tsx";
+import { clock, shortDate, statusLabel } from "../display.ts";
+import { busiestWeekday, compactCount, fillDays, hoursLabel } from "../stats.ts";
+import "./stats.css";
 
 type StatsScope = ContentSource | "all";
 
-const SCOPES: StatsScope[] = ["all", "youtube", "podcast"];
-const SCOPE_LABEL: Record<string, string> = {
-  all: "Everything",
-  youtube: "Videos",
-  podcast: "Podcasts",
-};
+const SCOPES: { key: StatsScope; label: string }[] = [
+  { key: "all", label: "Everything" },
+  { key: "youtube", label: "Videos" },
+  { key: "podcast", label: "Podcasts" },
+];
 
-function busiestWeekday(daily: DailyCount[]): string {
-  if (!daily.length) return "—";
-  const byDay = new Map<number, number>();
-  for (const d of daily) {
-    const day = new Date(d.date).getDay();
-    byDay.set(day, (byDay.get(day) ?? 0) + d.count);
-  }
-  let best = -1;
-  let bestN = -1;
-  for (const [k, n] of byDay) {
-    if (n > bestN) {
-      bestN = n;
-      best = k;
-    }
-  }
+/* Where the rows behind a figure are listed. Failed rows are triaged in the
+   list's status filter until the Inbox takes them over, and a channel or
+   topic opens the list filtered to it. */
+const FAILED_PATH = "/?status=failed";
+const libraryPath = (key: "channel" | "topic", value: string) => `/?${key}=${encodeURIComponent(value)}`;
+
+function Glyph({ children }: { children: ReactNode }) {
   return (
-    ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][best] ?? "—"
+    <svg
+      width={15}
+      height={15}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      {children}
+    </svg>
   );
+}
+
+/** The state is said by an icon and a word; colour only repeats it. */
+function statusIcon(status: string): ReactNode {
+  switch (status) {
+    case "completed":
+      return <CheckIcon size={15} />;
+    case "failed":
+      return <WarningIcon size={15} />;
+    case "no_captions":
+      return (
+        <Glyph>
+          <rect x="3" y="6" width="18" height="12" rx="2" />
+          <path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3" />
+          <path d="M3 3l18 18" />
+        </Glyph>
+      );
+    case "pending":
+      return (
+        <Glyph>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 7.5V12l3 2" />
+        </Glyph>
+      );
+    default:
+      return (
+        <Glyph>
+          <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8" />
+          <path d="M4 4v4h4" />
+          <path d="M4 13a8 8 0 0 0 14.3 4.9L20 16" />
+          <path d="M20 20v-4h-4" />
+        </Glyph>
+      );
+  }
 }
 
 export default function StatsPage() {
   const queryClient = useQueryClient();
   const podcastsEnabled = usePodcastsEnabled();
-  const toast = useToast();
+  const showToast = useShowToast();
   const [scope, setScope] = useState<StatsScope>("all");
 
   // With cast2md off, count videos rather than everything. Podcast rows can
@@ -49,7 +89,7 @@ export default function StatsPage() {
   // video list hides them would make the two pages disagree.
   const effectiveScope: StatsScope = podcastsEnabled ? scope : "youtube";
 
-  const { data: stats, isLoading, error } = useQuery({
+  const { data: stats, error, refetch, dataUpdatedAt } = useQuery({
     queryKey: ["stats", effectiveScope],
     queryFn: () => fetchStats(effectiveScope),
   });
@@ -67,352 +107,352 @@ export default function StatsPage() {
     onSuccess: (r) => {
       queryClient.invalidateQueries({ queryKey: ["videos"] });
       queryClient.invalidateQueries({ queryKey: ["stats"] });
-      toast.show(`${r.retried} ${r.retried === 1 ? "video" : "videos"} queued for retry.`);
+      showToast(`${r.retried} ${r.retried === 1 ? "video" : "videos"} queued for retry.`);
     },
+    onError: (err) => showToast(`Retry failed: ${(err as Error).message}`),
   });
-
-  if (error) {
-    return (
-      <div className="empty">
-        <div className="kick">Error</div>
-        <h3>Stats could not be loaded.</h3>
-        <p>{(error as Error).message}</p>
-      </div>
-    );
-  }
 
   const totalHours = (stats?.total_duration_seconds ?? 0) / 3600;
   // Reading a summary takes roughly 15% of the runtime, so ~85% is saved.
   const savedHours = totalHours * 0.85;
   const completed = stats?.by_status?.completed ?? 0;
-  const completion = stats && stats.total_count > 0
-    ? Math.round((completed / stats.total_count) * 100)
-    : 0;
+  const completion =
+    stats && stats.total_count > 0 ? Math.round((completed / stats.total_count) * 100) : 0;
+
+  const asOf = dataUpdatedAt ? new Date(dataUpdatedAt).toISOString() : "";
 
   return (
-    <>
-      <PageHeader
-        kicker="Library"
-        title="Stats"
-        actions={
-          podcastsEnabled ? (
-            <RangeControl
-              options={SCOPES}
-              value={effectiveScope}
-              onChange={setScope}
-              label="Scope"
-              longLabel={SCOPE_LABEL}
-              name="stats-scope"
-              note="Everything counts videos and podcast episodes together."
-            />
-          ) : null
-        }
-      />
+    <div className="page stats">
+      <PageHead label={asOf ? `Library · as of ${shortDate(asOf)}, ${clock(asOf)}` : "Library"} title="Stats">
+        {podcastsEnabled ? (
+          <div className="stats-scope">
+            <div role="group" aria-label="Scope" className="seg">
+              {SCOPES.map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  aria-pressed={effectiveScope === s.key}
+                  onClick={() => setScope(s.key)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <span className="stats-scope-note">Everything counts videos and podcast episodes together.</span>
+          </div>
+        ) : null}
+      </PageHead>
 
-      <div className="hero">
-        <HeroCell label="Summaries" value={stats?.total_count.toLocaleString()} />
-        <HeroCell
-          label="Runtime"
-          value={stats ? hoursLabel(totalHours) : undefined}
-          unit="watched"
-        />
-        <HeroCell label="Saved" value={stats ? hoursLabel(savedHours) : undefined} unit="vs 1×" ink />
-        <HeroCell label="Completed" value={stats ? `${completion}%` : undefined} />
-      </div>
-
-      {isLoading || !stats ? (
-        <div className="page-x" style={{ paddingTop: 28 }}>
-          <Skel w={280} h={16} />
-        </div>
+      {error ? (
+        <InlineError error={error} onRetry={() => refetch()} />
       ) : (
         <>
-          <Section
-            title="Last 30 days"
-            note={
-              stats.daily_activity.length
-                ? `${stats.daily_activity.reduce((n, d) => n + d.count, 0)} summaries · busiest ${busiestWeekday(stats.daily_activity)}`
-                : undefined
-            }
-          >
-            <DailyChart daily={stats.daily_activity} />
-          </Section>
+          <dl className="stats-hero">
+            <Figure label="Summaries" value={stats?.total_count.toLocaleString()} note="rows of every status" />
+            <Figure
+              label="Runtime"
+              value={stats ? hoursLabel(totalHours) : undefined}
+              unit="watched"
+              note="summed over completed items"
+            />
+            <Figure
+              label="Saved"
+              value={stats ? hoursLabel(savedHours) : undefined}
+              unit="vs 1×"
+              note="a summary takes about 15% of the runtime to read"
+            />
+            <Figure label="Completed" value={stats ? `${completion}%` : undefined} note="done, of all rows" />
+          </dl>
 
-          {Object.keys(stats.by_status).length > 0 ? (
-            <Section title="By status">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th style={{ width: 160 }}>Status</th>
-                    <th>Share</th>
-                    <th className="right" style={{ width: 90 }}>Count</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(stats.by_status)
-                    .sort(([, a], [, b]) => b - a)
-                    .map(([status, count]) => (
-                      <tr key={status}>
-                        <td>
-                          <span className={`status ${statusClass(status)}`}>
-                            {statusLabel(status)}
-                          </span>
-                        </td>
-                        <td>
-                          <Bar
-                            fraction={count / Math.max(stats.total_count, 1)}
-                            accent={status === "failed"}
-                          />
-                        </td>
-                        <td className="num right">{count}</td>
+          {!stats ? (
+            <div className="stats-loading" aria-busy="true" aria-label="Loading stats">
+              <Skel w={160} h={20} />
+              <span className="skel skel-block" style={{ height: 140, marginTop: 18 }} />
+            </div>
+          ) : (
+            <>
+              <DailySection daily={stats.daily_activity} />
+
+              {Object.keys(stats.by_status).length > 0 ? (
+                <section aria-labelledby="h-status" className="stats-section">
+                  <SectionHead id="h-status" title="By status" note={`${stats.total_count.toLocaleString()} rows`} />
+                  <table className="stats-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" style={{ width: 180 }}>Status</th>
+                        <th scope="col">Share</th>
+                        <th scope="col" className="is-num" style={{ width: 90 }}>Count</th>
                       </tr>
-                    ))}
-                </tbody>
-              </table>
-            </Section>
-          ) : null}
+                    </thead>
+                    <tbody>
+                      {Object.entries(stats.by_status)
+                        .sort(([, a], [, b]) => b - a)
+                        .map(([status, count]) => {
+                          const isFailed = status === "failed";
+                          const label = (
+                            <>
+                              {statusIcon(status)}
+                              {statusLabel(status)}
+                            </>
+                          );
+                          return (
+                            <tr key={status}>
+                              <td>
+                                {isFailed ? (
+                                  <Link to={FAILED_PATH} className="stats-status is-failed">
+                                    {label}
+                                  </Link>
+                                ) : (
+                                  <span className="stats-status">{label}</span>
+                                )}
+                              </td>
+                              <td>
+                                <Bar fraction={count / Math.max(stats.total_count, 1)} accent={isFailed} wide />
+                              </td>
+                              <td className="is-num" style={isFailed ? { fontWeight: 600 } : undefined}>
+                                {count.toLocaleString()}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </section>
+              ) : null}
 
-          {stats.by_channel.length > 0 ? (
-            <Section title="Top channels">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th style={{ width: "40%" }}>Channel</th>
-                    <th>Share</th>
-                    <th className="right" style={{ width: 90 }}>Summaries</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.by_channel.map((c) => (
-                    <tr key={c.channel}>
-                      <td>{c.channel}</td>
-                      <td>
-                        <Bar fraction={c.count / Math.max(stats.by_channel[0].count, 1)} />
-                      </td>
-                      <td className="num right">{c.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Section>
-          ) : null}
+              {stats.by_channel.length > 0 || stats.top_topics.length > 0 ? (
+                <div className="stats-pair">
+                  {stats.by_channel.length > 0 ? (
+                    <TopTable
+                      id="h-channels"
+                      title="Top channels"
+                      column="Channel"
+                      rows={stats.by_channel.map((c) => ({
+                        name: c.channel,
+                        count: c.count,
+                        to: libraryPath("channel", c.channel),
+                      }))}
+                    />
+                  ) : null}
+                  {stats.top_topics.length > 0 ? (
+                    <TopTable
+                      id="h-topics"
+                      title="Top topics"
+                      column="Topic"
+                      rows={stats.top_topics.map((t) => ({
+                        name: t.topic,
+                        count: t.count,
+                        to: libraryPath("topic", t.topic),
+                      }))}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
 
-          {stats.top_topics.length > 0 ? (
-            <Section title="Top topics">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th style={{ width: "40%" }}>Topic</th>
-                    <th>Share</th>
-                    <th className="right" style={{ width: 90 }}>Summaries</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.top_topics.map((t) => (
-                    <tr key={t.topic}>
-                      <td>{t.topic}</td>
-                      <td>
-                        <Bar fraction={t.count / Math.max(stats.top_topics[0].count, 1)} />
-                      </td>
-                      <td className="num right">{t.count}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Section>
-          ) : null}
-
-          {failed && failed.videos.length > 0 ? (
-            <Section title="Failed">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Video</th>
-                    <th style={{ width: "38%" }}>Reason</th>
-                    <th className="right" style={{ width: 110 }}>Added</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {failed.videos.map((v) => (
-                    <tr key={v.id}>
-                      <td style={{ fontWeight: 500 }}>
-                        <Link
-                          to={v.source === "podcast" ? `/podcast/${v.id}` : `/video/${v.id}`}
-                          style={{ color: "inherit" }}
+              {failedCount > 0 ? (
+                <section aria-labelledby="h-failed" className="stats-section">
+                  <div className="stats-section-head is-split">
+                    <div className="stats-section-head">
+                      <h2 id="h-failed">
+                        <WarningIcon size={18} />
+                        Failed
+                      </h2>
+                      <span className="stats-note">{failedCount.toLocaleString()} · newest first</span>
+                    </div>
+                    <div className="stats-actions">
+                      <Link to={FAILED_PATH}>Open in the list</Link>
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={retryAll.isPending}
+                        onClick={() => retryAll.mutate()}
+                      >
+                        <svg
+                          width={14}
+                          height={14}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2.2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
                         >
-                          {v.title || v.youtube_id}
-                        </Link>
-                      </td>
-                      <td style={{ color: "var(--color-accent-700)", fontSize: 12.5 }}>
-                        {v.error_message}
-                      </td>
-                      <td className="num right" style={{ fontSize: 12.5, color: "var(--color-neutral-600)" }}>
-                        {shortDate(v.created_at)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Section>
-          ) : null}
+                          <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+                          <path d="M20 4v7h-7" />
+                        </svg>
+                        {retryAll.isPending ? "Retrying…" : `Retry all ${failedCount} failed`}
+                      </button>
+                    </div>
+                  </div>
+                  {failed && failed.videos.length > 0 ? (
+                    <table className="stats-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Item</th>
+                          <th scope="col" style={{ width: "38%" }}>Reason</th>
+                          <th scope="col" className="is-num" style={{ width: 90 }}>Added</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {failed.videos.map((v) => (
+                          <tr key={v.id}>
+                            <td>
+                              <Link
+                                to={v.source === "podcast" ? `/podcast/${v.id}` : `/video/${v.id}`}
+                                className="stats-item"
+                              >
+                                {v.title || v.youtube_id}
+                              </Link>
+                              <div className="stats-item-meta">
+                                {[v.channel, v.source === "podcast" ? "Podcast" : "Video"].filter(Boolean).join(" · ")}
+                              </div>
+                            </td>
+                            <td className="stats-reason">{v.error_message}</td>
+                            <td className="is-num is-date">{shortDate(v.created_at)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : null}
+                </section>
+              ) : null}
+
+              <p className="stats-foot">
+                {stats.summary_tokens.summaries > 0 ? (
+                  <>
+                    The {stats.summary_tokens.summaries.toLocaleString()} stored{" "}
+                    {stats.summary_tokens.summaries === 1 ? "summary" : "summaries"} took{" "}
+                    <span data-testid="tokens-in">{compactCount(stats.summary_tokens.input)}</span> tokens in /{" "}
+                    <span data-testid="tokens-out">{compactCount(stats.summary_tokens.output)}</span> out.{" "}
+                  </>
+                ) : null}
+                {podcastsEnabled
+                  ? null
+                  : "Without cast2md the scope control is absent and every figure counts videos only."}
+              </p>
+            </>
+          )}
         </>
       )}
-
-      <div className="footer">
-        {failedCount > 0 ? (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            style={{ fontSize: 12.5 }}
-            disabled={retryAll.isPending}
-            onClick={() => retryAll.mutate()}
-          >
-            Retry all {failedCount} failed →
-          </button>
-        ) : null}
-        <span className="spacer note">
-          {podcastsEnabled ? SCOPE_LABEL[effectiveScope] : "Videos"}
-        </span>
-      </div>
-
-      <Toast message={toast.message} onDismiss={toast.dismiss} />
-    </>
-  );
-}
-
-function hoursLabel(h: number): string {
-  return h >= 1 ? `${h.toFixed(0)} h` : `${Math.round(h * 60)} min`;
-}
-
-function HeroCell({
-  label,
-  value,
-  unit,
-  ink,
-}: {
-  label: string;
-  value?: string;
-  unit?: string;
-  /** The dark accent surface — one figure per strip at most. */
-  ink?: boolean;
-}) {
-  return (
-    <div className={ink ? "is-ink" : undefined}>
-      <div className="kick">{label}</div>
-      <div className="value">
-        {value ?? <Skel w={92} h={44} />}
-        {/* The value's -0.035em tracking is inherited and eats the space in a
-            15px word, so the unit resets it. */}
-        {value && unit ? (
-          <span className="unit" style={{ letterSpacing: "normal" }}>
-            {unit}
-          </span>
-        ) : null}
-      </div>
     </div>
   );
 }
 
-/* Section head, then the content, in a card. Stats joins the card language
-   with the redesign: the 2px rule that used to carry the break is gone from
-   the system, and a framed table inside a carded page reads as two frames. */
-function Section({
-  title,
-  note,
-  children,
-}: {
-  title: string;
-  note?: string;
-  children: React.ReactNode;
-}) {
+function Figure({ label, value, unit, note }: { label: string; value?: string; unit?: string; note: string }) {
   return (
-    <section className="page-x" style={{ paddingBottom: 18 }}>
-      <div className="card">
-        <div className="flex items-baseline gap-4" style={{ paddingBottom: 14 }}>
-          <h2 style={{ fontSize: 22 }}>{title}</h2>
-          {note ? (
-            <span style={{ font: "400 12.5px var(--font-body)", color: "var(--color-text-2)" }}>
-              {note}
-            </span>
-          ) : null}
-        </div>
-        {children}
-      </div>
-    </section>
+    <div>
+      <dt className="label">{label}</dt>
+      <dd className="stats-value">
+        {value ?? <Skel w={92} h={36} />}
+        {value && unit ? <span className="stats-unit"> {unit}</span> : null}
+      </dd>
+      <dd className="stats-figure-note">{note}</dd>
+    </div>
   );
 }
 
-/** Square, track in neutral-300, fill in ink — the accent marks failure only. */
-function Bar({ fraction, accent }: { fraction: number; accent?: boolean }) {
+function SectionHead({ id, title, note }: { id: string; title: string; note?: string }) {
   return (
-    <span
-      style={{
-        display: "block",
-        height: 10,
-        background: "var(--color-neutral-300)",
-        maxWidth: 320,
-      }}
-    >
-      <span
-        style={{
-          display: "block",
-          height: "100%",
-          width: `${Math.max(0, Math.min(1, fraction)) * 100}%`,
-          background: accent ? "var(--color-accent)" : "var(--color-text)",
-        }}
-      />
+    <div className="stats-section-head">
+      <h2 id={id}>{title}</h2>
+      {note ? <span className="stats-note">{note}</span> : null}
+    </div>
+  );
+}
+
+/** Track in fill, bar in ink; the accent marks failure only. */
+function Bar({ fraction, accent, wide }: { fraction: number; accent?: boolean; wide?: boolean }) {
+  const pct = Math.max(0, Math.min(1, fraction)) * 100;
+  return (
+    <span className={wide ? "stats-bar is-capped" : "stats-bar"}>
+      <span className={accent ? "is-accent" : undefined} style={{ width: `${pct}%` }} />
     </span>
   );
 }
 
-/* No frame and no legend: a hairline zero line, one grid line, .kick axis
-   labels. Bars are ink; today is amber, because amber is the system's
-   highlight and rust is reserved for failure. */
-function DailyChart({ daily }: { daily: DailyCount[] }) {
-  if (!daily.length) {
-    return (
-      <p className="page-x" style={{ color: "var(--color-neutral-600)", fontSize: 13 }}>
-        Nothing summarized in the last 30 days.
-      </p>
-    );
-  }
+function TopTable({
+  id,
+  title,
+  column,
+  rows,
+}: {
+  id: string;
+  title: string;
+  column: string;
+  rows: { name: string; count: number; to: string }[];
+}) {
+  const max = Math.max(rows[0]?.count ?? 1, 1);
+  return (
+    <section aria-labelledby={id}>
+      <SectionHead id={id} title={title} note={`completed summaries · top ${rows.length}`} />
+      <table className="stats-table is-compact">
+        <thead>
+          <tr>
+            <th scope="col" style={{ width: "44%" }}>{column}</th>
+            <th scope="col">Share</th>
+            <th scope="col" className="is-num" style={{ width: 56 }}>n</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.name}>
+              <td>
+                <Link to={r.to} className="stats-plain">
+                  {r.name}
+                </Link>
+              </td>
+              <td>
+                <Bar fraction={r.count / max} />
+              </td>
+              <td className="is-num">{r.count.toLocaleString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
 
-  const max = Math.max(...daily.map((d) => d.count), 1);
-  const today = new Date().toISOString().slice(0, 10);
+/* No frame and no legend: an ink zero line, one grid line at the midpoint,
+   mono axis labels. Thirty bars, one per day, empty days included. */
+function DailySection({ daily }: { daily: DailyCount[] }) {
+  const days = fillDays(daily, new Date());
+  const total = days.reduce((n, d) => n + d.count, 0);
+  const max = Math.max(...days.map((d) => d.count), 0);
+  const peak = days.find((d) => d.count === max);
+  const todayCount = days[days.length - 1].count;
+  const day = (iso: string) => shortDate(`${iso}T12:00:00`);
 
   return (
-    <div className="page-x" style={{ paddingBottom: 8 }}>
+    <section aria-labelledby="h-days" className="stats-section is-first">
+      <SectionHead
+        id="h-days"
+        title="Last 30 days"
+        note={total > 0 ? `${total.toLocaleString()} added · busiest ${busiestWeekday(days)}` : "nothing added"}
+      />
       <div
-        style={{
-          display: "flex",
-          alignItems: "flex-end",
-          gap: 3,
-          height: 120,
-          borderBottom: "var(--rule-strong)",
-          // One grid line at the midpoint; a full grid says nothing a 30-bar
-          // series does not already say.
-          backgroundImage:
-            "linear-gradient(to bottom, transparent 50%, var(--color-neutral-300) 50%, var(--color-neutral-300) calc(50% + 1px), transparent calc(50% + 1px))",
-        }}
+        role="img"
+        className="stats-chart"
+        aria-label={
+          total > 0 && peak
+            ? `Items added per day from ${day(days[0].date)} to ${day(days[days.length - 1].date)}: ${total} in total, at most ${max} on ${day(peak.date)}, ${todayCount} today.`
+            : "Nothing was added in the last 30 days."
+        }
       >
-        {daily.map((d) => (
+        {days.map((d) => (
           <div
             key={d.date}
-            title={`${d.date}: ${d.count}`}
-            style={{
-              flex: 1,
-              height: `${(d.count / max) * 100}%`,
-              minHeight: d.count > 0 ? 2 : 0,
-              borderRadius: "3px 3px 0 0",
-              background: d.date === today ? "var(--color-amber)" : "var(--color-text)",
-            }}
+            title={`${day(d.date)}: ${d.count}`}
+            style={{ height: max > 0 ? `${(d.count / max) * 100}%` : 0, minHeight: d.count > 0 ? 2 : 0 }}
           />
         ))}
       </div>
-      <div className="flex" style={{ justifyContent: "space-between", paddingTop: 6 }}>
-        <span className="kick">{shortDate(daily[0].date)}</span>
-        <span className="kick">{max} max/day</span>
-        <span className="kick">{shortDate(daily[daily.length - 1].date)}</span>
+      <div className="stats-axis">
+        <span>{day(days[0].date)}</span>
+        <span>{max > 1 ? `midline ${max / 2} · max ${max}/day` : max === 1 ? "max 1/day" : "no additions"}</span>
+        <span>Today</span>
       </div>
-    </div>
+    </section>
   );
 }

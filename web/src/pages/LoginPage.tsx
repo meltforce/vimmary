@@ -1,8 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import PageHeader from "../components/PageHeader.tsx";
+import { CheckIcon, WarningIcon } from "../components/icons.tsx";
+import { Skel } from "../components/LoadingSkeleton.tsx";
+import { InlineError } from "../components/states.tsx";
 import { ApiError, fetchLoginMethods, fetchSession, login } from "../api.ts";
+import "./login.css";
 
 /** The `error` codes pkg/auth puts on the redirect back to this page. */
 const ERRORS: Record<string, string> = {
@@ -22,8 +25,8 @@ function safeNext(next: string | null): string {
 }
 
 /**
- * The login page renders outside Layout: the nav would fetch the inbox count,
- * which answers 401 without a session.
+ * The login page renders outside Layout: the header's nav would fetch the inbox
+ * count, which answers 401 without a session. Only the wordmark is drawn.
  */
 export default function LoginPage() {
   const [params] = useSearchParams();
@@ -44,68 +47,76 @@ export default function LoginPage() {
     if (autoStart) window.location.replace(`${autoStart}?next=${encodeURIComponent(next)}`);
   }, [autoStart, next]);
 
+  const errorText = errorCode ? (ERRORS[errorCode] ?? `Signing in failed (${errorCode}).`) : "";
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <nav className="nav">
-        <a href="/" className="nav-brand">
+    <div className="shell">
+      <header className="header">
+        <a href="/" className="wordmark">
           vimmary
         </a>
-      </nav>
-      <main className="flex-1 flex flex-col">
-        <PageHeader kicker="vimmary" title="Sign in" />
-        <div className="page-x" style={{ width: "100%", paddingBottom: 40 }}>
-          <div className="card" style={{ maxWidth: 440, padding: "24px 28px" }}>
-            {errorCode ? (
-              <p className="field-error" role="alert" style={{ margin: "0 0 18px", fontSize: 13 }}>
-                {ERRORS[errorCode] ?? `Signing in failed (${errorCode}).`}
+      </header>
+      <main className="login">
+        <div className="login-col">
+          <div className="label">{window.location.host}</div>
+          <h1>Sign in</h1>
+
+          {errorText ? (
+            <div role="alert" className="login-note is-error">
+              <WarningIcon size={16} />
+              <p>
+                <strong>Sign-in failed.</strong> {errorText}
               </p>
-            ) : null}
-            {signedOut && !errorCode ? (
-              <p className="field-hint" style={{ margin: "0 0 18px", fontSize: 13 }}>
-                You are signed out.
-              </p>
-            ) : null}
-            {session.data ? (
-              <SignedIn login={session.data.login} next={next} />
-            ) : methods.isPending || session.isPending || autoStart ? (
-              <p className="field-hint">Loading…</p>
-            ) : methods.error ? (
-              <p className="field-error">{(methods.error as Error).message}</p>
-            ) : methods.data === null ? (
-              <NotConfigured />
-            ) : (
-              <Methods methods={methods.data} next={next} />
-            )}
-          </div>
+            </div>
+          ) : null}
+          {signedOut && !errorCode ? (
+            <div role="status" className="login-note">
+              <CheckIcon size={16} />
+              <p>You are signed out.</p>
+            </div>
+          ) : null}
+
+          {session.data ? (
+            <Handover text={<>Signed in as <strong>{session.data.login}</strong>.</>} href={next} action="Continue" />
+          ) : autoStart && only ? (
+            <div aria-busy="true" className="login-wait">
+              <span className="login-wait-bar" aria-hidden>
+                <span />
+              </span>
+              <span>Taking you to {only.display_name}…</span>
+            </div>
+          ) : methods.isPending || session.isPending ? (
+            <div aria-busy="true" aria-label="Loading sign-in methods" className="login-loading">
+              <Skel w="100%" h={48} />
+            </div>
+          ) : methods.error ? (
+            <div style={{ marginTop: 12 }}>
+              <InlineError error={methods.error} onRetry={() => methods.refetch()} />
+            </div>
+          ) : methods.data === null ? (
+            <Handover
+              text="This instance has no login. It identifies you through Tailscale."
+              href="/"
+              action="Open vimmary"
+            />
+          ) : (
+            <Methods methods={methods.data} next={next} />
+          )}
         </div>
       </main>
     </div>
   );
 }
 
-function SignedIn({ login, next }: { login: string; next: string }) {
+/** A sentence and the one way on: already signed in, or nothing to sign in to. */
+function Handover({ text, href, action }: { text: ReactNode; href: string; action: string }) {
   return (
-    <>
-      <p style={{ fontSize: 14, margin: "0 0 16px" }}>
-        Signed in as <strong>{login}</strong>.
-      </p>
-      <a className="btn btn-primary" href={next}>
-        Continue
+    <div className="login-handover">
+      <p>{text}</p>
+      <a className="btn btn-primary" href={href}>
+        {action}
       </a>
-    </>
-  );
-}
-
-function NotConfigured() {
-  return (
-    <>
-      <p style={{ fontSize: 14, margin: "0 0 16px" }}>
-        This instance has no login. It identifies you through Tailscale.
-      </p>
-      <a className="btn btn-primary" href="/">
-        Open vimmary
-      </a>
-    </>
+    </div>
   );
 }
 
@@ -113,19 +124,28 @@ function Methods({ methods, next }: { methods: Awaited<ReturnType<typeof fetchLo
   const oidc = methods.filter((m) => m.type === "oidc");
   const password = methods.some((m) => m.type === "password");
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+    <>
       {oidc.map((m) => (
-        <a
-          key={m.start_url}
-          className="btn btn-primary btn-block btn-center"
-          href={`${m.start_url}?next=${encodeURIComponent(next)}`}
-        >
+        <a key={m.start_url} className="btn btn-primary login-oidc" href={`${m.start_url}?next=${encodeURIComponent(next)}`}>
+          <svg
+            width={16}
+            height={16}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M10 17l5-5-5-5M15 12H3M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5" />
+          </svg>
           Sign in with {m.display_name}
         </a>
       ))}
-      {oidc.length > 0 && password ? <div className="hr" aria-hidden="true" /> : null}
+      {oidc.length > 0 && password ? <div className="login-or">or with a password</div> : null}
       {password ? <PasswordForm next={next} primary={oidc.length === 0} /> : null}
-    </div>
+    </>
   );
 }
 
@@ -159,8 +179,8 @@ function PasswordForm({ next, primary }: { next: string; primary: boolean }) {
   };
 
   return (
-    <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div className="field">
+    <form onSubmit={submit} className={primary ? "login-form is-first" : "login-form"}>
+      <div className="login-field">
         <label htmlFor="login-username">Username</label>
         <input
           id="login-username"
@@ -174,7 +194,7 @@ function PasswordForm({ next, primary }: { next: string; primary: boolean }) {
           autoFocus
         />
       </div>
-      <div className="field">
+      <div className="login-field">
         <label htmlFor="login-password">Password</label>
         <input
           id="login-password"
@@ -182,18 +202,38 @@ function PasswordForm({ next, primary }: { next: string; primary: boolean }) {
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "login-error" : undefined}
           required
         />
         {error ? (
-          <p className="field-error" role="alert">
+          <p id="login-error" className="login-error" role="alert">
+            <svg
+              width={14}
+              height={14}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 8v5M12 16v.5" />
+            </svg>
             {error}
           </p>
         ) : null}
       </div>
+      {/* The one way in is the ink button; beside a provider button it is the
+          second choice and drawn as one. */}
       <button
         type="submit"
-        className={`btn ${primary ? "btn-primary" : "btn-secondary"} btn-block btn-center`}
+        className={primary ? "btn btn-primary login-submit" : "btn login-submit"}
         disabled={busy || !username || !password}
       >
         {busy ? "Signing in…" : "Sign in"}

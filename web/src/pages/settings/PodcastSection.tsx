@@ -1,3 +1,4 @@
+import { WarningIcon } from "../../components/icons.tsx";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -70,8 +71,8 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
     | undefined;
 
   return (
-    <div className="set-row" style={{ alignItems: "flex-start" }}>
-      <div className="kick" style={{ paddingTop: 4 }}>
+    <div className="sfeed">
+      <div className="sfeed-switch">
         <Switch
           checked={feed.subscribed}
           disabled={subscribe.isPending}
@@ -80,9 +81,9 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
         />
       </div>
 
-      <div className="val">
-        <div style={{ fontSize: 14, fontWeight: 500 }}>{feed.title}</div>
-        <div style={{ font: "400 11.5px var(--font-body)", color: "var(--color-neutral-600)", marginTop: 3 }}>
+      <div className="sfeed-body">
+        <div className="sfeed-title">{feed.title}</div>
+        <div className="sfeed-meta">
           {feed.completed_count} of {feed.episode_count} transcribed in cast2md ·{" "}
           {feed.summarized_count} summarized here
           {feed.subscribed ? ` · ${formatPolled(feed.last_polled_at)}` : ""}
@@ -91,34 +92,37 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
         {/* The first poll runs when the feed is switched on, so this only
             appears when that attempt failed and the poller has to retry. */}
         {feed.subscribed && !feed.initialized ? (
-          <div style={{ font: "400 11.5px var(--font-body)", color: "var(--color-neutral-600)", marginTop: 4 }}>
-            The first poll has not completed. The poller retries within a poll interval.
-          </div>
+          <p className="sfeed-note">The first poll has not completed. The poller retries within a poll interval.</p>
         ) : null}
         {feed.last_error ? (
-          <div style={{ font: "400 11.5px var(--font-body)", color: "var(--color-accent-700)", marginTop: 4 }}>
+          <p className="sfeed-note is-error">
+            <WarningIcon size={13} />
             {feed.last_error}
-          </div>
+          </p>
         ) : null}
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <div className="sfeed-controls">
+          <label>
+            <span>Depth</span>
           <select
             className="select"
             style={{ width: "auto" }}
             value={feed.detail_level}
             disabled={subscribe.isPending}
-            aria-label="Detail level for this feed"
             onChange={(e) => subscribe.mutate({ enabled: feed.subscribed, level: e.target.value })}
           >
-            <option value="medium">medium</option>
-            <option value="deep">deep</option>
+            <option value="short">Short</option>
+            <option value="medium">Medium</option>
+            <option value="deep">Long</option>
           </select>
+          </label>
+          <label>
+            <span title="How many recent episodes are summarized when this feed is switched on">On subscribe</span>
           <select
             className="select"
             style={{ width: "auto" }}
             value={feed.initial_backfill}
             disabled={subscribe.isPending}
-            aria-label="How many recent episodes are summarized when this feed is switched on"
             onChange={(e) =>
               subscribe.mutate({
                 enabled: feed.subscribed,
@@ -127,25 +131,29 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
               })
             }
           >
-            <option value={0}>on subscribe: none</option>
+            <option value={0}>none</option>
             {[1, 3, 5, 10, 25].map((n) => (
-              <option key={n} value={n}>on subscribe: last {n}</option>
+              <option key={n} value={n}>last {n}</option>
             ))}
           </select>
+          </label>
+          <span className="sfeed-sep" aria-hidden />
+          <label>
+            <span>Backfill size</span>
           <select
             className="select"
             style={{ width: "auto" }}
             value={backfillLimit}
-            aria-label="Backfill size"
             onChange={(e) => setBackfillLimit(parseInt(e.target.value, 10))}
           >
             {[5, 10, 25, 50].map((n) => (
               <option key={n} value={n}>last {n}</option>
             ))}
           </select>
+          </label>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn"
             disabled={backfill.isPending || busy}
             title="Summarize the newest completed episodes without moving the watermark"
             onClick={() => backfill.mutate()}
@@ -154,19 +162,19 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn"
             disabled={busy || feed.completed_count === 0}
             onClick={() => setConfirm("summarize")}
           >
-            Summarize all ({feed.completed_count})
+            Summarize all <span className="mono">{feed.completed_count}</span>
           </button>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn"
             disabled={busy || feed.transcribable_count === 0}
             onClick={() => setConfirm("transcribe")}
           >
-            Transcribe all ({feed.transcribable_count})
+            Transcribe all <span className="mono">{feed.transcribable_count}</span>
           </button>
         </div>
 
@@ -207,7 +215,7 @@ function PodcastFeedRow({ feed }: { feed: PodcastFeed }) {
 
 export default function PodcastSection() {
   const enabled = usePodcastsEnabled();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["podcast-feeds"],
     queryFn: listPodcastFeeds,
     // Only ask when the server says it has cast2md; a 503 is not worth retrying
@@ -222,19 +230,24 @@ export default function PodcastSection() {
 
   return (
     <Section
+      id="podcasts"
       title="Podcasts"
       subtitle="Which shows get summarized as cast2md finishes transcribing them. Switching a feed on summarizes its most recent episodes right away and takes the newest of them as the watermark, so the batch is never fetched twice."
     >
       {isLoading ? <SectionLoading /> : null}
-      {error ? <SectionError error={error as Error} /> : null}
+      {error ? <SectionError error={error as Error} onRetry={() => refetch()} /> : null}
       {data && data.feeds.length === 0 ? (
-        <p style={{ padding: "15px 0", fontSize: 13.5, color: "var(--color-neutral-700)" }}>
-          cast2md has no feeds yet.
-        </p>
+        <p className="sfeed-empty">cast2md has no feeds yet.</p>
       ) : null}
       {data?.feeds.map((feed) => (
         <PodcastFeedRow key={feed.feed_id} feed={feed} />
       ))}
+      {data && data.feeds.length > 0 ? (
+        <p className="field-hint" style={{ marginTop: 12 }}>
+          Summarize all and Transcribe all ask for confirmation first. Episodes transcribed for an unsubscribed feed
+          arrive once it is switched on.
+        </p>
+      ) : null}
     </Section>
   );
 }

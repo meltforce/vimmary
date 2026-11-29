@@ -11,7 +11,27 @@ import {
 import type { ContentSource, ModelInfo, ModelsResponse } from "../../api.ts";
 import { usePodcastsEnabled } from "../../features.ts";
 import ConfirmDialog from "../../components/ConfirmDialog.tsx";
+import { Skel } from "../../components/LoadingSkeleton.tsx";
 import { Row, Section, SectionError, SectionLoading } from "./primitives.tsx";
+
+function EditedGlyph() {
+  return (
+    <svg
+      width={13}
+      height={13}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M4 20h4L19 9l-4-4L4 16v4z" />
+      <path d="M13.5 6.5l4 4" />
+    </svg>
+  );
+}
 
 /** One button, one LLM call: merge near-duplicate topic tags library-wide. */
 function TopicMaintenance() {
@@ -30,22 +50,15 @@ function TopicMaintenance() {
 
   return (
     <>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={consolidate.isPending}
-          onClick={() => setConfirm(true)}
-        >
-          {consolidate.isPending ? "Consolidating…" : "Consolidate topics"}
-        </button>
-        <span style={{ font: "400 12px/1.5 var(--font-body)", color: "var(--color-neutral-600)" }}>
-          Merges singular/plural pairs, spelling variants and one-off tags into the tags already
-          in use. New summaries are steered toward the existing set on their own.
-        </span>
-      </div>
+      <button type="button" className="btn" disabled={consolidate.isPending} onClick={() => setConfirm(true)}>
+        {consolidate.isPending ? "Consolidating…" : "Consolidate topics"}
+      </button>
+      <p className="field-hint">
+        Merges singular/plural pairs, spelling variants and one-off tags into the tags already in use. New summaries
+        are steered toward the existing set on their own. Asks for confirmation; costs one model call.
+      </p>
       {consolidate.isSuccess ? (
-        <p className="field-hint">
+        <p className="srow-result" role="status">
           {consolidate.data.merged === 0
             ? `Nothing to merge — ${consolidate.data.before} tags stand.`
             : `${consolidate.data.before} → ${consolidate.data.after} tags · ${consolidate.data.merged} merged · ${consolidate.data.updated_videos} videos updated.`}
@@ -99,10 +112,10 @@ function ModelSelector() {
   const hasChanges = displaySelected !== currentKey;
 
   if (isLoading) {
-    return <span style={{ fontSize: 13, color: "var(--color-neutral-600)" }}>Loading models…</span>;
+    return <Skel w={220} h={14} />;
   }
   if (!data?.models?.length) {
-    return <span style={{ fontSize: 13, color: "var(--color-neutral-600)" }}>No models available.</span>;
+    return <span className="srow-absent">No models available.</span>;
   }
 
   const byProvider = new Map<string, ModelInfo[]>();
@@ -118,12 +131,12 @@ function ModelSelector() {
 
   return (
     <>
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <div className="srow-controls">
         <select
           value={displaySelected}
           onChange={(e) => setSelected(e.target.value)}
           className="select"
-          style={{ flex: 1, minWidth: 220 }}
+          style={{ flex: "1 1 220px", maxWidth: 360 }}
           aria-label="Summary model"
         >
           <option value="">Provider default</option>
@@ -139,7 +152,7 @@ function ModelSelector() {
         </select>
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn"
           disabled={!hasChanges || save.isPending}
           onClick={() => save.mutate(displaySelected)}
         >
@@ -155,18 +168,22 @@ function PromptEditor({
   source,
   level,
   label,
+  adds,
   currentPrompt,
   defaultPrompt,
 }: {
   source: ContentSource;
   level: string;
   label: string;
+  /** What this depth adds to the one before it. */
+  adds: string;
   currentPrompt: string;
   defaultPrompt: string;
 }) {
   const queryClient = useQueryClient();
   const [value, setValue] = useState(currentPrompt);
   const [open, setOpen] = useState(false);
+  const fieldId = `prompt-${level}`;
   const isCustom = currentPrompt !== defaultPrompt;
 
   const save = useMutation({
@@ -185,29 +202,43 @@ function PromptEditor({
   const hasChanges = value !== currentPrompt;
 
   return (
-    <Row label={label}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span style={{ fontSize: 14, flex: 1 }}>
-          {isCustom ? "Edited" : "Default"}
-        </span>
-        <button type="button" className="btn btn-secondary" onClick={() => setOpen(!open)}>
-          {open ? "Close" : "Edit"}
-        </button>
-      </div>
+    <Row
+      label={label}
+      top={open}
+      value={
+        <>
+          {isCustom ? (
+            <span className="sprompt-edited">
+              <EditedGlyph />
+              Edited
+            </span>
+          ) : (
+            "Default"
+          )}{" "}
+          <span className="srow-meta">· {adds}</span>
+        </>
+      }
+    >
+      <button type="button" className="btn" aria-expanded={open} aria-controls={fieldId} onClick={() => setOpen(!open)}>
+        {open ? "Close" : "Edit"}
+      </button>
 
       {open ? (
-        <div style={{ marginTop: 10 }}>
+        <div className="sprompt">
+          <label htmlFor={fieldId} className="sr-only">
+            {label}
+          </label>
           <textarea
+            id={fieldId}
             className="textarea"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             rows={14}
-            style={{ fontFamily: "var(--font-mono)", fontSize: 12.5 }}
           />
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <div className="srow-controls">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn"
               disabled={!hasChanges || save.isPending}
               onClick={() => save.mutate(value)}
             >
@@ -216,7 +247,7 @@ function PromptEditor({
             {isCustom ? (
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn"
                 disabled={reset.isPending}
                 onClick={() => reset.mutate()}
               >
@@ -241,7 +272,7 @@ export default function SummariesSection() {
   const [promptSource, setPromptSource] = useState<ContentSource>("youtube");
   const podcastsEnabled = usePodcastsEnabled();
 
-  const { data: prompts, isLoading, error } = useQuery({
+  const { data: prompts, isLoading, error, refetch } = useQuery({
     queryKey: ["settings", "prompts", promptSource],
     queryFn: () => fetchSummaryPrompts(promptSource),
   });
@@ -251,48 +282,58 @@ export default function SummariesSection() {
   // stored once per video and reused by every user, so these two settings are
   // service-wide and the last change wins for everybody.
   const subtitle =
-    "Which model writes the summary, and what it is asked for. Both apply to everyone — a summary is stored once per video and shared. A change applies to the next summary, not to the ones already stored.";
+    "Which model writes the summary, and what it is asked for at each depth. Both apply to everyone: a summary is stored once per video and depth, and shared. A change applies to the next summary written; depths already stored stay as they are until someone resummarizes them.";
 
   return (
-    <Section title="Summaries" subtitle={subtitle}>
+    <Section id="summaries" title="Summaries" scope="everyone" subtitle={subtitle}>
       {providers && providers.providers.length > 0 ? (
         <Row label="Model">
           <ModelSelector />
         </Row>
       ) : null}
 
-      <Row label="Topics">
+      <Row label="Topics" top>
         <TopicMaintenance />
       </Row>
 
       {podcastsEnabled ? (
-        <Row label="Prompts for">
-          <span className="seg">
+        <Row label={<span id="l-prompt-source">Prompts for</span>}>
+          <div role="group" aria-labelledby="l-prompt-source" className="seg">
             {(["youtube", "podcast"] as ContentSource[]).map((src) => (
-              <label key={src} className="seg-opt">
-                <input
-                  type="radio"
-                  name="prompt-source"
-                  checked={promptSource === src}
-                  onChange={() => setPromptSource(src)}
-                />
+              <button
+                key={src}
+                type="button"
+                aria-pressed={promptSource === src}
+                onClick={() => setPromptSource(src)}
+              >
                 {src === "youtube" ? "Videos" : "Podcasts"}
-              </label>
+              </button>
             ))}
-          </span>
+          </div>
         </Row>
       ) : null}
 
       {isLoading ? <SectionLoading /> : null}
-      {error ? <SectionError error={error as Error} /> : null}
+      {error ? <SectionError error={error as Error} onRetry={() => refetch()} /> : null}
 
       {prompts ? (
         <>
+          {/* user_prompts admits medium and deep only, so the short depth
+              always runs on the built-in prompt and has nothing to edit. */}
+          <Row
+            label="Short prompt"
+            value={
+              <>
+                Built-in <span className="srow-meta">· in short + key points · not editable</span>
+              </>
+            }
+          />
           <PromptEditor
             key={`${promptSource}-medium`}
             source={promptSource}
             level="medium"
             label="Medium prompt"
+            adds="adds chapters"
             currentPrompt={prompts.medium}
             defaultPrompt={prompts.default_medium}
           />
@@ -300,7 +341,8 @@ export default function SummariesSection() {
             key={`${promptSource}-deep`}
             source={promptSource}
             level="deep"
-            label="Deep prompt"
+            label="Long prompt"
+            adds="adds paragraphs per chapter"
             currentPrompt={prompts.deep}
             defaultPrompt={prompts.default_deep}
           />

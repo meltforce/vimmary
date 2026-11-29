@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createToken, listTokens, revokeToken, type AccessToken, type TokenScope } from "../../api.ts";
 import { shortDate } from "../../display.ts";
-import { Checkbox, CopyButton, MONO, Row, Section, SectionError, SectionLoading } from "./primitives.tsx";
+import { WarningIcon } from "../../components/icons.tsx";
+import { Checkbox, CopyButton, Row, Section, SectionError, SectionLoading } from "./primitives.tsx";
 
 const SUBTITLE =
   "Tokens let programs act as you without a browser: mcp for MCP clients at /mcp, api for the REST API. " +
@@ -23,8 +24,8 @@ function isZero(iso: string): boolean {
 function describe(t: AccessToken): string {
   const parts = [`Created ${shortDate(t.created_at)}`];
   parts.push(isZero(t.last_used_at) ? "never used" : `last used ${shortDate(t.last_used_at)}`);
-  if (t.expired) parts.push(`expired ${shortDate(t.expires_at)}`);
-  else parts.push(isZero(t.expires_at) ? "no expiry" : `expires ${shortDate(t.expires_at)}`);
+  // An expired token says so with an icon after this line, not in it.
+  if (!t.expired) parts.push(isZero(t.expires_at) ? "no expiry" : `expires ${shortDate(t.expires_at)}`);
   return parts.join(" · ");
 }
 
@@ -45,42 +46,48 @@ export default function TokensSection() {
 
   if (tokens.error) {
     return (
-      <Section title="Access tokens" subtitle={SUBTITLE}>
-        <SectionError error={tokens.error as Error} />
+      <Section id="tokens" title="Access tokens" subtitle={SUBTITLE}>
+        <SectionError error={tokens.error as Error} onRetry={() => tokens.refetch()} />
       </Section>
     );
   }
   if (!tokens.data) {
     return (
-      <Section title="Access tokens" subtitle={SUBTITLE}>
+      <Section id="tokens" title="Access tokens" subtitle={SUBTITLE}>
         <SectionLoading />
       </Section>
     );
   }
 
   return (
-    <Section title="Access tokens" subtitle={SUBTITLE}>
+    <Section id="tokens" title="Access tokens" subtitle={SUBTITLE}>
       {tokens.data.tokens.length === 0 ? (
-        <Row label="Tokens" value={<span style={{ color: "var(--color-neutral-600)" }}>None</span>} />
+        <Row label="Tokens" value={<span className="srow-absent">None</span>} />
       ) : (
         tokens.data.tokens.map((t) => (
           <Row key={t.id} label={t.name}>
-            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-              {t.scopes.map((s) => (
-                <span key={s} className="tag tag-neutral">{s}</span>
-              ))}
-              <span style={{ fontSize: 13, color: t.expired ? "var(--color-accent-700)" : "var(--color-text-2)" }}>
+            <>
+              <span className="srow-meta srow-text">
+                {t.scopes.map((s) => (
+                  <span key={s} className="tag tag-neutral" style={{ marginRight: 6 }}>{s}</span>
+                ))}
                 {describe(t)}
+                {t.expired ? (
+                  <span className="srow-expired">
+                    <WarningIcon size={13} />
+                    expired {shortDate(t.expires_at)}
+                  </span>
+                ) : null}
               </span>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn"
                 disabled={revoke.isPending}
                 onClick={() => revoke.mutate(t.id)}
               >
                 Revoke
               </button>
-            </div>
+            </>
           </Row>
         ))
       )}
@@ -112,8 +119,8 @@ function NewToken({ onCreated, revoked }: { onCreated: () => void; revoked: numb
 
   return (
     <form onSubmit={submit}>
-      <Row label="New token">
-        <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+      <Row label="New token" top>
+        <div className="srow-controls">
           <input
             className="input"
             placeholder="Name, e.g. laptop MCP"
@@ -121,7 +128,7 @@ function NewToken({ onCreated, revoked }: { onCreated: () => void; revoked: numb
             maxLength={128}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            style={{ maxWidth: 240 }}
+            style={{ flex: "1 1 200px", maxWidth: 260 }}
           />
           {(["mcp", "api"] as TokenScope[]).map((s) => (
             <label key={s} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13 }}>
@@ -142,7 +149,7 @@ function NewToken({ onCreated, revoked }: { onCreated: () => void; revoked: numb
           </select>
           <button
             type="submit"
-            className="btn btn-primary"
+            className="btn"
             disabled={create.isPending || !name.trim() || scopes.length === 0}
           >
             {create.isPending ? "Creating…" : "Create token"}
@@ -151,15 +158,21 @@ function NewToken({ onCreated, revoked }: { onCreated: () => void; revoked: numb
         {create.error ? <p className="field-error">{(create.error as Error).message}</p> : null}
       </Row>
       {create.data && !revoked.includes(create.data.id) ? (
-        <Row label="Copy it now">
-          <div style={{ display: "flex", gap: 10, alignItems: "center", minWidth: 0 }}>
-            <code style={{ ...MONO, minWidth: 0 }} data-testid="new-token">{create.data.token}</code>
+        <div role="status" className="token-once">
+          <div className="token-once-head">
+            <div className="label">Copy it now · shown once</div>
+            <span className="srow-meta">
+              {create.data.name} · {create.data.scopes.join(", ")}
+            </span>
+          </div>
+          <div className="token-once-value">
+            <code data-testid="new-token">{create.data.token}</code>
             <CopyButton text={create.data.token} />
           </div>
           <p className="field-hint">
             “{create.data.name}” is shown only this once. Send it as <span className="mono">Authorization: Bearer …</span>
           </p>
-        </Row>
+        </div>
       ) : null}
     </form>
   );
