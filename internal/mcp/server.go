@@ -133,7 +133,7 @@ var toolListRecent = mcp.NewTool("list_recent",
 )
 
 var toolStats = mcp.NewTool("stats",
-	mcp.WithDescription("Get statistics about the user's library: total count, breakdown by source, top channels and shows, top topics, and daily activity. Use for 'how many videos do I have', 'what channels do I watch most', 'my top topics'."),
+	mcp.WithDescription("Get statistics about the user's library: total count, breakdown by source, top channels and shows, top topics, daily activity, and the input and output tokens the stored summaries cost. Use for 'how many videos do I have', 'what channels do I watch most', 'my top topics'."),
 	mcp.WithString("source",
 		mcp.Description("Restrict the counts to 'youtube' or 'podcast'. Default: both."),
 	),
