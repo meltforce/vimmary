@@ -180,17 +180,6 @@
 .cmdline .input { flex: 1; }
 .cmdline .btn { flex: none; }
 
-.search { position: relative; display: flex; }
-.search .input { padding-left: 42px; }
-.search > svg {
-  position: absolute;
-  left: 17px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--color-text-2);
-  pointer-events: none;
-}
-
 /* ── Toggles ─────────────────────────────────────────────────────────────── */
 
 /* Round now, not square: in a pill-and-card system the square control was the
@@ -274,15 +263,6 @@
   font-weight: 600;
 }
 
-/* Topic chips are outlined — a second, quieter class of filter. */
-.chip-topic {
-  background: transparent;
-  border: 1px solid var(--color-divider);
-  color: var(--color-text-2);
-  padding: 6px 13px;
-}
-.chip-topic[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
-
 .filters {
   display: flex;
   align-items: center;
@@ -337,6 +317,29 @@
 
 .dot { width: 6px; height: 6px; display: inline-block; border-radius: var(--radius-pill); background: currentColor; }
 
+/* ── Table ───────────────────────────────────────────────────────────────── */
+
+/* Tables live inside cards now, so they lose their own frame. */
+.table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.table th {
+  font: 600 10.5px/1 var(--font-body);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--color-text-2);
+  text-align: left;
+  padding: 0 12px 12px 0;
+}
+.table td { padding: 12px 12px 12px 0; border-top: 1px solid var(--color-divider); }
+.table th:last-child, .table td:last-child { padding-right: 0; }
+.table tbody tr:hover { background: transparent; }
+.table td.right, .table th.right { text-align: right; }
+
+/* Progress bars in a stats table. Rounded track, ink fill, accent for failure
+   only. */
+.bar { display: block; height: 7px; border-radius: var(--radius-pill); background: var(--color-well); max-width: 320px; }
+.bar > span { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--color-text); }
+.bar.is-accent > span { background: var(--color-accent); }
+
 /* ── Feed ────────────────────────────────────────────────────────────────── */
 
 .feed-page {
@@ -345,45 +348,6 @@
   width: 100%;
 }
 
-.feed { display: flex; flex-direction: column; gap: 14px; padding: 0 var(--page-x) var(--space-8); }
-
-/* Day band: a kicker and a hairline, no filled strip. */
-.feed-band {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 14px 0 2px;
-  font: 600 11px/1 var(--font-body);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-text-2);
-}
-.feed-band::after { content: ""; flex: 1; height: 1px; background: var(--color-divider); }
-.feed-band:first-child { padding-top: 6px; }
-
-.feed-item {
-  display: grid;
-  grid-template-columns: 208px 1fr auto;
-  gap: 18px;
-  align-items: center;
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 14px;
-  color: inherit;
-}
-.feed-item:hover { text-decoration: none; }
-.feed-item:hover .feed-title { color: var(--color-accent); }
-.feed[data-variant="podcast"] .feed-item { grid-template-columns: 118px 1fr auto; }
-
-/* The lead card promotes the newest row: bigger artwork, three excerpt lines,
-   topic chips. */
-.feed-lead { grid-template-columns: 392px 1fr; padding: 18px; gap: 22px; align-items: stretch; }
-.feed[data-variant="podcast"] .feed-lead { grid-template-columns: 248px 1fr; }
-.feed-lead .feed-body { display: flex; flex-direction: column; }
-
-.feed-body { min-width: 0; }
-
 .feed-art {
   position: relative;
   border-radius: var(--radius-md);
@@ -391,54 +355,12 @@
   background: var(--color-well);
 }
 .feed-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.feed-art.is-wide { aspect-ratio: 16 / 9; }
 .feed-art.is-square { aspect-ratio: 1; }
 .feed-art.is-empty {
   display: grid;
   place-items: center;
   background: repeating-linear-gradient(135deg, var(--color-neutral-200) 0 9px, var(--color-neutral-300) 9px 18px);
 }
-
-.dur {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  background: rgba(36, 31, 26, 0.82);
-  color: #f2ece4;
-  border-radius: 7px;
-  padding: 2px 6px;
-  font: 500 11px/1 var(--font-body);
-  font-variant-numeric: tabular-nums;
-}
-.feed-lead .dur { font-size: 11.5px; padding: 3px 7px; }
-
-.feed-title {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 19.5px;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  margin: 8px 0 0;
-}
-.feed-lead .feed-title { font-size: 27px; letter-spacing: -0.025em; line-height: 1.14; margin-top: 12px; }
-
-/* Reading text, even in a list row: the excerpt is the summary. */
-.feed-excerpt {
-  margin: 7px 0 0;
-  font-family: var(--font-reading);
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--color-text-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-wrap: pretty;
-}
-.feed-lead .feed-excerpt { font-size: 16.5px; line-height: 1.55; color: var(--color-neutral-700); -webkit-line-clamp: 3; }
-.feed-excerpt.is-error { font-family: var(--font-body); color: var(--color-accent-700); }
-
-.feed-topics { display: flex; flex-wrap: wrap; gap: 7px; margin-top: auto; padding-top: 16px; }
 
 /* The kicker line carries a channel avatar: round for a video channel,
    rounded-square for a podcast show, in every context. */
@@ -457,18 +379,65 @@
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .avatar.is-show { border-radius: 6px; }
 .avatar.is-lg { width: 34px; height: 34px; font-size: 13px; }
+.avatar.is-xl { width: 72px; height: 72px; font-size: 22px; }
+
+/* ── Settings rail and rows ──────────────────────────────────────────────── */
+
+.rail {
+  width: 216px;
+  flex: none;
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail-item {
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font: 500 13.5px/1 var(--font-body);
+  color: var(--color-neutral-800);
+  cursor: pointer;
+}
+.rail-item:hover { background: var(--color-bg); }
+.rail-item[aria-selected="true"] { background: var(--color-text); color: var(--color-bg); font-weight: 600; }
+
+.set-row {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-divider);
+}
+.set-row > .kick { padding-top: 0; }
+.set-row > .val { min-width: 0; }
 
 @media (max-width: 767px) {
-  /* The phone stacks artwork over text on the lead and on video rows; podcast
-     rows keep the cover beside the title. */
-  .feed-item { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
-  .feed[data-variant="podcast"] .feed-item { grid-template-columns: 84px 1fr; align-items: center; }
-  .feed-lead, .feed[data-variant="podcast"] .feed-lead { grid-template-columns: 1fr; }
-  .feed-lead .feed-title { font-size: 20px; }
-  .feed-lead .feed-excerpt { font-size: 15.5px; }
+  .rail { width: auto; }
+  .set-row { grid-template-columns: 1fr; gap: 9px; padding: 14px 0; }
 }
 
 /* ── Log, empty, banner, toast, dialog ───────────────────────────────────── */
+
+.log {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.log-line { display: flex; gap: 12px; }
+.log-line > time { flex: none; color: var(--color-text-2); }
+.log-line.err { color: var(--color-accent-700); }
 
 .empty {
   background: var(--color-card);
@@ -554,7 +523,44 @@
   vertical-align: baseline;
 }
 
-/* ── Footer ──────────────────────────────────────────────────────────────── */
+/* ── Figures ─────────────────────────────────────────────────────────────── */
+
+/* Stats and library figures are cards, not a ruled strip. */
+.hero {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  padding: 0 var(--page-x) var(--space-4);
+  max-width: var(--reading-w);
+  margin-inline: auto;
+}
+.hero > div {
+  background: var(--color-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 20px 22px;
+}
+.hero > div.is-ink { background: var(--color-ink-surface); color: var(--color-on-ink); box-shadow: none; }
+.hero > div.is-ink .kick { color: var(--color-amber); }
+.hero .value {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 42px;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  margin-top: 12px;
+}
+.hero .unit { font: 500 14px var(--font-body); letter-spacing: normal; color: var(--color-text-2); margin-left: 8px; }
+.hero > div.is-ink .unit { color: var(--color-on-ink-2); }
+
+@media (max-width: 767px) {
+  .hero { grid-template-columns: 1fr 1fr; }
+  .hero .value { font-size: 30px; }
+}
+
+.axis { font: 600 10.5px var(--font-body); letter-spacing: 0.13em; text-transform: uppercase; fill: var(--color-text-2); color: var(--color-text-2); }
+.legend { display: flex; gap: 18px; align-items: center; font: 400 12.5px var(--font-body); color: var(--color-text-2); }
 
 .footer {
   display: flex;
@@ -570,205 +576,45 @@
 
 /* ── Rules that lived in index.css ───────────────────────────────────────── */
 
+/* ── Channels and shows ──────────────────────────────────────────────────── */
 
-/* The library's channel strip: below 1280px this replaces the rail. */
-.channel-strip {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 0;
-}
-.channel-strip::-webkit-scrollbar { display: none; }
+/* Two shelves of cards. Round avatar = video channel, rounded-square cover =
+   podcast show; the shape is the media-type marker everywhere in the app. */
+.shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); }
 
-.channel-tile {
-  width: 62px;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.channel-art {
-  width: 50px;
-  height: 50px;
-  border-radius: var(--radius-pill);
-  object-fit: cover;
-  background: var(--color-neutral-200);
-}
-.channel-strip[data-variant="podcast"] .channel-art { border-radius: var(--radius-md); }
-.channel-art-initial { display: grid; place-items: center; font: 600 15px/1 var(--font-body); color: var(--color-neutral-600); }
-.channel-name {
-  font: 500 10.5px/1.2 var(--font-body);
-  color: var(--color-text-2);
-  max-width: 62px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.channel-count { display: none; }        /* the count lives in the rail, not under the tile */
-.channel-tile:hover .channel-name { color: var(--color-text); }
-.channel-tile[aria-pressed="true"] .channel-art { box-shadow: 0 0 0 2px var(--color-text); }
-.channel-tile[aria-pressed="true"] .channel-name { color: var(--color-text); font-weight: 600; }
-
-/* The rail: a card in the left column, from 1280px up. */
-.channel-rail { display: none; }
-
-@media (min-width: 1280px) {
-  .channel-rail {
-    display: block;
-    width: 244px;
-    flex: none;
-    background: var(--color-card);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
-    padding: 16px 14px;
-  }
-  .channel-strip { display: none; }
-}
-
-.channel-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  border: 0;
-  background: transparent;
-  border-radius: var(--radius-md);
-  padding: 7px 8px;
-  cursor: pointer;
-  text-align: left;
-}
-.channel-row:hover { background: var(--color-bg); }
-.channel-row[aria-pressed="true"] { background: var(--color-bg); }
-.channel-row[aria-pressed="true"] .channel-row-name { font-weight: 600; color: var(--color-text); }
-
-.channel-row-art {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  object-fit: cover;
-  background: var(--color-neutral-200);
-  color: var(--color-neutral-600);
-  font: 600 12px/1 var(--font-body);
-}
-.channel-rail[data-variant="podcast"] .channel-row-art { border-radius: var(--radius-sm); }
-
-.channel-row-name {
-  font: 500 13.5px/1 var(--font-body);
-  color: var(--color-neutral-800);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.channel-row-count { margin-left: auto; font: 400 12px/1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--color-text-2); }
-.channel-row-others .channel-row-art { background: var(--color-bg); font-size: 11.5px; }
-
-/* ── Library dashboard head ──────────────────────────────────────────────── */
-
-/* Two figures beside the date, not the four-across strip the Modernist library
-   led with: the other two (queued, failed) are operational and moved to Stats,
-   where an operational figure belongs. */
-.page-head-figures { display: flex; gap: var(--space-3); }
-.page-head-figures > div {
-  min-width: 118px;
+.shelf-card {
   background: var(--color-card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  padding: 14px 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
 }
-.page-head-figures .value {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 30px;
-  letter-spacing: -0.035em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  margin-top: 8px;
-}
+.shelf-card .badge-new { position: absolute; top: 14px; right: 14px; }
+.shelf-card .name { font-family: var(--font-heading); font-weight: 600; font-size: 16px; letter-spacing: -0.015em; line-height: 1.25; margin-top: 14px; }
+.shelf-card .meta { font: 400 12.5px/1 var(--font-body); color: var(--color-text-2); margin-top: 6px; }
 
-/* The unit beside a figure. `.hero .unit` in the system stylesheet does not
-   reach these — the figures moved out of `.hero` into the page head — and
-   without it the podcast library read "154hours" in the display face. */
-.page-head-figures .unit {
-  font: 500 13px var(--font-body);
-  letter-spacing: normal;
-  color: var(--color-text-2);
-  margin-left: 7px;
+/* Karakeep one-shot channels and the follow affordance: dashed, not filled. */
+.shelf-card.is-fold { border: 1px dashed var(--color-neutral-400); }
+.shelf-add {
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-neutral-400);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
 }
-
-/* The one line of state under the date. */
-.dash-state {
-  padding: 0 var(--page-x) 18px;
-  font: 400 14px/1.5 var(--font-body);
-  color: var(--color-text-2);
-}
-.dash-state a { color: var(--color-accent); }
-.dash-state .alert { color: var(--color-accent); }
 
 @media (max-width: 767px) {
-  /* The figures sit under the date rather than beside it; PageHeader already
-     stacks at this width. `.page-head-actions` pushes itself right with an auto
-     margin, which on a stacked head left the two figures floated to the right
-     edge under a left-aligned title. */
-  .page-head-actions:has(.page-head-figures) { margin-left: 0; width: 100%; }
-  .page-head-figures { width: 100%; }
-  .page-head-figures > div { min-width: 0; flex: 1; padding: 12px 14px; }
-  .page-head-figures .value { font-size: 24px; }
+  .shelf { grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .shelf-card { padding: 16px; }
 }
-
-/* ── Library columns: rail beside the feed ────────────────────────────────── */
-
-/* From 1280px the library is two columns: the inbox teaser and the channel rail
-   on the left, everything else on the right. The Modernist rail was fixed in
-   the page margin; at --reading-w: 1120px that margin is 80px and no longer
-   holds a 244px card, so the rail gets a column instead of a margin.
-
-   Below 1280px both the column and the rail are gone and .channel-strip takes
-   over — which is what the system stylesheet already toggles. */
-.rail-col { display: none; }
-.library-main { min-width: 0; }
-
-@media (min-width: 1280px) {
-  .library-cols {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-6);
-    padding-left: var(--page-x);
-  }
-  .library-main { flex: 1; }
-  /* The feed and the filter bar already carry --page-x; inside the right
-     column that gutter is the column's, not theirs. */
-  .library-cols .library-main > .filters,
-  .library-cols .library-main > .feed { padding-left: 0; }
-  .rail-col {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    width: 244px;
-    flex: none;
-    position: sticky;
-    top: var(--space-4);
-  }
-  .rail-col .channel-rail { width: 100%; max-height: calc(100vh - 120px); overflow-y: auto; }
-}
-
-/* ── Lead card artwork inside the narrower library column ─────────────────── */
-
-/* .feed-lead stretches its artwork to the card's height and gives it a 16:9
-   aspect-ratio. With both in force the ratio computes the *width* from that
-   stretched height, so the artwork grows past its own grid column and eats the
-   gap to the text — measured at 414px in a 392px column. Pinning the width to
-   the column overconstrains the ratio, which is then ignored: the artwork fills
-   the column and `object-fit: cover` does the cropping, which is what it was
-   already doing on every other row. */
-.feed-lead .feed-art { width: 100%; min-width: 0; }
 
 /* ── Page head as a flex item ─────────────────────────────────────────────── */
 
@@ -782,17 +628,5 @@
    sit directly under <main> on Stats, so they take the same fix — without it
    the figure strip was indented 180px past the section cards below it. */
 .page-head,
+.hero,
 .filters { width: 100%; }
-
-/* ── Podcast lead card: the tag row ───────────────────────────────────────── */
-
-/* `FeedList` renders the podcast tag row as a direct grid child so it can drop
-   below the cover at 390px. On the lead card the grid has two columns, so that
-   put the chips under the cover with the text column empty beside them. Placing
-   the row in the second column keeps it under the text where the video lead
-   already has it; the phone rule above collapses the grid to one column, where
-   the original behaviour returns on its own. */
-@media (min-width: 768px) {
-  .feed[data-variant="podcast"] .feed-lead .feed-topics { grid-column: 2; }
-}
-

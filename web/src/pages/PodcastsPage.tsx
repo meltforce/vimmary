@@ -16,6 +16,7 @@ import { InlineError } from "../components/states.tsx";
 import { Skel } from "../components/LoadingSkeleton.tsx";
 import { CheckIcon, MicIcon, WarningIcon } from "../components/icons.tsx";
 import { DEPTHS, runtimeLabel, showLibraryLink, showPollLine } from "../subscriptions.ts";
+import { libraryPath } from "../library.ts";
 import "./podcasts.css";
 
 /**
@@ -572,7 +573,7 @@ export default function PodcastsPage() {
                 <dd>{runtime ?? <Skel w={56} h={24} />}</dd>
               </div>
             </dl>
-            <Link to="/podcasts">All episodes in the Library</Link>
+            <Link to={libraryPath({ type: "podcasts" })}>All episodes in the Library</Link>
           </div>
           <div>
             <h2 className="label">Atom feed</h2>

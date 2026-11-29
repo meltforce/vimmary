@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/mark3labs/mcp-go/mcp"
@@ -32,22 +33,24 @@ func (h *handlers) searchVideos(ctx context.Context, req mcp.CallToolRequest) (*
 		return mcp.NewToolResultError("query is required"), nil
 	}
 
-	limit := req.GetInt("limit", 0)
-	source := normalizeSource(req.GetString("source", ""), "")
+	opts := service.SearchOptions{
+		Limit:    req.GetInt("limit", 0),
+		Offset:   req.GetInt("offset", 0),
+		Source:   normalizeSource(req.GetString("source", ""), ""),
+		Passages: req.GetInt("passages", 0),
+		Where:    req.GetString("where", ""),
+		Sort:     req.GetString("sort", ""),
+		Channel:  req.GetString("channel", ""),
+	}
 
 	userID := UserIDFromContext(ctx)
-	matches, warnings, err := h.svc.Search(ctx, userID, query, limit, source)
+	result, err := h.svc.SearchDetailed(ctx, userID, query, opts)
 	if err != nil {
+		if errors.Is(err, service.ErrInvalidQuery) {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
 		h.log.Error("search failed", "error", err)
 		return mcp.NewToolResultError(fmt.Sprintf("search failed: %v", err)), nil
-	}
-
-	result := map[string]any{
-		"count":   len(matches),
-		"results": matches,
-	}
-	if len(warnings) > 0 {
-		result["warnings"] = warnings
 	}
 
 	resp, err := mcp.NewToolResultJSON(result)
@@ -163,6 +166,14 @@ func (h *handlers) listRecent(ctx context.Context, req mcp.CallToolRequest) (*mc
 		YouTubeID: req.GetString("youtube_id", ""),
 		// Same default as the REST route: videos unless asked otherwise.
 		Source: normalizeSource(req.GetString("source", ""), storage.SourceYouTube),
+	}
+	var err error
+	if filters.Read, err = service.ReadFilter(req.GetString("read", "")); err != nil {
+		return mcp.NewToolResultError(err.Error()), nil
+	}
+	if filters.AddedFrom, filters.AddedTo, err = service.ListWindow(
+		req.GetString("added", ""), req.GetString("from", ""), req.GetString("to", ""), time.Now()); err != nil {
+		return mcp.NewToolResultError(err.Error()), nil
 	}
 	limit := req.GetInt("limit", 0)
 	offset := req.GetInt("offset", 0)

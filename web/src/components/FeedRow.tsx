@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { Video } from "../api.ts";
-import { clock } from "../display.ts";
+import { clock, shortDate } from "../display.ts";
+import { languageLabel } from "../library.ts";
 import { formatLength } from "../reader.ts";
 import { dayHeading, readLine, teaserOf } from "../today.ts";
 import Thumb from "./Thumb.tsx";
@@ -33,15 +34,20 @@ export function DayLabel({ at }: { at: string }) {
  * One row of a feed, the whole of it one link: artwork, a meta line (unread
  * dot, channel, type, a podcast's length, read state), title, teaser.
  */
-export function FeedRow({ row }: { row: Video }) {
+export function FeedRow({ row, library }: { row: Video; /** The Library's denser row: it also says the date and a language other than English. */ library?: boolean }) {
   const unread = isUnread(row);
   const teaser = teaserOf(row);
   const meta = [typeLabel(row)];
   if (row.source === "podcast" && row.duration_seconds) meta.push(formatLength(row.duration_seconds));
+  if (library) {
+    meta.push(shortDate(row.created_at));
+    const lang = (row.language ?? "").toLowerCase().split("-")[0];
+    if (lang && lang !== "en" && lang !== "same") meta.push(languageLabel(lang));
+  }
   if (row.status === "completed") meta.push(unread ? "unread" : "read");
 
   return (
-    <Link to={readerPath(row)} className="feed-row">
+    <Link to={readerPath(row)} className={library ? "feed-row is-compact" : "feed-row"}>
       <Thumb
         className="feed-row-art"
         source={row.source}

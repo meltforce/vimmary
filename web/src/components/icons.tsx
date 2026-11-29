@@ -28,15 +28,6 @@ function Svg({ size = 16, className, children }: Props & { children: React.React
   );
 }
 
-export function SearchIcon(props: Props) {
-  return (
-    <Svg {...props}>
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.3-4.3" />
-    </Svg>
-  );
-}
-
 export function AlertIcon(props: Props) {
   return (
     <Svg {...props}>

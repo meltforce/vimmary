@@ -3,6 +3,7 @@ package mcp
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -47,10 +48,19 @@ func newTestHandlers(t *testing.T) (*handlers, *storage.DB) {
 
 	store := storage.NewDB(d)
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelError + 4}))
-	svc := service.New(store, nil, nil, nil, config.Cast2MDConfig{}, "", "", nil, nil,
-		config.SearchConfig{}, config.SummaryConfig{DefaultLevel: "medium"}, nil, log)
+	svc := service.New(store, nil, nil, nil, config.Cast2MDConfig{}, "", "", noEmbedder{}, nil,
+		config.SearchConfig{DefaultLimit: 10}, config.SummaryConfig{DefaultLevel: "medium"}, nil, log)
 	return &handlers{svc: svc, log: log}, store
 }
+
+// noEmbedder is an instance without an embedding key: search by meaning is
+// unavailable and keyword search answers alone.
+type noEmbedder struct{}
+
+func (noEmbedder) Embed(context.Context, string) ([]float32, error) {
+	return nil, errors.New("no embedder in tests")
+}
+func (noEmbedder) Model() string { return "none" }
 
 // rowWithMediumSummary inserts a completed row of user 1 whose medium depth
 // is stored in the structured format.

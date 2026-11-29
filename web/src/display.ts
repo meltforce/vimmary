@@ -72,14 +72,6 @@ export function shortDate(iso: string): string {
   });
 }
 
-export function longDate(d: Date): string {
-  return d.toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 export function clock(iso: string): string {
   return new Date(iso).toLocaleTimeString(undefined, {

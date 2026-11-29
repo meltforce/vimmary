@@ -26,7 +26,7 @@ const shows = () => [
   }),
 ];
 
-const PATH = "/podcasts/shows";
+const PATH = "/podcasts";
 
 test("the shows view lists subscribed and unsubscribed shows with their states", async ({ page }) => {
   await withShows(page, shows());
@@ -50,7 +50,7 @@ test("the shows view lists subscribed and unsubscribed shows with their states",
   await expect(row("Hard Fork").getByRole("button", { name: /Transcribe all/ })).toBeDisabled();
   await expect(row("Tiefenschärfe").getByRole("link", { name: "Tiefenschärfe" })).toHaveAttribute(
     "href",
-    "/podcasts?channel=Tiefensch%C3%A4rfe",
+    "/library?type=podcasts&channel=Tiefensch%C3%A4rfe",
   );
 });
 

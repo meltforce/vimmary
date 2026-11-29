@@ -1,4 +1,5 @@
 import type { ChannelSubscription } from "./api.ts";
+import { libraryPath } from "./library.ts";
 
 /**
  * What the Channels and Podcasts views say about a subscription's polling.
@@ -9,16 +10,16 @@ import type { ChannelSubscription } from "./api.ts";
 
 /** Where a followed channel's rows are in the library. */
 export function channelLibraryLink(channel: string): string {
-  return `/?channel=${encodeURIComponent(channel)}`;
+  return libraryPath({ channel });
 }
 
 /** Where a show's episodes are listed. */
 export function showLibraryLink(title: string): string {
-  return `/podcasts?channel=${encodeURIComponent(title)}`;
+  return libraryPath({ type: "podcasts", channel: title });
 }
 
-/** The shows view. It moves to /podcasts once the episode list there is gone. */
-export const SHOWS_PATH = "/podcasts/shows";
+/** The shows view. */
+export const SHOWS_PATH = "/podcasts";
 
 /** The poller's interval; the server's constant is channelPollInterval. */
 export const CHANNEL_POLL_MINUTES = 30;

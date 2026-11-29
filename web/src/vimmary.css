@@ -256,6 +256,19 @@ button:disabled { cursor: not-allowed; }
 
 .header-actions { position: relative; display: flex; align-items: center; gap: 8px; }
 
+/* On a phone the search field gives way to an icon that opens the Search
+   view, which has the field. */
+.header-iconlink {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-field);
+  color: var(--ink);
+}
+.header-iconlink:hover { color: var(--ink); background: var(--fill); }
+
 .avatar-btn {
   display: flex;
   align-items: center;
@@ -329,10 +342,8 @@ button:disabled { cursor: not-allowed; }
   .header { gap: 4px; padding: 8px 12px 8px 20px; }
   .wordmark { margin-right: auto; }
   .mainnav { display: none; }
-  /* Until the Search view exists the field takes a row of its own. */
-  .header-search { order: 5; flex: 1 0 100%; max-width: none; margin: 0 8px 4px 0; }
-  .header-search kbd { display: none; }
-  .header-search input { font-size: 16px; }
+  .header-search { display: none; }
+  .header-iconlink { display: flex; }
   .header-actions { gap: 0; }
   .header-actions .btn-add { height: 44px; padding: 0 14px; gap: 6px; margin-left: 2px; }
   .tabbar { display: flex; }
@@ -1013,6 +1024,14 @@ a.chip:hover, button.chip:hover { background: var(--line-strong); color: var(--i
   overflow: hidden;
 }
 
+/* The Library's row: the same parts, a size smaller, so a page holds more. */
+.feed-row.is-compact { grid-template-columns: 136px minmax(0, 1fr); column-gap: 18px; padding: 16px 0; }
+.feed-row.is-compact .feed-row-art { width: 136px; }
+.feed-row.is-compact .feed-row-art .thumb-dur { right: 5px; bottom: 5px; }
+.feed-row.is-compact .feed-row-text { gap: 5px; }
+.feed-row.is-compact h3 { font-size: 17px; line-height: 1.22; }
+.feed-row.is-compact .feed-row-teaser { margin-top: 5px; font-size: 15px; }
+
 .lead-item { display: flex; flex-wrap: wrap; gap: 24px 28px; color: inherit; }
 .lead-item:hover { color: inherit; }
 .lead-item:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -1032,6 +1051,9 @@ a.chip:hover, button.chip:hover { background: var(--line-strong); color: var(--i
   .feed-row-text { gap: 4px; }
   .feed-row h3 { font-size: 17px; line-height: 1.22; }
   .feed-row-teaser { grid-column: 1 / -1; margin-top: 10px; }
+  .feed-row.is-compact { grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; }
+  .feed-row.is-compact .feed-row-art { width: 112px; }
+  .feed-row.is-compact .feed-row-teaser { margin-top: 10px; }
 
   .lead-item { flex-direction: column; flex-wrap: nowrap; gap: 12px; padding-bottom: 24px; border-bottom: var(--rule); }
   .lead-item-art { flex: none; width: 100%; max-width: none; }

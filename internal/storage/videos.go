@@ -74,14 +74,16 @@ type VideoMatch struct {
 }
 
 type VideoStats struct {
-	TotalCount           int            `json:"total_count"`
-	TotalDurationSeconds int64          `json:"total_duration_seconds"`
-	ByStatus             map[string]int `json:"by_status"`
-	BySource             map[string]int `json:"by_source"`
-	ByChannel            []ChannelCount `json:"by_channel"`
-	TopTopics            []TopicCount   `json:"top_topics"`
-	DailyActivity        []DailyCount   `json:"daily_activity"`
-	SummaryTokens        TokenTotals    `json:"summary_tokens"`
+	TotalCount           int   `json:"total_count"`
+	TotalDurationSeconds int64 `json:"total_duration_seconds"`
+	// UnreadCount is the finished rows nobody opened yet.
+	UnreadCount   int            `json:"unread_count"`
+	ByStatus      map[string]int `json:"by_status"`
+	BySource      map[string]int `json:"by_source"`
+	ByChannel     []ChannelCount `json:"by_channel"`
+	TopTopics     []TopicCount   `json:"top_topics"`
+	DailyActivity []DailyCount   `json:"daily_activity"`
+	SummaryTokens TokenTotals    `json:"summary_tokens"`
 }
 
 // TokenTotals is what the summaries now stored for a user's rows cost to
@@ -726,7 +728,20 @@ type ListFilters struct {
 	// a URL finds the row it produced: the submit endpoint answers with the
 	// YouTube ID only, because the row is inserted later by the worker.
 	YouTubeID string
+	// Read is ReadUnread or ReadRead; empty lists both. Read state exists
+	// for a finished row only, so either value also leaves out rows that
+	// are still in the queue or failed.
+	Read string
+	// AddedFrom and AddedTo bound created_at: from inclusive, to exclusive.
+	AddedFrom *time.Time
+	AddedTo   *time.Time
 }
+
+// Values of ListFilters.Read.
+const (
+	ReadUnread = "unread"
+	ReadRead   = "read"
+)
 
 // listedStatuses are the statuses the list shows when no status filter is
 // given.
@@ -772,6 +787,18 @@ func (db *DB) ListRecent(ctx context.Context, userID int, filters ListFilters, l
 	if filters.Topic != "" {
 		addFilter(` AND metadata->'topics' ? $%d`, filters.Topic)
 	}
+	switch filters.Read {
+	case ReadUnread:
+		addFilter(` AND read_at IS NULL AND status = $%d`, "completed")
+	case ReadRead:
+		addFilter(` AND read_at IS NOT NULL AND status = $%d`, "completed")
+	}
+	if filters.AddedFrom != nil {
+		addFilter(` AND created_at >= $%d`, *filters.AddedFrom)
+	}
+	if filters.AddedTo != nil {
+		addFilter(` AND created_at < $%d`, *filters.AddedTo)
+	}
 
 	var total int
 	if err := db.Pool.QueryRow(ctx, countQuery, args...).Scan(&total); err != nil {
@@ -810,6 +837,17 @@ type ChannelFacet struct {
 type VideoFacets struct {
 	Channels []ChannelFacet `json:"channels"`
 	Topics   []TopicCount   `json:"topics"`
+	// Languages are the language codes of the rows, the most frequent
+	// first. A summary is written in its source's language unless a
+	// resummarize asked for another, so this is the summary language as
+	// far as the row records it.
+	Languages []LanguageCount `json:"languages"`
+}
+
+// LanguageCount is one language code with the number of finished rows in it.
+type LanguageCount struct {
+	Language string `json:"language"`
+	Count    int    `json:"count"`
 }
 
 // ListVideoFacets aggregates over one source, or over both when it is empty.
@@ -822,7 +860,7 @@ func (db *DB) ListVideoFacets(ctx context.Context, userID int, source string) (*
 	}
 	const srcClause = ` AND ($2::text IS NULL OR source = $2)`
 
-	facets := &VideoFacets{Channels: []ChannelFacet{}, Topics: []TopicCount{}}
+	facets := &VideoFacets{Channels: []ChannelFacet{}, Topics: []TopicCount{}, Languages: []LanguageCount{}}
 
 	// Artwork preference: the followed channel's avatar, the podcast feed's
 	// cover, the cached avatar the poller resolved through one of the
@@ -875,7 +913,26 @@ func (db *DB) ListVideoFacets(ctx context.Context, userID int, source string) (*
 		}
 		facets.Topics = append(facets.Topics, t)
 	}
-	return facets, topicRows.Err()
+	if err := topicRows.Err(); err != nil {
+		return nil, err
+	}
+
+	langRows, err := db.Pool.Query(ctx, `
+		SELECT language, COUNT(*) FROM videos
+		WHERE user_id = $1 AND status = 'completed' AND language <> ''`+srcClause+`
+		GROUP BY language ORDER BY COUNT(*) DESC, language`, userID, sourceArg)
+	if err != nil {
+		return nil, fmt.Errorf("list language facets: %w", err)
+	}
+	defer langRows.Close()
+	for langRows.Next() {
+		var l LanguageCount
+		if err := langRows.Scan(&l.Language, &l.Count); err != nil {
+			return nil, fmt.Errorf("scan language facet: %w", err)
+		}
+		facets.Languages = append(facets.Languages, l)
+	}
+	return facets, langRows.Err()
 }
 
 // VideoTopics is one row's id with its topic tags, for bulk topic rewrites.
@@ -983,6 +1040,13 @@ func (db *DB) GetStats(ctx context.Context, userID int, source string) (*VideoSt
 		WHERE user_id = $1 AND status = 'completed' AND duration_seconds IS NOT NULL`+srcClause,
 		userID, sourceArg).Scan(&stats.TotalDurationSeconds); err != nil {
 		return nil, fmt.Errorf("sum durations: %w", err)
+	}
+
+	if err := db.Pool.QueryRow(ctx, `
+		SELECT COUNT(*) FROM videos
+		WHERE user_id = $1 AND status = 'completed' AND read_at IS NULL`+srcClause,
+		userID, sourceArg).Scan(&stats.UnreadCount); err != nil {
+		return nil, fmt.Errorf("count unread: %w", err)
 	}
 
 	// By status
