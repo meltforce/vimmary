@@ -173,6 +173,49 @@ test("a summary from before the structured format renders as prose with its key 
   await expect(length.getByRole("button", { name: /Short, not generated yet/ })).toBeVisible();
 });
 
+test("a prose summary offers a rewrite in the current format, which resummarizes its depth", async ({ page }) => {
+  const id = await idOf(page, PROSE);
+  let body: unknown = null;
+  await page.route(`**/api/v1/videos/${id}/resummarize`, async (route) => {
+    body = route.request().postDataJSON();
+    await route.fulfill({ status: 202, json: { status: "processing", level: "deep" } });
+  });
+  await page.goto(`/video/${id}`);
+  const note = page.getByRole("complementary", { name: "Older summary format" });
+  await expect(note).toContainText("older prose format");
+  await note.getByRole("button", { name: "Rewrite" }).click();
+  await expect.poll(() => body).toMatchObject({ level: "deep" });
+});
+
+test("where a custom prompt keeps the prose format the note points at the prompt instead of a rewrite", async ({ page }) => {
+  const id = await idOf(page, PROSE);
+  await page.route("**/api/v1/settings/prompts?source=youtube", (route) =>
+    route.fulfill({
+      json: {
+        source: "youtube",
+        medium: "default medium, in_short",
+        deep: 'Answer as {"text": "..."}',
+        default_medium: "default medium, in_short",
+        default_deep: "default deep, in_short",
+      },
+    }),
+  );
+  await page.goto(`/video/${id}`);
+  const note = page.getByRole("complementary", { name: "Older summary format" });
+  await expect(note.getByRole("link", { name: "Reset or rewrite the prompt" })).toHaveAttribute(
+    "href",
+    "/settings?tab=summaries",
+  );
+  await expect(note.getByRole("button", { name: "Rewrite" })).toHaveCount(0);
+});
+
+test("a structured summary carries no older-format note", async ({ page }) => {
+  const id = await idOf(page, STRUCTURED);
+  await page.goto(`/video/${id}`);
+  await expect(page.getByRole("article").getByRole("heading", { name: "In short" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Older summary format" })).toHaveCount(0);
+});
+
 test("the menu resummarizes the depth on screen and asks before deleting", async ({ page }) => {
   const id = await idOf(page, STRUCTURED);
   let body: unknown = null;

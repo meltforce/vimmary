@@ -173,7 +173,10 @@ Frontend
   not mark anything read.
 - A summary's `format` is `structured` or `prose`. Prose (rows from before
   the structured format, custom prompts in the older one) renders as markdown
-  with key points and action items from `metadata`; nothing converts it.
+  with key points and action items from `metadata`. Nothing converts it by
+  itself: the reader offers "Rewrite" (the ordinary Resummarize) above it,
+  or points at the prompt where a custom one would answer in prose again
+  (`keepsProse`).
 - The player (`components/RailPlayer.tsx`) lives in the reader's rail and is
   part of the URL (`?watch=1&t=`). Its transcript pane scrolls itself, never
   the page (`reveal`), follows playback, and holds for 3 s after a manual

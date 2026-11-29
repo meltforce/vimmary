@@ -1,4 +1,4 @@
-import type { Depth, DepthState, SummaryView } from "./api.ts";
+import type { Depth, DepthState, SummaryPromptsInfo, SummaryView } from "./api.ts";
 import { formatTokens } from "./utils.ts";
 
 export const DEPTHS: Depth[] = ["short", "medium", "long"];
@@ -172,4 +172,14 @@ export function currentChapter(tops: number[], line: number): number {
 export function countWords(text: string | undefined): number {
   const t = (text ?? "").trim();
   return t ? t.split(/\s+/).length : 0;
+}
+
+/** Whether rewriting this depth would give prose again: a custom prompt is
+ *  stored for it and still asks for the older `{"text": …}` answer. The short
+ *  depth has no custom prompt. Unknown prompts count as no. */
+export function keepsProse(prompts: SummaryPromptsInfo | undefined, depth: Depth): boolean {
+  if (!prompts || depth === "short") return false;
+  const [prompt, standard] =
+    depth === "medium" ? [prompts.medium, prompts.default_medium] : [prompts.deep, prompts.default_deep];
+  return prompt.trim() !== "" && prompt !== standard && !prompt.includes("in_short");
 }

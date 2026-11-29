@@ -230,6 +230,10 @@ ul.reader-list > li { gap: 14px; }
 .rail-facts a:hover { text-decoration: underline; }
 
 /* A summary from before the structured format: the model's own prose. */
+.reader-older { align-items: center; margin: 24px 0 28px; }
+.reader-older > p { flex: 1; min-width: 0; margin: 0; }
+.reader-older .btn { flex: none; background: var(--surface); }
+
 .reader-prose {
   margin-top: 28px;
   font: 400 18px/1.65 var(--font-read);
