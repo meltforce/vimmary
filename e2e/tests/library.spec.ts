@@ -1,5 +1,4 @@
-import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures.ts";
+import { test, expect, withFeatures } from "./fixtures.ts";
 
 // The preview fixtures: internal/storage/fixtures/preview.json.
 const videoTitles = [
@@ -118,15 +117,6 @@ test("without application login the account menu has the admin's entries and no 
   await expect(menu.getByRole("menuitem", { name: "Users" })).toHaveCount(0);
   await expect(menu.getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
 });
-
-// What /api/v1/config/features answers decides the menu; the instance under
-// test has no auth block, so the answer of one that has is put in its place.
-async function withFeatures(page: Page, patch: Record<string, unknown>) {
-  await page.route("**/api/v1/config/features", async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), ...patch } });
-  });
-}
 
 test("with a password session the account menu offers Users and Sign out", async ({ page }) => {
   await withFeatures(page, { auth_enabled: true, auth_method: "password", is_admin: true });

@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 // Every test fails on an uncaught exception in the page. Console messages
 // about failed resource loads do not count: the fixture thumbnails point at
@@ -16,3 +16,13 @@ export const test = base.extend<{ pageErrors: Error[] }>({
 });
 
 export { expect };
+
+// What /api/v1/config/features answers decides which parts of the UI exist.
+// The instance under test has no auth block and no cast2md, so a test that
+// needs either puts the answer of an instance that has it in its place.
+export async function withFeatures(page: Page, patch: Record<string, unknown>) {
+  await page.route("**/api/v1/config/features", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), ...patch } });
+  });
+}
