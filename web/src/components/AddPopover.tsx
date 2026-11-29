@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { submitVideo } from "../api.ts";
 import { usePodcastsEnabled } from "../features.ts";
 import { useDismiss } from "../hooks/useDismiss.ts";
+import { inboxPath, isEditable, pastedURL } from "../inbox.ts";
 import { ChevronRightIcon, MicIcon, PlusIcon } from "./icons.tsx";
 import { useShowToast } from "./Toast.tsx";
 import { ADD_EVENT } from "../today.ts";
@@ -12,6 +13,10 @@ import { ADD_EVENT } from "../today.ts";
  * The Add button and its popover: one URL field, and the way to a podcast
  * subscription where cast2md is configured. Enter submits, Escape or a press
  * outside closes.
+ *
+ * A URL pasted anywhere in the app that is not a text field opens the popover
+ * with the field filled in. It does not submit by itself: a paste can be an
+ * accident, and a summary costs a model call.
  */
 export default function AddPopover() {
   const [open, setOpen] = useState(false);
@@ -45,9 +50,27 @@ export default function AddPopover() {
       for (const key of ["videos", "stats", "inbox"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
-      showToast("Queued. It appears in the list once the summary is ready.");
+      showToast("Queued. It shows up in the Inbox.", { label: "Open Inbox", to: inboxPath("summarizing") });
     },
+    // The popover stays open with the field as it was, so the link can be
+    // corrected; the toast says why it was refused.
+    onError: (err) => showToast.error("Not added", (err as Error).message),
   });
+  const reset = submit.reset;
+
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (isEditable(e.target)) return;
+      const pasted = pastedURL(e.clipboardData?.getData("text") ?? "");
+      if (!pasted) return;
+      e.preventDefault();
+      reset();
+      setUrl(pasted);
+      setOpen(true);
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [reset]);
 
   return (
     <div ref={wrapRef} style={{ display: "contents" }}>
@@ -83,20 +106,23 @@ export default function AddPopover() {
                 type="url"
                 inputMode="url"
                 value={url}
-                onChange={(e) => setUrl(e.target.value)}
+                aria-invalid={submit.isError || undefined}
+                onChange={(e) => {
+                  setUrl(e.target.value);
+                  if (submit.isError) submit.reset();
+                }}
                 placeholder="https://youtu.be/…"
               />
               <button type="submit" className="btn btn-primary" disabled={submit.isPending || !url.trim()}>
                 {submit.isPending ? "Adding…" : "Summarize"}
               </button>
             </div>
-            {submit.isError ? (
-              <p className="error" role="alert">
-                {(submit.error as Error).message}
-              </p>
-            ) : null}
             <p className="note">
-              It is summarized in the background and joins the list once the summary is ready.
+              It shows up in the{" "}
+              <Link to={inboxPath("summarizing")} onClick={close}>
+                Inbox
+              </Link>{" "}
+              as summarizing and moves to Today once the summary is ready.
             </p>
           </form>
           {podcasts ? (

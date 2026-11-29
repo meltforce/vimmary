@@ -688,53 +688,6 @@
 
 /* ── Rules that lived in index.css ───────────────────────────────────────── */
 
-/* ── Inbox ───────────────────────────────────────────────────────────────── */
-
-/* Triage rows are cards with three visible actions. Never dim a queued row:
-   the outlined status chip carries the state, and opacity on a card takes its
-   metadata below contrast. */
-.inbox-row {
-  display: grid;
-  grid-template-columns: 208px 1fr;
-  gap: 20px;
-  align-items: center;
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: 14px;
-  margin-bottom: 14px;
-}
-
-.inbox-art {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  background: var(--color-well);
-  display: block;
-}
-
-.inbox-body { min-width: 0; }
-.inbox-title {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 21px;
-  letter-spacing: -0.02em;
-  line-height: 1.18;
-  margin: 9px 0 0;
-  text-wrap: pretty;
-}
-.inbox-meta { display: flex; align-items: center; gap: var(--space-2); font: 400 12.5px/1 var(--font-body); color: var(--color-text-2); }
-.inbox-actions { display: flex; gap: var(--space-2); margin-top: 14px; }
-
-@media (max-width: 767px) {
-  .inbox-row { grid-template-columns: 1fr; gap: var(--space-3); padding: 12px; }
-  /* Three equal pills at 44px; Dismiss is outlined rather than ghost so the
-     third target is visible. */
-  .inbox-actions > .btn { flex: 1; justify-content: center; }
-  .inbox-actions > .btn-ghost { flex: 0 0 96px; border: 1px solid var(--color-divider); }
-}
-
 /* ── Channels and shows ──────────────────────────────────────────────────── */
 
 /* Two shelves of cards. Round avatar = video channel, rounded-square cover =

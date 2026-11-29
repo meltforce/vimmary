@@ -466,6 +466,7 @@ export default function ReaderPage() {
       <ConfirmDialog
         open={confirmDelete}
         title={`Delete this ${noun}?`}
+        sub={[video.channel, video.title].filter(Boolean).join(" · ")}
         body="The summary, the transcript and the embedding are removed. The source is untouched, so it can be submitted again."
         confirmLabel="Delete"
         danger
@@ -558,8 +559,11 @@ function ReaderMenu({
     setOpen(false);
     buttonRef.current?.focus();
   });
+  // Focus goes back to the button first: a dialog the action opens returns
+  // focus to where it was, and the menu item is gone by then.
   const run = (action: () => void) => () => {
     setOpen(false);
+    buttonRef.current?.focus();
     action();
   };
 
