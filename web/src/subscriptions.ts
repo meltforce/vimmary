@@ -9,7 +9,7 @@ import type { ChannelSubscription } from "./api.ts";
 
 /** Where a followed channel's rows are in the library. */
 export function channelLibraryLink(channel: string): string {
-  return `/?channel=${encodeURIComponent(channel)}`;
+  return `/library?channel=${encodeURIComponent(channel)}`;
 }
 
 /** Where a show's episodes are listed. */

@@ -15,7 +15,7 @@ test("Channels lists the followed channel with its library count and state", asy
   const row = page.getByRole("listitem").filter({ hasText: "Fixture Engineering" });
   await expect(row.getByRole("link", { name: /Fixture Engineering/ })).toHaveAttribute(
     "href",
-    "/?channel=Fixture%20Engineering",
+    "/library?channel=Fixture%20Engineering",
   );
   await expect(row).toContainText("2 in library · not polled while paused");
   await expect(row.getByText("Paused", { exact: true })).toBeVisible();
@@ -157,7 +157,7 @@ test("channels known from single videos are folded, link into the library and ca
 
   await page.getByRole("button", { name: "Show 2 channels" }).click();
   const row = page.getByRole("listitem").filter({ hasText: "Fixture Kitchen" });
-  await expect(row.getByRole("link", { name: /Fixture Kitchen/ })).toHaveAttribute("href", "/?channel=Fixture%20Kitchen");
+  await expect(row.getByRole("link", { name: /Fixture Kitchen/ })).toHaveAttribute("href", "/library?channel=Fixture%20Kitchen");
   await expect(row).toContainText("1 in library");
   await row.getByRole("button", { name: "Follow Fixture Kitchen" }).click();
   await expect.poll(() => calls.length).toBe(1);
