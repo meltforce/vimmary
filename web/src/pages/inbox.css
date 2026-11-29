@@ -1,0 +1,261 @@
+/* The Inbox: what waits for a decision (New) and what the pipeline is doing or
+   could not do (Summarizing, Failed, No captions). Design:
+   design/direction-2/mockups/Inbox.dc.html and Mobile-Inbox.dc.html. */
+
+/* ── View switch ─────────────────────────────────────────────────────────── */
+
+.ibx-tabs { margin-top: 24px; }
+.ibx-tabs .seg { flex-wrap: wrap; }
+.ibx-tabs .seg > button { gap: 8px; }
+.ibx-count { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); }
+.ibx-tabs button[aria-pressed="true"] .ibx-count { color: var(--on-ink-muted); }
+
+/* ── Columns ─────────────────────────────────────────────────────────────── */
+
+.ibx-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 40px 56px;
+  margin-top: 20px;
+}
+.ibx-main { flex: 999 1 560px; min-width: 0; }
+.ibx-aside {
+  flex: 1 1 240px;
+  max-width: var(--rail-home-max);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.ibx-aside h2 { margin: 0 0 8px; }
+.ibx-aside p { margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.ibx-aside p:last-child { margin-bottom: 0; }
+.ibx-aside p a, .ibx-more-link { font-weight: 500; }
+.ibx-more-link { display: inline-block; margin-top: 8px; font-size: 13px; }
+
+.ibx-actions-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.ibx-actions-dl dt { font-weight: 600; color: var(--ink); }
+.ibx-actions-dl dd { margin: 0; }
+
+/* The channel filter of the New view: a list in the rail, chips on a phone. */
+.ibx-channels { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ibx-channels button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+.ibx-channels button:hover { background: var(--fill); }
+.ibx-channels button[aria-pressed="true"] { background: var(--fill); font-weight: 600; }
+.ibx-channels .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ibx-channels .n { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); }
+.ibx-channels button[aria-pressed="true"] .n { color: var(--ink); }
+.ibx-avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+.ibx-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.ibx-chips { display: none; }
+
+/* ── Section head ────────────────────────────────────────────────────────── */
+
+.ibx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.ibx-head p { margin: 0; max-width: 560px; font-size: 14px; line-height: 1.45; color: var(--ink-3); }
+.ibx-head .side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ibx-head .mono-note, .ibx-mono { font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.ibx-intro, .ibx-narrow { display: none; }
+.ibx-foot { display: none; }
+
+/* ── Rows ────────────────────────────────────────────────────────────────── */
+
+.ibx-list { margin: 0; padding: 0; list-style: none; }
+.ibx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  padding: 18px 0;
+  border-bottom: var(--rule);
+}
+/* Rows that carry an error or a second line align to the top. */
+.ibx-row.is-compact { align-items: flex-start; gap: 12px 20px; }
+.ibx-item { display: contents; color: inherit; }
+.ibx-row .thumb { width: 168px; }
+.ibx-row.is-compact .thumb { width: 112px; border-radius: var(--r-chip); }
+.ibx-body { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ibx-row.is-compact .ibx-body { flex-basis: 300px; gap: 5px; }
+
+.ibx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); }
+.ibx-meta strong, .ibx-state { font-weight: 600; color: var(--ink); }
+.ibx-state { display: inline-flex; align-items: center; gap: 5px; }
+.ibx-meta .status { font: 400 11px/1.4 var(--font-mono); color: var(--ink); padding: 1px 6px; gap: 4px; }
+
+.ibx-title { margin: 0; font: 600 19px/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--ink); }
+.ibx-row.is-compact .ibx-title { font-size: 17px; line-height: 1.25; }
+a.ibx-title:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.ibx-title.is-id { font: 600 16px/1.2 var(--font-mono); letter-spacing: 0; }
+.ibx-sub { margin: 0; font-size: 13px; color: var(--ink-muted); }
+.ibx-error { margin: 0; font: 400 12px/1.5 var(--font-mono); color: var(--ink-2); overflow-wrap: anywhere; }
+
+.ibx-actions { flex: none; display: flex; align-items: center; gap: 6px; margin-left: auto; }
+/* The row's own actions are a size under the header's: 36px, radius 8. */
+.ibx-actions .btn-primary, .ibx-head .btn-primary {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  font-size: 13px;
+}
+.ibx-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink-3);
+  font: 500 13px/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+.ibx-quiet:hover:not(:disabled) { background: var(--fill); color: var(--ink); }
+.ibx-quiet:disabled { opacity: 0.5; }
+/* A queued item's Summarize slot: it says so and cannot be pressed again. */
+.btn.ibx-queued { border-style: dashed; background: transparent; color: var(--ink-3); opacity: 1; cursor: default; }
+
+.ibx-more { display: flex; justify-content: center; margin-top: 24px; }
+.ibx-more .btn { min-height: 40px; padding: 0 18px; }
+
+.ibx-blank .label { display: flex; align-items: center; gap: 8px; }
+.ibx-blank .label svg { color: var(--ink); }
+
+.ibx-skel { display: flex; gap: 20px; padding: 18px 0; border-bottom: var(--rule); }
+.ibx-skel > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; padding-top: 2px; }
+
+/* ── Phone ───────────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  /* Only the title in the head; the three notes are the New view's intro. */
+  .ibx .phead .label, .ibx .phead-status { display: none; }
+  .ibx .phead h1 { margin: 0; }
+
+  /* The switch scrolls sideways out of the page gutter, with a fade where it
+     runs off. */
+  .ibx-tabs { position: relative; margin: 16px -20px 0; }
+  .ibx-tabs .scroller { display: flex; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
+  .ibx-tabs .scroller::-webkit-scrollbar { display: none; }
+  .ibx-tabs .seg { flex: none; flex-wrap: nowrap; }
+  .ibx-tabs .seg > button { flex: none; height: 40px; }
+  .ibx-tabs::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 28px;
+    background: linear-gradient(to right, transparent, var(--ground));
+    pointer-events: none;
+  }
+
+  .ibx-cols { display: block; margin-top: 0; }
+  .ibx-aside, .ibx-head { display: none; }
+  .ibx-intro { display: block; margin: 14px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+  .ibx-bulk { display: flex; margin-top: 12px; }
+  .ibx-bulk .btn { flex: 1; justify-content: center; min-height: 44px; border-radius: var(--r-control); font-size: 14px; }
+
+  .ibx-chips {
+    display: flex;
+    gap: 6px;
+    margin: 12px -20px 0;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ibx-chips::-webkit-scrollbar { display: none; }
+  .ibx-chips button {
+    flex: none;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--fill);
+    color: var(--ink);
+    font: 500 13px/1 var(--font-ui);
+    white-space: nowrap;
+  }
+  .ibx-chips button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+
+  .ibx-list { margin-top: 8px; }
+  .ibx-row, .ibx-row.is-compact { display: block; padding: 16px 0; }
+  .ibx-item { display: flex; align-items: flex-start; gap: 14px; }
+  .ibx-row .thumb, .ibx-row.is-compact .thumb { width: 112px; border-radius: var(--r-control); }
+  .ibx-body, .ibx-row.is-compact .ibx-body { flex: 1; gap: 4px; }
+  .ibx-title, .ibx-row.is-compact .ibx-title { font-size: 16px; line-height: 1.25; letter-spacing: -0.01em; }
+  .ibx-wide { display: none; }
+  .ibx-narrow { display: inline-flex; }
+  .ibx-error { margin-top: 2px; color: var(--ink-muted); }
+
+  .ibx-actions { margin: 12px 0 0; gap: 8px; }
+  .ibx-actions .btn, .ibx-actions .ibx-quiet {
+    min-height: 44px;
+    justify-content: center;
+    font-size: 14px;
+  }
+  .ibx-actions .btn { flex: 1; }
+  /* The primary action sits at the right edge, under the thumb. */
+  .ibx-actions .btn-primary, .ibx-actions .ibx-queued { order: 1; flex: 1.4; min-height: 44px; font-size: 14px; }
+  /* Dismiss leads on a phone and is outlined, so the third target is visible. */
+  .ibx-actions .ibx-quiet {
+    order: -1;
+    flex: none;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .ibx-actions .is-second { order: -1; flex: none; }
+
+  .ibx-foot { display: block; margin-top: 20px; }
+  .ibx-foot .btn { width: 100%; justify-content: center; min-height: 44px; font-size: 14px; }
+  .ibx-foot p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+  .ibx-skel .skel:first-child { width: 112px !important; height: 63px !important; }
+}
+
+@media (min-width: 768px) {
+  .ibx-bulk { display: none; }
+}

@@ -69,6 +69,18 @@ export default function RailPlayer(props: Props) {
     return <TimedPlayer {...props} segments={segments.data.segments} />;
   }
 
+  // Until it is known whether a timed transcript exists the frame stays
+  // empty: starting the video now and again once the lines arrive would load
+  // the embed twice.
+  if (youtubeId && segments.isLoading) {
+    return (
+      <section aria-labelledby="player-h" className="rp-player" aria-busy="true">
+        <PlayerHead youtubeId={youtubeId} time={props.seek?.seconds ?? 0} onClose={onClose} />
+        <div className="rp-frame" />
+      </section>
+    );
+  }
+
   // No timing: a podcast episode, a Voxtral transcript, or a fetch that
   // failed. The video still plays where there is one; the transcript is text.
   return (

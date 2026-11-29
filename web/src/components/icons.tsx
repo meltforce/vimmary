@@ -405,3 +405,38 @@ export function CloudOffIcon(props: Props) {
     </Glyph>
   );
 }
+
+export function CrossIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Glyph>
+  );
+}
+
+export function RetryIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+      <path d="M20 5v6h-6" />
+    </Glyph>
+  );
+}
+
+/** An open arc: something is running. Not animated; the word beside it says so. */
+export function RunningIcon(props: Props) {
+  return (
+    <Glyph strokeWidth={2.4} {...props}>
+      <path d="M12 3a9 9 0 1 0 9 9" />
+    </Glyph>
+  );
+}
+
+/** Audio bars: transcription with Voxtral. */
+export function WaveIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M4 12h2M8 8v8M12 5v14M16 8v8M20 11v2" />
+    </Glyph>
+  );
+}

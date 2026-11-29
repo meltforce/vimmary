@@ -177,6 +177,14 @@ Frontend
   (`components/FeedRow.tsx`, the Feed section of `vimmary.css`) are shared
   with the Library. The share target redirects to `/`; Today shows its toast
   and strips the parameter.
+- The Inbox has four views in `?view=`: New (inbox items), and Summarizing,
+  Failed and No captions, which list `videos` with `source=all` — a status
+  view without it drops podcast rows. Retry all and Voxtral are video-only by
+  design.
+- A toast is a confirmation (`show`, closes after 6 s) or an error
+  (`show.error`, stays until dismissed). One at a time.
+- A URL pasted outside a text field opens the Add popover filled in; it never
+  submits by itself.
 - Each Settings section owns its queries and error state; the page holds none.
 - The app icon's mark must stay lighter than its field, or the iOS dark and
   tinted variants collapse to an empty square (`npm run icons`).
