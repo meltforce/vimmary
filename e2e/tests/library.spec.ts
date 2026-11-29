@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures.ts";
 
 // The preview fixtures: internal/storage/fixtures/preview.json.
@@ -62,12 +63,65 @@ test("the header carries the nav, and Add opens the URL field", async ({ page })
   await expect(page.getByRole("dialog", { name: "Add" })).toHaveCount(0);
 });
 
-test("without application login the account menu offers no sign-out", async ({ page }) => {
+test("Control+K focuses the header search from anywhere on the page", async ({ page }) => {
+  await page.goto("/stats");
+  const search = page.getByRole("searchbox", { name: "Search" });
+  await expect(search).not.toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(search).toBeFocused();
+});
+
+// The fixture instance runs without an auth block: user 1 is the admin and
+// is recognised without a session.
+test("without application login the account menu has the admin's entries and no sign-out", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Account, stats and settings" }).click();
   const menu = page.getByRole("menu", { name: "Account" });
-  await expect(menu.getByRole("menuitem", { name: "Stats" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Stats" })).toHaveAttribute("href", "/stats");
+  await expect(menu.getByRole("menuitem", { name: "Settings" })).toHaveAttribute("href", "/settings");
+  await expect(menu.getByRole("menuitem", { name: "LLM providers and keys" })).toHaveAttribute(
+    "href",
+    "/settings?tab=llm",
+  );
+  await expect(menu.getByRole("menuitem", { name: "Atom feed" })).toHaveAttribute("href", /\/feed\/atom\/.+/);
+  // User management and sign-out exist only with application login.
+  await expect(menu.getByRole("menuitem", { name: "Users" })).toHaveCount(0);
+  await expect(menu.getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
+});
+
+// What /api/v1/config/features answers decides the menu; the instance under
+// test has no auth block, so the answer of one that has is put in its place.
+async function withFeatures(page: Page, patch: Record<string, unknown>) {
+  await page.route("**/api/v1/config/features", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), ...patch } });
+  });
+}
+
+test("with a password session the account menu offers Users and Sign out", async ({ page }) => {
+  await withFeatures(page, { auth_enabled: true, auth_method: "password", is_admin: true });
+  let loggedOut = false;
+  await page.route("**/auth/logout", async (route) => {
+    loggedOut = true;
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Account, stats and settings" }).click();
+  const menu = page.getByRole("menu", { name: "Account" });
+  await expect(menu.getByRole("menuitem", { name: "Users" })).toHaveAttribute("href", "/settings?tab=users");
+  await menu.getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login\?signed_out=1$/);
+  expect(loggedOut).toBe(true);
+});
+
+test("a member recognised through Tailscale gets neither the admin entries nor Sign out", async ({ page }) => {
+  await withFeatures(page, { auth_enabled: true, auth_method: "tailscale", is_admin: false });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Account, stats and settings" }).click();
+  const menu = page.getByRole("menu", { name: "Account" });
   await expect(menu.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "LLM providers and keys" })).toHaveCount(0);
+  await expect(menu.getByRole("menuitem", { name: "Users" })).toHaveCount(0);
   await expect(menu.getByRole("menuitem", { name: "Sign out" })).toHaveCount(0);
 });
 
