@@ -4,21 +4,6 @@
  * is no green/amber/red here.
  */
 
-/** The `.status` modifier for a video row's processing state. */
-export function statusClass(status: string): string {
-  switch (status) {
-    case "completed":
-      return "status-done";
-    case "processing":
-      return "status-running";
-    case "pending":
-      return "status-queued";
-    default:
-      // failed, no_captions and anything the server adds later.
-      return "status-failed";
-  }
-}
-
 export function statusLabel(status: string): string {
   switch (status) {
     case "completed":

@@ -17,17 +17,15 @@ const ChannelsPage = lazy(() => import("./pages/ChannelsPage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage.tsx"));
 
-/* The route chunk is loading. Reserve the page header's height with skeleton
+/* The route chunk is loading. Reserve the page head's height with skeleton
    blocks rather than centring a word, so the layout does not jump when the
-   real header arrives. */
+   real head arrives. */
 function Loading() {
   return (
-    <div className="page-head">
-      <div>
-        <Skel w={90} h={10} />
-        <div style={{ marginTop: 10 }}>
-          <Skel w={220} h={34} />
-        </div>
+    <div className="page">
+      <Skel w={90} h={10} />
+      <div style={{ marginTop: 10 }}>
+        <Skel w={220} h={34} />
       </div>
     </div>
   );

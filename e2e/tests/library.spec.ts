@@ -318,6 +318,18 @@ test("the three Direction 2 font families are served by the instance", async ({ 
   expect(fontURLs.join(" ")).not.toMatch(/bricolage|public-sans/);
 });
 
+// The Shelf stylesheet went with its last page; its tokens must not come back
+// through a stylesheet the app loads at start.
+test("no stylesheet of the app defines or uses a Shelf token", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const css = await page.evaluate(() =>
+    [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText)).join("\n"),
+  );
+  expect(css).toContain("--ground");
+  expect(css).not.toMatch(/--color-neutral-|--color-card|--radius-pill|--shadow-card|--font-heading|--rule-strong/);
+});
+
 test("the header carries the nav, and Add opens the URL field", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });

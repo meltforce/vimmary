@@ -38,29 +38,10 @@ export function AlertIcon(props: Props) {
   );
 }
 
-export function CloseIcon(props: Props) {
-  return (
-    <Svg {...props}>
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </Svg>
-  );
-}
-
 export function ChevronDownIcon(props: Props) {
   return (
     <Svg {...props}>
       <path d="m6 9 6 6 6-6" />
-    </Svg>
-  );
-}
-
-export function LogOutIcon(props: Props) {
-  return (
-    <Svg {...props}>
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <path d="m16 17 5-5-5-5" />
-      <path d="M21 12H9" />
     </Svg>
   );
 }

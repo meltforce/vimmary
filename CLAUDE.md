@@ -164,8 +164,6 @@ Frontend
   A view's own rules live in a stylesheet next to its page
   (`pages/reader.css`), imported by the page. Every colour is a token, which
   is what carries the dark theme. Fonts are self-hosted.
-- `web/src/legacy.css` is the rest of the Shelf stylesheet for pages not yet
-  moved to Direction 2. Nothing is added there; it goes with the last page.
 - `Layout`'s `<main>` is a flex column: a self-centring block directly under it
   needs `width: 100%`, or it shrinks to its content.
 - The reading view (`pages/ReaderPage.tsx`) shows the row's own depth unless
@@ -185,11 +183,19 @@ Frontend
   (`stubYouTube` in `e2e/tests/player.spec.ts`): the instance under test has
   no route to YouTube and the fixture IDs are not videos.
 - `/` is Today: finished summaries of both sources (`source=all`, asked for
-  by name), the newest as lead on the unfiltered feed. The old list is
-  `/library` until its own step. `FeedRow`, `FeedLead` and `DayLabel`
-  (`components/FeedRow.tsx`, the Feed section of `vimmary.css`) are shared
-  with the Library. The share target redirects to `/`; Today shows its toast
-  and strips the parameter.
+  by name), the newest as lead on the unfiltered feed. `FeedRow`, `FeedLead` and
+  `DayLabel` (`components/FeedRow.tsx`, the Feed section of `vimmary.css`)
+  are shared with the Library. The share target redirects to `/`; Today shows
+  its toast and strips the parameter.
+- `/library` lists finished summaries of both sources and names `source=` in
+  every request; its filters live in the URL, and links to it are built by
+  `libraryPath` (`web/src/library.ts`). `/podcasts` is the shows view; an old
+  `/podcasts?channel=` link is sent on to the Library.
+- Search is `/search?q=`. The server ranks first and reads text second:
+  passages are extracted only for the page of results returned
+  (`internal/service/passages.go`), and only when `passages` is asked for.
+  The term card's figures count occurrences in the stored text; a failing
+  statistics query costs the card, not the results.
 - The Inbox has four views in `?view=`: New (inbox items), and Summarizing,
   Failed and No captions, which list `videos` with `source=all` — a status
   view without it drops podcast rows. Retry all and Voxtral are video-only by
