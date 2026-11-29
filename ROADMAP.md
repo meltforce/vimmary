@@ -44,4 +44,4 @@ full notes as of 2026-11-13 are frozen in `archive/ROADMAP-2026-11-13.md`.
 
 ## Web UI
 
-- Bring `docs/index.html` onto the Shelf language (`docs/index.html`)
+- Bring `docs/index.html` onto the Direction 2 language (`docs/index.html`)

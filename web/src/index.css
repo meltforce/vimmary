@@ -8,13 +8,10 @@
 @import "@fontsource-variable/libre-franklin/wght.css";
 @import "@fontsource-variable/source-serif-4/opsz.css";
 
-/* legacy.css first, so the system stylesheet wins where both name a class. */
-@import "./legacy.css";
 @import "./vimmary.css";
 
 /* Expose the tokens to Tailwind so `bg-ground`, `text-ink-muted` and friends
-   resolve to the same variables the plain CSS uses. The Shelf names stay
-   until legacy.css goes. */
+   resolve to the same variables the plain CSS uses. */
 @theme inline {
   --color-ground: var(--ground);
   --color-surface: var(--surface);
@@ -25,11 +22,6 @@
   --color-ink-3: var(--ink-3);
   --color-ink-muted: var(--ink-muted);
   --color-accent: var(--accent);
-  --color-bg: var(--ground);
-  --color-card: var(--surface);
-  --color-neutral-600: var(--ink-muted);
-  --color-neutral-700: var(--ink-3);
-  --color-neutral-800: var(--ink-3);
   --font-sans: var(--font-ui);
   --font-serif: var(--font-read);
   --font-mono: var(--font-mono);
