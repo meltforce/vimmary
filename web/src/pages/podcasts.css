@@ -1,0 +1,134 @@
+/* Podcasts, the shows view (design/direction-2/mockups/Podcasts.dc.html):
+   the subscribe form, the subscribed shows with everything that can be done
+   to one, the rest of cast2md's shows, and a rail that says how it works. */
+
+.pc-cols { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; margin-top: 28px; }
+.pc-main { flex: 999 1 560px; min-width: 0; }
+.pc-rail { flex: 1 1 240px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 32px; }
+
+.pc-subscribe { padding-bottom: 28px; border-bottom: 1px solid var(--line-strong); }
+.pc-subscribe h2 { margin: 0 0 14px; font-size: 20px; }
+.pc-subscribe-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; }
+.pc-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink); }
+.pc-field.is-wide { flex: 1 1 240px; min-width: 0; }
+.pc-field .select { width: auto; }
+.pc-subscribe .seg > button { height: 34px; }
+.pc-subscribe-line .btn-primary { padding: 0 18px; }
+.pc-subscribe .hint { margin: 12px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+
+.pc-section { margin-top: 36px; }
+.pc-section + .pc-section { margin-top: 40px; }
+.pc-list { margin: 0; padding: 0; list-style: none; }
+
+/* A subscribed show. */
+.pc-show { display: flex; gap: 20px; padding: 24px 0; border-bottom: var(--rule); scroll-margin-top: calc(var(--nav-h, 64px) + 12px); }
+.pc-show-body { flex: 1; min-width: 0; }
+.pc-show-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 16px; }
+.pc-show-head h3 { margin: 0; font-size: 19px; font-weight: 600; overflow-wrap: anywhere; }
+.pc-show-head h3 a { color: var(--ink); }
+.pc-show-head h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pc-meta { margin-top: 5px; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); }
+.pc-show .btn { padding: 0 14px; }
+
+.pc-cover {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.pc-cover.is-sm { width: 48px; height: 48px; background: var(--ink-3); }
+.pc-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+.pc-alert, .pc-wait {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.pc-wait { color: var(--ink-3); }
+.pc-alert > svg, .pc-wait > svg { flex: none; margin-top: 1px; }
+.pc-alert strong { font-weight: 600; }
+.pc-alert .quoted-inline { overflow-wrap: anywhere; }
+
+.pc-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-top: 16px; }
+.pc-settings .pair { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-muted); }
+.pc-settings .seg > button { height: 32px; padding: 0 12px; }
+.pc-select {
+  width: auto;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 28px 0 10px;
+  border-radius: var(--r-control);
+  font-size: 13px;
+}
+
+.pc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.pc-actions .sep { width: 1px; height: 22px; margin: 0 6px; background: var(--line-strong); }
+.pc-actions .count { font: 400 12px/1 var(--font-mono); color: var(--ink-muted); }
+.pc-result { display: flex; align-items: center; gap: 6px; margin: 10px 0 0; font: 400 12px/1.4 var(--font-mono); color: var(--ink-3); }
+.pc-show .field-error, .pc-other .field-error { margin-top: 10px; font-size: 13px; }
+
+/* The two unbounded actions ask first, in place. */
+.pc-confirm { margin-top: 14px; padding: 4px 0 4px 16px; border-left: 2px solid var(--ink); }
+.pc-confirm p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.pc-confirm p:first-child { font-weight: 600; color: var(--ink); }
+.pc-confirm p + p { margin-top: 4px; }
+.pc-confirm .row { display: flex; gap: 8px; margin-top: 10px; }
+.pc-confirm .btn-primary { min-height: 36px; padding: 0 14px; border-radius: var(--r-control); font-size: 13px; }
+
+/* A show cast2md has that is not subscribed. */
+.pc-other { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: var(--rule); }
+.pc-other-body { flex: 1; min-width: 0; }
+.pc-other .name { font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pc-other .pc-meta { margin-top: 3px; }
+.pc-other > .btn { flex: none; align-self: flex-start; padding: 0 14px; }
+.pc-other details { margin-top: 6px; }
+.pc-other summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pc-other .pc-actions { margin-top: 8px; }
+.pc-other .pc-actions .btn { padding: 0 14px; }
+.pc-other .small { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-muted); }
+
+/* The rail. */
+.pc-rail h2 { margin: 0 0 10px; }
+.pc-rail p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.pc-rail a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 500; }
+.pc-figures { display: flex; gap: 28px; margin: 0; }
+.pc-figures dt { font-size: 12px; color: var(--ink-muted); }
+.pc-figures dd { margin: 4px 0 0; font: 600 24px/1.2 var(--font-mono); color: var(--ink); }
+.pc-figures + a { margin-top: 12px; }
+.pc-how { margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.pc-how li { padding: 8px 0; border-top: var(--rule); }
+.pc-how li:last-child { border-bottom: var(--rule); }
+.pc-how strong { font-weight: 600; }
+
+@media (max-width: 767px) {
+  .pc-rail { max-width: none; }
+  .pc-show { gap: 14px; }
+  .pc-cover { width: 48px; height: 48px; }
+  .pc-other { align-items: flex-start; flex-wrap: wrap; }
+  .pc-other-body { flex-basis: calc(100% - 64px); }
+  .pc-other > .btn { margin-left: 64px; }
+  .pc-actions .sep { display: none; }
+  .pc-select { min-height: 44px; height: 44px; font-size: 16px; }
+}
+
+/* Native selects, as drawn: the arrow is the platform's. */
+.pc-main .select { appearance: auto; padding-right: 8px; }

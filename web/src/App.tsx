@@ -11,6 +11,7 @@ const ReaderPage = lazy(() => import("./pages/ReaderPage.tsx"));
 const InboxPage = lazy(() => import("./pages/InboxPage.tsx"));
 const PodcastListPage = lazy(() => import("./pages/PodcastListPage.tsx"));
 const PodcastNewPage = lazy(() => import("./pages/PodcastNewPage.tsx"));
+const PodcastsPage = lazy(() => import("./pages/PodcastsPage.tsx"));
 const ChannelsPage = lazy(() => import("./pages/ChannelsPage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage.tsx"));
@@ -54,6 +55,9 @@ export default function App() {
               <>
                 <Route path="/podcasts" element={<PodcastListPage />} />
                 <Route path="/podcasts/new" element={<PodcastNewPage />} />
+                {/* The shows view. It takes /podcasts once the episode list
+                    there has gone into the merged feed. */}
+                <Route path="/podcasts/shows" element={<PodcastsPage />} />
                 {/* Podcast summaries reuse the reading view; the route differs
                     so back-links and the RSS entry links point at the right
                     list. */}
