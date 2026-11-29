@@ -78,6 +78,20 @@ function Inline({ text }: { text: string }) {
   );
 }
 
+/** `Nov 26, 2026` */
+function longDay(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+/** `JW` for Jana Weber: what stands in for a face. */
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  const first = words[0][0] ?? "";
+  const last = words.length > 1 ? (words[words.length - 1][0] ?? "") : "";
+  return (first + last).toUpperCase();
+}
+
 function markdownOf(video: VideoDetail, view: SummaryView | undefined): string {
   const lines = [`# ${video.title}`, "", `Channel: ${video.channel}`, `Date: ${new Date(video.created_at).toLocaleDateString()}`, ""];
   if (view) lines.push(view.text, "");
@@ -415,6 +429,7 @@ export default function ReaderPage() {
                   onSeek={openPlayer}
                   youtubeId={video.youtube_id}
                   playingChapter={watching ? playingChapter : -1}
+                  podcast={isPodcast}
                 />
               ) : (
                 <ProseSummary video={video} view={view} canSeek={playable} onSeek={openPlayer} />
@@ -808,11 +823,11 @@ function Stamp({
   );
 }
 
-function ThingsToTry({ items }: { items: string[] }) {
+function ThingsToTry({ items, title = "Things to try" }: { items: string[]; title?: string }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="try" className="reader-section">
-      <h2 id="try">Things to try</h2>
+      <h2 id="try">{title}</h2>
       <ul className="reader-list">
         {items.map((item, i) => (
           <li key={i}>
@@ -833,6 +848,7 @@ function StructuredSummary({
   onSeek,
   youtubeId,
   playingChapter,
+  podcast,
 }: {
   view: SummaryView;
   canSeek: boolean;
@@ -840,8 +856,12 @@ function StructuredSummary({
   youtubeId: string;
   /** The chapter the player is in, -1 while nothing plays. */
   playingChapter: number;
+  /** A conversation: its sections are named for one. */
+  podcast: boolean;
 }) {
   const keyPoints = view.key_points ?? [];
+  const people = view.people ?? [];
+  const disagreements = view.disagreements ?? [];
   const chapters = view.chapters ?? [];
   const retold = chapters.some((c) => c.summary.trim() !== "");
 
@@ -854,8 +874,29 @@ function StructuredSummary({
         <p>{view.in_short}</p>
       </section>
 
+      {people.length > 0 ? (
+        <section aria-labelledby="people" className="reader-people">
+          <h2 id="people" className="label">
+            In this conversation
+          </h2>
+          <ul>
+            {people.map((p, i) => (
+              <li key={i}>
+                <span className={i === 0 ? "person-initials is-first" : "person-initials"} aria-hidden>
+                  {initials(p.name)}
+                </span>
+                <span>
+                  <span className="person-name">{p.name}</span>
+                  {p.role ? <span className="person-role">{p.role}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {keyPoints.length > 0 ? (
-        <section aria-labelledby="keys" className="reader-section">
+        <section aria-labelledby="keys" className={people.length > 0 ? "reader-section is-after-people" : "reader-section"}>
           <h2 id="keys">Key points</h2>
           <ol className="reader-list">
             {keyPoints.map((k, i) => (
@@ -872,9 +913,36 @@ function StructuredSummary({
         </section>
       ) : null}
 
+      {disagreements.length > 0 ? (
+        <section aria-labelledby="disagree" className="reader-section reader-disagree">
+          <h2 id="disagree">Where they disagree</h2>
+          <p className="disagree-note">Left open in the episode.</p>
+          {disagreements.map((d, i) => (
+            <div key={i}>
+              <h3>{d.question}</h3>
+              <div className="disagree-sides">
+                {d.positions.map((p, j) => (
+                  <div key={j}>
+                    <div className="disagree-speaker">
+                      <span>{p.speaker}</span>
+                      {canSeek && p.timestamp !== null ? (
+                        <Stamp seconds={p.timestamp} small youtubeId={youtubeId} onSeek={onSeek} />
+                      ) : null}
+                    </div>
+                    <p>
+                      <Inline text={p.position} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
       {retold ? (
         <section aria-labelledby="chap" className="reader-section reader-chapters">
-          <h2 id="chap">Chapter by chapter</h2>
+          <h2 id="chap">{podcast ? "Segment by segment" : "Chapter by chapter"}</h2>
           {chapters.map((c, i) => (
             <div key={i} id={chapterId(i)} className="chapter">
               <span className="chapter-no" aria-hidden>
@@ -910,15 +978,18 @@ function StructuredSummary({
         </section>
       ) : null}
 
-      <ThingsToTry items={view.action_items ?? []} />
+      <ThingsToTry items={view.action_items ?? []} title={podcast ? "Takeaways" : "Things to try"} />
 
       {view.references?.length ? (
         <section aria-labelledby="refs" className="reader-section">
-          <h2 id="refs">References</h2>
+          <h2 id="refs">Mentioned</h2>
           <ul className="reader-refs">
             {view.references.map((r, i) => (
               <li key={i}>
-                <Inline text={r} />
+                <span>
+                  <Inline text={r.text} />
+                </span>
+                {r.kind ? <span className="ref-kind">{r.kind}</span> : null}
               </li>
             ))}
           </ul>
@@ -1079,9 +1150,35 @@ function Rail({
         ) : null}
       </div>
 
+      {isPodcast ? (
+        <div>
+          <h2 className="label">Episode</h2>
+          <dl className="rail-facts">
+            <dt>Show</dt>
+            <dd>
+              <Link to={`${listPath}?channel=${encodeURIComponent(video.channel)}`}>{video.channel}</Link>
+            </dd>
+            {video.published_at ? (
+              <>
+                <dt>Published</dt>
+                <dd>{longDay(video.published_at)}</dd>
+              </>
+            ) : null}
+            {video.duration_seconds ? (
+              <>
+                <dt>Duration</dt>
+                <dd>{formatClock(video.duration_seconds)}</dd>
+              </>
+            ) : null}
+            <dt>Added</dt>
+            <dd>{longDay(video.created_at)}</dd>
+          </dl>
+        </div>
+      ) : null}
+
       {chapters.length > 0 ? (
-        <nav aria-label="Chapters" className="rail-chapters">
-          <h2 className="label">Chapters</h2>
+        <nav aria-label={isPodcast ? "Segments" : "Chapters"} className="rail-chapters">
+          <h2 className="label">{isPodcast ? "Segments" : "Chapters"}</h2>
           <ol>
             {chapters.map((c, i) => {
               const stamp = c.timestamp !== null ? formatClock(c.timestamp) : String(i + 1).padStart(2, "0");

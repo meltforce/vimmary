@@ -75,7 +75,13 @@ export interface SummaryView {
   key_points?: KeyPoint[];
   chapters?: Chapter[];
   action_items?: string[];
-  references?: string[];
+  /** What a conversation adds; absent for a video. */
+  people?: { name: string; role: string }[];
+  disagreements?: {
+    question: string;
+    positions: { speaker: string; position: string; timestamp: number | null }[];
+  }[];
+  references?: { text: string; kind?: string }[];
   text: string;
   word_count: number;
   read_minutes: number;

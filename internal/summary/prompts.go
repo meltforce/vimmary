@@ -90,8 +90,21 @@ Write a detailed summary:
 ` + topicsRule + `
 `
 
+// What a conversation has that a talk does not. The fields are asked for at
+// every depth: who speaks belongs to the shortest summary too.
+const podcastPeopleRule = `- "people": the hosts and guests who speak, each with "name" and "role"
+  ("Host", or "Guest" with what they do after a middle dot). Leave the list
+  empty if the transcript does not tell who is speaking.
+- "disagreements": questions the speakers did not come to agree on. Each has
+  the "question" and two or more "positions", each with the "speaker", their
+  "position" in one or two sentences as they put it, and a "timestamp". An
+  empty list if they agreed or only one view was given; do not make a
+  difference of emphasis into a dispute.
+`
+
 const podcastReferencesRule = `- "references": every person, book, paper, tool, company and link mentioned,
-  one per entry. Omit the field if nothing was mentioned.
+  each with "text" and a one-word lowercase "kind" (book, paper, person, tool,
+  company, link). Omit the field if nothing was mentioned.
 `
 
 const promptTail = `
@@ -109,9 +122,9 @@ const (
 	mediumPrompt = videoIntro + mediumBody + promptTail
 	deepPrompt   = videoIntro + deepBody + promptTail
 
-	podcastShortPrompt  = podcastIntro + shortBody + promptTail
-	podcastMediumPrompt = podcastIntro + mediumBody + promptTail
-	podcastDeepPrompt   = podcastIntro + deepBody + podcastReferencesRule + promptTail
+	podcastShortPrompt  = podcastIntro + shortBody + podcastPeopleRule + promptTail
+	podcastMediumPrompt = podcastIntro + mediumBody + podcastPeopleRule + promptTail
+	podcastDeepPrompt   = podcastIntro + deepBody + podcastPeopleRule + podcastReferencesRule + promptTail
 )
 
 // LangSameAsTranscript asks for the transcript's own language. cast2md reports

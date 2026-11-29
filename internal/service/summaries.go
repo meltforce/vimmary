@@ -63,7 +63,10 @@ type SummaryView struct {
 	KeyPoints   []summary.KeyPoint `json:"key_points,omitempty"`
 	Chapters    []summary.Chapter  `json:"chapters,omitempty"`
 	ActionItems []string           `json:"action_items,omitempty"`
-	References  []string           `json:"references,omitempty"`
+	// What a conversation adds; empty for a video.
+	People        []summary.Person       `json:"people,omitempty"`
+	Disagreements []summary.Disagreement `json:"disagreements,omitempty"`
+	References    []summary.Reference    `json:"references,omitempty"`
 
 	// Text is the whole summary as markdown, for both formats.
 	Text        string `json:"text"`
@@ -201,6 +204,8 @@ func viewOf(s storage.StoredSummary) *SummaryView {
 	v.KeyPoints = st.KeyPoints
 	v.Chapters = st.Chapters
 	v.ActionItems = st.ActionItems
+	v.People = st.People
+	v.Disagreements = st.Disagreements
 	v.References = st.References
 	return v
 }
