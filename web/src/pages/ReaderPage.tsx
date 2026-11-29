@@ -8,6 +8,7 @@ import {
   ensureSummary,
   fetchKarakeepStatus,
   fetchProviders,
+  fetchSummaryPrompts,
   getSummary,
   getVideo,
   markRead,
@@ -58,6 +59,7 @@ import {
   generationLine,
   generationProgress,
   lengthHint,
+  keepsProse,
   levelOf,
   parseBlocks,
   parseInline,
@@ -433,7 +435,15 @@ export default function ReaderPage() {
                   podcast={isPodcast}
                 />
               ) : (
-                <ProseSummary video={video} view={view} canSeek={playable} onSeek={openPlayer} />
+                <>
+                  <OlderFormat
+                    source={video.source}
+                    depth={selected}
+                    disabled={resummarize.isPending || inFlight || !video.transcript}
+                    onRewrite={() => resummarize.mutate({ depth: selected })}
+                  />
+                  <ProseSummary video={video} view={view} canSeek={playable} onSeek={openPlayer} />
+                </>
               )
             ) : otherDepth.isLoading ? (
               <div style={{ marginTop: 28 }}>
@@ -997,6 +1007,45 @@ function StructuredSummary({
         </section>
       ) : null}
     </>
+  );
+}
+
+/* Above a prose summary: the offer to rewrite it in the current format. It is
+   the ordinary Resummarize, so it costs a model call and is never automatic.
+   Where a stored custom prompt would answer in prose again, the note says
+   where to change that instead of offering a rewrite that changes nothing. */
+function OlderFormat({
+  source,
+  depth,
+  disabled,
+  onRewrite,
+}: {
+  source: VideoDetail["source"];
+  depth: Depth;
+  disabled: boolean;
+  onRewrite: () => void;
+}) {
+  const { data: prompts } = useQuery({
+    queryKey: ["settings", "prompts", source],
+    queryFn: () => fetchSummaryPrompts(source),
+    retry: false,
+  });
+  return (
+    <aside className="notice reader-older" aria-label="Older summary format">
+      {keepsProse(prompts, depth) ? (
+        <p>
+          This summary is in the older prose format, and the custom prompt for this depth still asks for it.{" "}
+          <Link to="/settings?tab=summaries">Reset or rewrite the prompt</Link> to get key points and chapters.
+        </p>
+      ) : (
+        <>
+          <p>This summary is in the older prose format, without key points with timestamps or chapters.</p>
+          <button type="button" className="btn" disabled={disabled} onClick={onRewrite}>
+            Rewrite
+          </button>
+        </>
+      )}
+    </aside>
   );
 }
 

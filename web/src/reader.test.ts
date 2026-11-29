@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { DepthState, SummaryView } from "./api.ts";
+import type { DepthState, SummaryPromptsInfo, SummaryView } from "./api.ts";
 import {
   chapterId,
   currentChapter,
@@ -7,6 +7,7 @@ import {
   formatLength,
   generationLine,
   generationProgress,
+  keepsProse,
   languageName,
   lengthHint,
   levelOf,
@@ -122,5 +123,26 @@ describe("chapters", () => {
     expect(currentChapter([300, 900, 1500], 120)).toBe(-1);
     expect(currentChapter([-400, 80, 700], 120)).toBe(1);
     expect(currentChapter([-900, -400, -20], 120)).toBe(2);
+  });
+});
+
+describe("keepsProse", () => {
+  const prompts: SummaryPromptsInfo = {
+    source: "youtube",
+    medium: 'Answer {"text": "..."}',
+    deep: 'Return in_short and key_points',
+    default_medium: "default medium with in_short",
+    default_deep: 'Return in_short and key_points',
+  };
+  it("is true for a depth with a custom prompt in the older format", () => {
+    expect(keepsProse(prompts, "medium")).toBe(true);
+  });
+  it("is false for the default prompt, the short depth and unknown prompts", () => {
+    expect(keepsProse(prompts, "long")).toBe(false);
+    expect(keepsProse(prompts, "short")).toBe(false);
+    expect(keepsProse(undefined, "medium")).toBe(false);
+  });
+  it("is false for a custom prompt that asks for the structured answer", () => {
+    expect(keepsProse({ ...prompts, medium: "custom, with in_short" }, "medium")).toBe(false);
   });
 });
