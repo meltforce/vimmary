@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Channels</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Library</a>
+<a href="Channels.dc.html" aria-current="page" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; background: #1A1917; font-size: 14px; font-weight: 600; color: #FFFFFF; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D9; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 80px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #1A1917">
+<div>
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Subscriptions · polled every 30 min</div>
+<h1 style="margin: 6px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Channels</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; color: #4A4843">
+<span>23 followed</span>
+<a href="Inbox.dc.html" style="font-weight: 500; text-decoration: none">7 new in the inbox</a>
+<span>1 paused</span>
+<a href="#channel-backend-notes" style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>1 feed not found</a>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3 shows</span>
+</div>
+</div>
+
+<form style="margin-top: 28px; padding-bottom: 24px; border-bottom: 1px solid #E2E0D9">
+<label for="follow-input" style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #1A1917">Follow a YouTube channel</label>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<input id="follow-input" type="text" placeholder="@handle or channel URL" style="flex: 1 1 280px; max-width: 520px; box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; font-size: 14px; color: #1A1917">
+<button type="submit" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Follow</button>
+<sc-if value="{{ importClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" onClick="{{ toggleImport }}" style="height: 40px; padding: 0 16px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Import from Google Takeout</button></sc-if>
+<sc-if value="{{ importOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" onClick="{{ toggleImport }}" style="height: 40px; padding: 0 16px; border: 1px solid #1A1917; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 600">Hide Takeout import</button></sc-if>
+</div>
+<p style="margin: 10px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: #5F5D57">The first poll runs right away. New uploads land in the Inbox for triage; Shorts and livestreams are skipped.</p>
+
+<sc-if value="{{ importOpen }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 20px; padding-top: 18px; border-top: 1px solid #E2E0D9; max-width: 720px">
+<label for="takeout-csv" style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600">Paste subscriptions.csv</label>
+<p style="margin: 0 0 10px; font-size: 13px; line-height: 1.5; color: #4A4843">Export your YouTube data at takeout.google.com (YouTube, then subscriptions), open subscriptions.csv and paste its content here. Google gives third parties no access to the subscription list, so this is the only import path.</p>
+<textarea id="takeout-csv" placeholder="Channel Id,Channel Url,Channel Title&#10;UC…,https://…,Some Channel" style="display: block; box-sizing: border-box; width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid #D5D2C9; border-radius: 10px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 1.5; color: #1A1917"></textarea>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px">
+<button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Import</button>
+<span role="status" style="font-size: 13px; color: #4A4843"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">41 followed · 3 skipped.</span> The inboxes fill within a few minutes as the channels are polled.</span>
+</div>
+</div>
+</sc-if>
+</form>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 36px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Video channels · 23<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<ul style="margin: 0; padding: 0; list-style: none">
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Techlore</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">19 in library · polled 14:02</span></span>
+</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 500; color: #1A1917; text-decoration: none"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">2</span>new in the inbox</a>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Techlore" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow Techlore" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">AI News &amp; Strategy</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">16 in library · polled 14:02</span></span>
+</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 500; color: #1A1917; text-decoration: none"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">1</span>new in the inbox</a>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause AI News &amp; Strategy" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow AI News &amp; Strategy" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="border-bottom: 1px solid #E2E0D9">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Tailscale</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">12 in library · polled 14:02</span></span>
+</a>
+<span style="font-size: 13px; color: #5F5D57">nothing new</span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Tailscale" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<sc-if value="{{ confirmClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Unfollow Tailscale" aria-expanded="false" onClick="{{ openConfirm }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button></sc-if>
+<sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Unfollow Tailscale" aria-expanded="true" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 1px solid #1A1917; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 600">Unfollow</button></sc-if>
+</div>
+</div>
+<sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+<div role="alertdialog" aria-labelledby="unfollow-title" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0 0 16px 54px; padding: 14px 0 0; border-top: 1px solid #D5D2C9">
+<div style="flex: 1 1 320px; min-width: 0">
+<div id="unfollow-title" style="font-size: 14px; font-weight: 600; color: #1A1917">Unfollow Tailscale?</div>
+<p style="margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: #4A4843">Its inbox items go with it. The 12 summaries stay in the library; following again imports the channel's current videos again.</p>
+</div>
+<div style="display: flex; gap: 8px">
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Cancel</button>
+<button type="button" onClick="{{ closeConfirm }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #C4321A; color: #FFFFFF; font-size: 13px; font-weight: 600">Unfollow</button>
+</div>
+</div>
+</sc-if>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #E7E5DE; color: #1A1917; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">simon42</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">7 in library · not polled while paused</span></span>
+</a>
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #1A1917"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5v14M15 5v14"></path></svg>Paused</span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Resume simon42" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Resume</button>
+<button type="button" aria-label="Unfollow simon42" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">AI Engineer</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">6 in library · polled 14:02</span></span>
+</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 500; color: #1A1917; text-decoration: none"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">3</span>new in the inbox</a>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause AI Engineer" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow AI Engineer" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Sarah Simionescu</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">4 in library · polled 14:02</span></span>
+</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; font-weight: 500; color: #1A1917; text-decoration: none"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">1</span>new in the inbox</a>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Sarah Simionescu" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow Sarah Simionescu" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">L</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Low Level Lab</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3 in library · last success 13:32</span></span>
+</a>
+<span style="flex: 1 1 260px; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: #4A4843"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none; margin-top: 2px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5l3 2"></path></svg><span>Feed answered 404 at 14:02 on all three attempts. YouTube does this for live channels about half the time; next poll 14:32.</span></span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Low Level Lab" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow Low Level Lab" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li id="channel-backend-notes" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">B</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Backend Notes</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">2 in library · last success Nov 24, 09:02</span></span>
+</a>
+<span style="flex: 1 1 260px; display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.45; color: #1A1917"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg><span><span style="font-weight: 600">Feed not found on 12 polls in a row since Nov 24.</span> The channel may have been renamed or deleted. <a href="#youtube-channel" style="font-weight: 500">Check on YouTube</a></span></span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Backend Notes" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow Backend Notes" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center">B</span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Bitfeld</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">2 in library · polled 14:02</span></span>
+</a>
+<span style="font-size: 13px; color: #5F5D57">nothing new</span>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Pause Bitfeld" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Pause</button>
+<button type="button" aria-label="Unfollow Bitfeld" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Unfollow</button>
+</div>
+</li>
+
+</ul>
+<button type="button" aria-expanded="false" style="margin-top: 10px; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">Show all 23 channels</button>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 40px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Podcast shows · 3<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<ul style="margin: 0; padding: 0; list-style: none">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: #C4321A; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Tiefenschärfe</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">41 of 112 episodes summarized · polled 13:55</span></span>
+</a>
+<a href="Podcasts.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none">Manage</a>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: #33312D; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Self-Hosted</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">9 of 141 episodes summarized · polled 13:55</span></span>
+</a>
+<a href="Podcasts.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none">Manage</a>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 44px; text-decoration: none; color: inherit">
+<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: #33312D; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></span>
+<span style="min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: #1A1917">Latent Space</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">6 of 98 episodes summarized · polled 13:55</span></span>
+</a>
+<a href="Podcasts.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none">Manage</a>
+</li>
+</ul>
+<a href="Podcasts.dc.html" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 10px; font-size: 13px; font-weight: 500; text-decoration: none"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Subscribe to a cast2md feed</a>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 40px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">From single videos · 212 not followed<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 0; max-width: 68ch; font-size: 13px; line-height: 1.5; color: #4A4843">Channels that reached the library through Karakeep or Add, one video at a time. They are not polled.</p>
+
+<sc-if value="{{ oneShotsOpen }}" hint-placeholder-val="{{ false }}">
+<ul style="margin: 8px 0 0; padding: 0; list-style: none">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 10px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: inherit"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">F</span><span style="font-size: 14px; font-weight: 500; color: #1A1917">Fireship</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">3 in library</span></a>
+<button type="button" aria-label="Follow Fireship" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Follow</button>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 10px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: inherit"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span><span style="font-size: 14px; font-weight: 500; color: #1A1917">[channel name]</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">2 in library</span></a>
+<button type="button" aria-label="Follow [channel name]" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Follow</button>
+</li>
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 10px 0; border-bottom: 1px solid #E2E0D9">
+<a href="Library.dc.html" style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: inherit"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #E7E5DE; color: #1A1917; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">C</span><span style="font-size: 14px; font-weight: 500; color: #1A1917">[channel name]</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">1 in library</span></a>
+<button type="button" aria-label="Follow [channel name]" style="height: 36px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Follow</button>
+</li>
+</ul>
+</sc-if>
+<sc-if value="{{ oneShotsClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" onClick="{{ toggleOneShots }}" style="margin-top: 10px; height: 40px; padding: 0 16px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Show 212 channels</button></sc-if>
+<sc-if value="{{ oneShotsOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" onClick="{{ toggleOneShots }}" style="margin-top: 10px; min-height: 40px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">Show fewer</button></sc-if>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { importOpen: false, confirmOpen: true, oneShotsOpen: false };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    function set(patch) { self.setState(Object.assign({}, self.state, patch)); }
+    return {
+      importOpen: !!st.importOpen,
+      importClosed: !st.importOpen,
+      toggleImport: function () { set({ importOpen: !self.state.importOpen }); },
+      confirmOpen: !!st.confirmOpen,
+      confirmClosed: !st.confirmOpen,
+      openConfirm: function () { set({ confirmOpen: true }); },
+      closeConfirm: function () { set({ confirmOpen: false }); },
+      oneShotsOpen: !!st.oneShotsOpen,
+      oneShotsClosed: !st.oneShotsOpen,
+      toggleOneShots: function () { set({ oneShotsOpen: !self.state.oneShotsOpen }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

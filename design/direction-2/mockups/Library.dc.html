@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Library</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" aria-current="page" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; background: #1A1917; font-size: 14px; font-weight: 600; color: #FFFFFF; text-decoration: none">Library</a>
+<a href="Channels.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D9; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 80px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #1A1917">
+<div>
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Videos and podcasts · newest first</div>
+<h1 style="margin: 6px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Library</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; color: #4A4843">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">544 in library</span>
+<span>23 unread</span>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 6px; font-weight: 500; color: #1A1917; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>8 failed, in the Inbox</a>
+</div>
+</div>
+
+<div role="region" aria-label="Active filters" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: 44px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<sc-if value="{{ topicOn }}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: #5F5D57">Filtered by</span>
+<button type="button" onClick="{{ removeTopic }}" aria-label="Remove topic filter: self-hosting" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border: 0; border-radius: 6px; background: #E7E5DE; color: #1A1917; font-size: 13px"><span style="color: #4A4843">Topic</span><span style="font-weight: 600">self-hosting</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+<button type="button" onClick="{{ removeTopic }}" style="height: 32px; padding: 0 4px; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">Clear all</button>
+<span style="margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">31 of 544 · page 1 of 2</span>
+</sc-if>
+<sc-if value="{{ topicOff }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; color: #5F5D57">No filters. Pick a type, channel or topic on the right.</span>
+<span style="margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">544 items · page 1 of 28</span>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; margin-top: 20px">
+
+<div style="flex: 999 1 560px; min-width: 0">
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 8px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">November 2026<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">14:22</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #C4321A"></span><span style="font-weight: 600; color: #1A1917">Tailscale</span><span>· Video · Nov 26 · unread</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Tailscale Services: publish an internal app without a reverse proxy</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">A service gets its own tailnet name and ACL entry, so a reverse proxy and a public certificate are no longer needed for internal tools.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">22:10</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">simon42</span><span>· Video · Nov 24 · German · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Home Assistant auf Proxmox: die komplette Einrichtung</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Home Assistant OS läuft als VM unter Proxmox am stabilsten; Backups und USB-Durchreichung werden Schritt für Schritt eingerichtet.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">18:45</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #C4321A"></span><span style="font-weight: 600; color: #1A1917">Techlore</span><span>· Video · Nov 21 · unread</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Degoogling in 2026: everything I self-host now</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Mail stays with a paid provider; photos, notes, passwords and calendars move to one small home server behind a VPN.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">9:58</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">Tailscale</span><span>· Video · Nov 18 · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Running an exit node on a Raspberry Pi</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">A Pi 5 routes a household's traffic at line speed for most connections; IP forwarding and the advertise flag are the only setup.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">31:05</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">AI Engineer</span><span>· Video · Nov 12 · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Local LLMs in production: what serving on your own GPUs costs</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Below roughly two million tokens a day, a hosted API is cheaper than an owned GPU once power and idle time are counted.</p>
+</div>
+</a>
+
+<a href="Podcast-Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Podcast cover" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; overflow: hidden; background: #1A1917"><div aria-hidden="true" style="position: absolute; left: -14px; top: -43px; width: 163px; height: 163px; overflow: hidden; background: #2E4A62; filter: blur(13px) saturate(1.1) brightness(0.72)"><span style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span></div><div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 77px; height: 77px; overflow: hidden; background: #2E4A62; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" style="position: relative"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #C4321A"></span><span style="font-weight: 600; color: #1A1917">Self-Hosted</span><span>· Podcast · 58 min · Nov 9 · unread</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Episode 141: Backups you have actually restored</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">A backup counts once a restore has been tested; the hosts schedule a quarterly restore drill and keep one copy offline.</p>
+</div>
+</a>
+
+<h2 style="display: flex; align-items: center; gap: 14px; margin: 36px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">October 2026<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">16:30</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">Techlore</span><span>· Video · Oct 30 · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Password managers you can host yourself, compared</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Vaultwarden wins on client support, KeePassXC with file sync on simplicity; both need an offsite copy of the vault.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">27:44</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">simon42</span><span>· Video · Oct 22 · German · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Zigbee2MQTT oder ZHA? Der Vergleich nach zwei Jahren</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Zigbee2MQTT unterstützt mehr Geräte und läuft unabhängig von Home Assistant; ZHA ist schneller eingerichtet.</p>
+</div>
+</a>
+
+<a href="Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Video thumbnail" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; background: #1A1917"><span style="position: absolute; right: 5px; bottom: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.6); padding: 1px 5px; border-radius: 4px">12:07</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">Tailscale</span><span>· Video · Oct 15 · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Headscale or Tailscale: when the control server is yours</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">Headscale keeps coordination on your own hardware at the cost of features such as Funnel and the admin console.</p>
+</div>
+</a>
+
+<a href="Podcast-Reader.dc.html" style="display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #E2E0D9; text-decoration: none; color: inherit">
+<div role="img" aria-label="Podcast cover" style="flex: none; position: relative; width: 136px; height: 77px; border-radius: 8px; overflow: hidden; background: #1A1917"><div aria-hidden="true" style="position: absolute; left: -14px; top: -43px; width: 163px; height: 163px; overflow: hidden; background: #2E4A62; filter: blur(13px) saturate(1.1) brightness(0.72)"><span style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span></div><div style="position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 77px; height: 77px; overflow: hidden; background: #2E4A62; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; right: -18%; bottom: -18%; width: 70%; height: 70%; border-radius: 50%; background: #D9A441"></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" style="position: relative"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></div></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5F5D57"><span style="font-weight: 600; color: #1A1917">Self-Hosted</span><span>· Podcast · 1 h 04 min · Oct 8 · read</span></div>
+<h3 style="margin: 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; line-height: 1.22; font-weight: 600; letter-spacing: -0.015em">Episode 138: The low-power home server</h3>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 15px; line-height: 1.5; color: #33312D">An N100 mini PC idles at six watts and runs a dozen containers; spinning disks, not the CPU, dominate the power bill.</p>
+</div>
+</a>
+
+<nav aria-label="Pages" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">Page 1 of 2 · 20 per page</span>
+<button type="button" disabled="" style="margin-left: auto; height: 40px; padding: 0 16px; border: 1px solid #E2E0D9; border-radius: 8px; background: transparent; color: #5F5D57; font-size: 13px; font-weight: 500; cursor: default">Previous</button>
+<button type="button" style="height: 40px; padding: 0 16px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Next</button>
+</nav>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 40px; padding-top: 16px; border-top: 1px solid #E2E0D9; font-size: 13px; color: #4A4843">
+<span>Atom feed</span>
+<a href="#feed-videos" style="font-weight: 500; color: #1A1917">Videos</a>
+<a href="#feed-podcasts" style="font-weight: 500; color: #1A1917">Podcasts</a>
+<a href="#feed-all" style="font-weight: 500; color: #1A1917">All</a>
+<span style="margin-left: auto">Queued, failed and caption-less items are in the <a href="Inbox.dc.html" style="font-weight: 500">Inbox</a>.</span>
+</div>
+</div>
+
+<aside aria-label="Filters" style="flex: 1 1 240px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Type</h2>
+<div role="group" aria-label="Type" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ typeSegs }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Read state</h2>
+<div role="group" aria-label="Read state" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ readSegs }}" as="s" hint-placeholder-count="2">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Topics</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span>automation</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">52</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span>ai tools</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">47</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span>open-source</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">38</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span>privacy</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">32</span></button></li>
+<li>
+<sc-if value="{{ topicOn }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="true" onClick="{{ removeTopic }}" style="box-sizing: border-box; width: calc(100% + 20px); margin: 0 -10px; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: #1A1917; font-size: 14px; font-weight: 600; color: #FFFFFF; text-align: left"><span style="flex: 1">self-hosting</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #FFFFFF">31</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+<sc-if value="{{ topicOff }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="false" onClick="{{ addTopic }}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span>self-hosting</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">31</span></button></sc-if>
+</li>
+</ul>
+<button type="button" aria-expanded="false" style="margin-top: 6px; min-height: 36px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">All 838 topics</button>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Channels and shows</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span><span style="flex: 1">Techlore</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">19</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span><span style="flex: 1">AI News &amp; Strategy</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">16</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">T</span><span style="flex: 1">Tailscale</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">12</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">S</span><span style="flex: 1">simon42</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">7</span></button></li>
+<li><button type="button" aria-pressed="false" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; text-align: left"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; border-radius: 50%; background: #1A1917; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">A</span><span style="flex: 1">AI Engineer</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">6</span></button></li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px">
+<button type="button" aria-expanded="false" style="min-height: 36px; padding: 0; border: 0; background: transparent; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px">All 58 channels</button>
+<a href="Channels.dc.html" style="display: flex; align-items: center; min-height: 36px; font-size: 13px; font-weight: 500; text-decoration: none">Manage subscriptions</a>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Added</h2>
+<div role="group" aria-label="Added" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ addedSegs }}" as="s" hint-placeholder-count="4">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+<div>
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Summary language</h2>
+<div role="group" aria-label="Summary language" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ langSegs }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+
+</aside>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { type: 'all', read: 'all', added: 'any', lang: 'any', topicOn: true };
+  }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    function seg(key, def, opts) {
+      var cur = st[key] || def;
+      return opts.map(function (o) {
+        return {
+          label: o[1],
+          active: cur === o[0],
+          inactive: cur !== o[0],
+          pick: function () { var n = Object.assign({}, self.state); n[key] = o[0]; self.setState(n); }
+        };
+      });
+    }
+    var topicOn = st.topicOn !== false;
+    return {
+      typeSegs: seg('type', 'all', [['all', 'All'], ['video', 'Videos'], ['podcast', 'Podcasts']]),
+      readSegs: seg('read', 'all', [['all', 'All'], ['unread', 'Unread']]),
+      addedSegs: seg('added', 'any', [['any', 'Any'], ['week', 'Week'], ['month', 'Month'], ['year', 'Year']]),
+      langSegs: seg('lang', 'any', [['any', 'Any'], ['en', 'English'], ['de', 'German']]),
+      topicOn: topicOn,
+      topicOff: !topicOn,
+      removeTopic: function () { self.setState(Object.assign({}, self.state, { topicOn: false })); },
+      addTopic: function () { self.setState(Object.assign({}, self.state, { topicOn: true })); }
+    };
+  }
+}
+</script>
+</body>
+</html>

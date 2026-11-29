@@ -21,15 +21,15 @@ identifier rather than estimated.
 
 ---
 
-## 2026-11-29 — Direction 2 replaces Shelf, with four amendments to its handover
+## 2026-11-29 — Direction 2 replaces Shelf, with amendments to its handover
 
 **Decided:** 2026-11-29 (operator). Not implemented yet.
 
 **Decision.** The design package in `design/direction-2/` (`HANDOVER.md`,
 `tokens.css`, two reference artboards) becomes vimmary's design. It is kept as
 delivered; the points below override it where they differ. Mockups of every
-view, with these amendments applied:
-https://claude.ai/artifact/LjwSs7q7JV9QhADwPbjihZ
+view, with these amendments applied, are in `design/direction-2/mockups/`
+(canvas: https://claude.ai/artifact/LjwSs7q7JV9QhADwPbjihZ).
 
 1. **Every view moves to Direction 2.** The package designs only Today and the
    video reading view; Inbox, Library, Search, Channels, Podcasts, Stats,
@@ -51,6 +51,12 @@ https://claude.ai/artifact/LjwSs7q7JV9QhADwPbjihZ
    centred in the 16:9 box; the bands left and right show the same artwork
    enlarged and blurred. This replaces HANDOVER §4's square cover right-aligned
    in the slot.
+6. **Existing summaries are not regenerated in bulk.** A summary written
+   before the structured format keeps rendering as one prose block; the
+   structured layout applies to summaries written in the new format.
+7. **Topic consolidation is not part of the redesign.** The existing
+   consolidation action runs once after the redesign ships, on the operator's
+   call.
 
 **Reasoning.**
 - (1) Restyling only two views would leave the rest in a second visual
@@ -63,6 +69,11 @@ https://claude.ai/artifact/LjwSs7q7JV9QhADwPbjihZ
   storing would repeat that cost on every switch.
 - (5) Mixed rows with 16:9 thumbnails and square covers break the column the
   titles align to.
+- (6) Regenerating 544 summaries costs a full summary run per item for rows
+  that are mostly not reread. Whether older rows are regenerated is decided
+  once the mixed library has been seen in use.
+- (7) Consolidation rewrites production data and has its own action in
+  Settings; it does not need to ship with a UI change.
 
 **Trigger to re-open.** (3) if the wait for a new depth proves too long in use;
 (5) if real cover artwork makes the blurred bands look muddy.

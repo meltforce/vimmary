@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vimmary – Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Libre+Franklin:wght@500;600;700&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F3EF}
+a{color:#C4321A}a:hover{color:#8F2412}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1A1917; background: #F4F3EF; min-height: 100vh; -webkit-font-smoothing: antialiased">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 10px clamp(20px, 4vw, 56px); border-bottom: 1px solid #E2E0D9">
+<a href="Main.dc.html" style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; color: #1A1917; text-decoration: none; min-height: 44px; display: flex; align-items: center">vimmary</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Today</a>
+<a href="Inbox.dc.html" style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Inbox <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #C4321A; border-radius: 999px; padding: 1px 7px">7</span></a>
+<a href="Library.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Library</a>
+<a href="Channels.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #1A1917; text-decoration: none">Channels</a>
+</nav>
+<label style="flex: 1 1 240px; max-width: 420px; margin-left: auto; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D9; box-sizing: border-box">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span>
+<input type="search" placeholder="Search summaries and transcripts" style="flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #1A1917; outline: none">
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">⌘K</span>
+</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Overlays.dc.html" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Add</a>
+<a href="Overlays.dc.html" aria-label="Account, stats and settings" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #1A1917; text-decoration: none"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; background: #E7E5DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span></a>
+</div>
+</header>
+
+<main style="box-sizing: border-box; max-width: 1280px; margin: 0 auto; padding: 32px clamp(20px, 4vw, 56px) 96px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 20px; border-bottom: 2px solid #1A1917">
+<div>
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">vimmary.meltrocker.net</div>
+<h1 style="margin: 6px 0 0; font-family: 'Libre Franklin', Inter, sans-serif; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em">Settings</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 14px; color: #4A4843">
+<span>Signed in as <strong style="font-weight: 600; color: #1A1917">alex</strong></span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1A1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin</span>
+<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">via tsidp</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-start; margin-top: 32px">
+
+<nav aria-label="Settings sections" style="flex: 1 1 200px; min-width: 0; display: flex; flex-wrap: wrap; gap: 24px 32px">
+
+<div style="flex: 1 1 160px; min-width: 0">
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">You</h2>
+<ul style="margin: 0; padding: 0; list-style: none; border-left: 1px solid #D5D2C9">
+<li><a href="#identity" aria-current="true" style="display: flex; align-items: center; min-height: 36px; padding: 0 12px; margin-left: -1px; border-left: 2px solid #C4321A; font-size: 14px; font-weight: 600; color: #1A1917; text-decoration: none">Identity</a></li>
+<li><a href="#account" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Account</a></li>
+<li><a href="#password" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Password</a></li>
+<li><a href="#linked" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Linked logins</a></li>
+<li><a href="#sessions" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Sessions</a></li>
+<li><a href="#tokens" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Access tokens</a></li>
+</ul>
+</div>
+
+<div style="flex: 1 1 160px; min-width: 0">
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Integrations</h2>
+<ul style="margin: 0; padding: 0; list-style: none; border-left: 1px solid #D5D2C9">
+<li><a href="#karakeep" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Karakeep</a></li>
+<li><a href="#feed" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Feed</a></li>
+<li><a href="#podcasts" style="display: flex; align-items: center; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Podcasts</a></li>
+</ul>
+</div>
+
+<div style="flex: 1 1 160px; min-width: 0">
+<h2 style="margin: 0 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Service</h2>
+<ul style="margin: 0; padding: 0; list-style: none; border-left: 1px solid #D5D2C9">
+<li><a href="#summaries" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Summaries<span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57">everyone</span></a></li>
+<li><a href="#llm" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">LLM providers<span style="display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>admin</span></a></li>
+<li><a href="#users" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">Users<span style="display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>admin</span></a></li>
+<li><a href="#new-user" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">New user<span style="display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>admin</span></a></li>
+<li><a href="#new-accounts" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 0 13px; font-size: 14px; color: #33312D; text-decoration: none">New accounts<span style="display: inline-flex; align-items: center; gap: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #5F5D57"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>admin</span></a></li>
+</ul>
+</div>
+</nav>
+
+<div style="flex: 999 1 560px; min-width: 0; max-width: 860px">
+
+<!-- IDENTITY -->
+<section id="identity" aria-labelledby="h-identity">
+<h2 id="h-identity" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Identity<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Who you are to vimmary, and how it looks in this browser. Logins and sessions are under Account.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Account</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">alex</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Name</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">Alex Berger</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Role</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">Admin</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Signed in by</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">Single sign-on</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Podcasts</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">cast2md is configured</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div id="l-appearance" style="flex: 0 0 176px; padding-top: 12px; font-size: 13px; font-weight: 600; color: #4A4843">Appearance</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div role="group" aria-labelledby="l-appearance" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ themes }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Auto follows the system setting. The choice is stored in this browser.</p>
+</div>
+</div>
+</section>
+
+<!-- ACCOUNT -->
+<section id="account" aria-labelledby="h-account" style="margin-top: 56px">
+<h2 id="h-account" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Account<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">How you sign in to vimmary. Signing out ends the session of this browser.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Login</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">alex</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Signed in by</div><div style="flex: 1 1 320px; min-width: 0; font-size: 14px">tsidp</div></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9"><div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Session</div><div style="flex: 1 1 320px; min-width: 0"><a href="Login.dc.html" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none; box-sizing: border-box"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"></path></svg>Sign out</a></div></div>
+</section>
+
+<!-- PASSWORD -->
+<section id="password" aria-labelledby="h-password" style="margin-top: 56px">
+<h2 id="h-password" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Password<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">You sign in with the username <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">alex</span>. A new password needs at least 12 characters.</p>
+<form style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 32px; font-size: 13px; font-weight: 600; color: #4A4843">Change password</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px">
+<div style="flex: 1 1 150px; max-width: 200px; display: flex; flex-direction: column; gap: 6px"><label for="pw-current" style="font-size: 12px; font-weight: 500; color: #5F5D57">Current</label><input id="pw-current" type="password" autocomplete="current-password" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px"></div>
+<div style="flex: 1 1 150px; max-width: 200px; display: flex; flex-direction: column; gap: 6px"><label for="pw-new" style="font-size: 12px; font-weight: 500; color: #5F5D57">New</label><input id="pw-new" type="password" autocomplete="new-password" minlength="12" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px"></div>
+<div style="flex: 1 1 150px; max-width: 200px; display: flex; flex-direction: column; gap: 6px"><label for="pw-repeat" style="font-size: 12px; font-weight: 500; color: #5F5D57">Repeat</label><input id="pw-repeat" type="password" autocomplete="new-password" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px"></div>
+<button type="submit" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Change password</button>
+</div>
+</form>
+</section>
+
+<!-- LINKED LOGINS -->
+<section id="linked" aria-labelledby="h-linked" style="margin-top: 56px">
+<h2 id="h-linked" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Linked tsidp logins<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Each login listed here signs you in to this account. Linking takes you to tsidp and back.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13px; font-weight: 600; color: #4A4843">alex@example.org</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="font-size: 13px; color: #33312D">Linked Sep 14 · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">idp.example.ts.net</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Unlink</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Add</div>
+<div style="flex: 1 1 320px; min-width: 0"><form method="post" action="#linked"><button type="submit" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Link a tsidp login</button></form>
+<p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Unlink is unavailable on the last way you can sign in.</p></div>
+</div>
+</section>
+
+<!-- SESSIONS -->
+<section id="sessions" aria-labelledby="h-sessions" style="margin-top: 56px">
+<h2 id="h-sessions" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Sessions<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Every browser signed in to this account. Revoking one signs it out.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Firefox on macOS</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #33312D"><span style="font-size: 12px; font-weight: 600; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 8px">This browser</span>Last used Nov 29, 07:42 · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">100.101.4.12</span></span>
+<a href="Login.dc.html" style="display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; text-decoration: none; box-sizing: border-box">Sign out</a>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Safari on iOS</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="font-size: 13px; color: #33312D">Last used Nov 28, 22:10 · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">100.88.17.3</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Revoke</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Chrome on Linux</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="font-size: 13px; color: #33312D">Last used Nov 20, 09:05 · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">100.64.9.40</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Revoke</button>
+</div>
+</div>
+</section>
+
+<!-- ACCESS TOKENS -->
+<section id="tokens" aria-labelledby="h-tokens" style="margin-top: 56px">
+<h2 id="h-tokens" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Access tokens<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Tokens let programs act as you without a browser: <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">mcp</span> for MCP clients at <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">/mcp</span>, <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">api</span> for the REST API. A token is shown once, when it is created.</p>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #1A1917">claude.ai connector</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #33312D"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 2px 7px">mcp</span>Created Oct 3 · last used Nov 29 · no expiry</span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Revoke</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #1A1917">Shortcuts on iPhone</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #33312D"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 2px 7px">api</span><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 2px 7px">mcp</span>Created Nov 2 · never used · expires Jan 31</span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Revoke</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #5F5D57">Grafana export</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #33312D"><span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 2px 7px">api</span>Created Aug 12 · last used Nov 9 ·<span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: #1A1917"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>expired Nov 10</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Revoke</button>
+</div>
+</div>
+
+<form style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 32px; font-size: 13px; font-weight: 600; color: #4A4843">New token</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px">
+<div style="flex: 1 1 200px; max-width: 260px; display: flex; flex-direction: column; gap: 6px"><label for="tok-name" style="font-size: 12px; font-weight: 500; color: #5F5D57">Name</label><input id="tok-name" maxlength="128" value="laptop MCP" placeholder="Name, e.g. laptop MCP" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px"></div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px">
+<legend style="padding: 0; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #5F5D57">Scopes</legend>
+<div style="display: flex; gap: 6px; height: 40px; align-items: center">
+<label style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; box-sizing: border-box"><input type="checkbox" checked="checked" style="width: 16px; height: 16px; margin: 0; accent-color: #1A1917">mcp</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; box-sizing: border-box"><input type="checkbox" style="width: 16px; height: 16px; margin: 0; accent-color: #1A1917">api</label>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tok-exp" style="font-size: 12px; font-weight: 500; color: #5F5D57">Expires after</label>
+<span style="position: relative; display: inline-flex"><select id="tok-exp" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>30 days</option><option selected="selected">90 days</option><option>1 year</option><option>No expiry</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<button type="submit" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Create token</button>
+</div>
+</form>
+
+<div role="status" style="margin-top: 16px; padding: 16px 18px; border-left: 2px solid #C4321A; background: #FFFFFF; border-radius: 0 10px 10px 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px">
+<div style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #C4321A">Copy it now · shown once</div>
+<span style="font-size: 13px; color: #5F5D57">laptop MCP · mcp · expires Feb 27</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
+<code style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 40px; line-height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #F4F3EF; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917; box-sizing: border-box">vimmary_pat_4hT9qLm2Zx8RvB1nKc7WfY3sPd6Ge0JaQu5</code>
+<button type="button" style="flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button>
+</div>
+<p style="margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: #33312D">“laptop MCP” is shown only this once. Send it as <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #1A1917">Authorization: Bearer …</span></p>
+</div>
+</section>
+
+<!-- KARAKEEP -->
+<section id="karakeep" aria-labelledby="h-karakeep" style="margin-top: 56px">
+<h2 id="h-karakeep" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Karakeep<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">A bookmark tagged in Karakeep arrives here through the webhook; the API key lets vimmary write the summary back and pull older bookmarks in bulk.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">API key</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span><span aria-hidden="true" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; letter-spacing: 0.12em; color: #1A1917">••••••••••••</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Configured, hidden</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Change</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Webhook URL</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 12px">
+<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">https://vimmary.meltrocker.net/webhook/karakeep</span>
+<button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Bearer token</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; min-width: 0"><span aria-hidden="true" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; letter-spacing: 0.12em; color: #1A1917">••••••••••••••••••••</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Hidden</span></span>
+<button type="button" aria-pressed="false" style="flex: none; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Show</button>
+<button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Bulk import</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<p style="margin: 0 0 12px; max-width: 58ch; font-size: 14px; line-height: 1.55; color: #33312D">Pulls every YouTube bookmark in Karakeep. Already-summarized ones are skipped, and the queue spaces the InnerTube calls out by itself.</p>
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Import bookmarks</button>
+<div role="log" style="display: flex; gap: 14px; margin-top: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #33312D"><time style="color: #5F5D57">07:41</time><span>412 found · 37 imported · 375 skipped</span></div>
+</div>
+</div>
+</section>
+
+<!-- FEED -->
+<section id="feed" aria-labelledby="h-feed" style="margin-top: 56px">
+<h2 id="h-feed" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Feed<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Atom, authenticated by the token in the path — anyone holding the URL can read the feed, so treat it as the secret it is.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Videos</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">https://vimmary.meltrocker.net/feed/atom/3b9e0c7a51d24f86a0c1e9d7b4f2a6e8</span><button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button></div>
+<p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">The original feed. Existing subscriptions keep this content.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Podcasts</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">https://vimmary.meltrocker.net/feed/atom/3b9e0c7a51d24f86a0c1e9d7b4f2a6e8/podcasts</span><button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button></div>
+<p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Episode summaries only.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Everything</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">https://vimmary.meltrocker.net/feed/atom/3b9e0c7a51d24f86a0c1e9d7b4f2a6e8/all</span><button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy</button></div>
+<p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Both kinds; each entry is tagged with its type.</p>
+</div>
+</div>
+</section>
+
+<!-- PODCASTS -->
+<section id="podcasts" aria-labelledby="h-podcasts" style="margin-top: 56px">
+<h2 id="h-podcasts" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Podcasts<span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Which shows get summarized as cast2md finishes transcribing them. Switching a feed on summarizes its most recent episodes right away and takes the newest of them as the watermark, so the batch is never fetched twice.</p>
+
+<div style="display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<button type="button" role="switch" aria-checked="true" aria-label="Subscribe to Tiefenschärfe" style="flex: none; width: 52px; height: 44px; margin-top: -9px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 999px; background: #1A1917"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+<div style="flex: 1; min-width: 0">
+<div style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Tiefenschärfe</div>
+<div style="margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">112 of 118 transcribed in cast2md · 37 summarized here · polled Nov 29, 06:00</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-top: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc1-depth" style="font-size: 12px; font-weight: 500; color: #5F5D57">Depth</label><span style="position: relative; display: inline-flex"><select id="pc1-depth" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>Short</option><option selected="selected">Medium</option><option>Long</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc1-init" style="font-size: 12px; font-weight: 500; color: #5F5D57">On subscribe</label><span style="position: relative; display: inline-flex"><select id="pc1-init" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>none</option><option>last 1</option><option>last 3</option><option selected="selected">last 5</option><option>last 10</option><option>last 25</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<span aria-hidden="true" style="width: 1px; height: 40px; background: #E2E0D9"></span>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc1-bf" style="font-size: 12px; font-weight: 500; color: #5F5D57">Backfill size</label><span style="position: relative; display: inline-flex"><select id="pc1-bf" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option selected="selected">last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<button type="button" title="Summarize the newest completed episodes without moving the watermark" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">112</span></button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">6</span></button>
+</div>
+<p role="status" style="margin: 10px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #33312D">5 queued · 0 skipped</p>
+</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<button type="button" role="switch" aria-checked="true" aria-label="Subscribe to Hörsaal Technik" style="flex: none; width: 52px; height: 44px; margin-top: -9px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 999px; background: #1A1917"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span></button>
+<div style="flex: 1; min-width: 0">
+<div style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Hörsaal Technik</div>
+<div style="margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">41 of 64 transcribed in cast2md · 0 summarized here · never polled</div>
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #33312D">The first poll has not completed. The poller retries within a poll interval.</p>
+<p style="display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #C4321A"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 2px"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17v.5"></path></svg>cast2md answered 503 Service Unavailable while listing episodes.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-top: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc2-depth" style="font-size: 12px; font-weight: 500; color: #5F5D57">Depth</label><span style="position: relative; display: inline-flex"><select id="pc2-depth" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>Short</option><option>Medium</option><option selected="selected">Long</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc2-init" style="font-size: 12px; font-weight: 500; color: #5F5D57">On subscribe</label><span style="position: relative; display: inline-flex"><select id="pc2-init" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>none</option><option>last 1</option><option selected="selected">last 3</option><option>last 5</option><option>last 10</option><option>last 25</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<span aria-hidden="true" style="width: 1px; height: 40px; background: #E2E0D9"></span>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc2-bf" style="font-size: 12px; font-weight: 500; color: #5F5D57">Backfill size</label><span style="position: relative; display: inline-flex"><select id="pc2-bf" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option selected="selected">last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">41</span></button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">23</span></button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid #E2E0D9">
+<button type="button" role="switch" aria-checked="false" aria-label="Subscribe to Feldnotizen" style="flex: none; width: 52px; height: 44px; margin-top: -9px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: relative; width: 44px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px #5F5D57"><span style="position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 50%; background: #5F5D57"></span></span></button>
+<div style="flex: 1; min-width: 0">
+<div style="font-family: 'Libre Franklin', Inter, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">Feldnotizen</div>
+<div style="margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">0 of 52 transcribed in cast2md · 0 summarized here</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; margin-top: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc3-depth" style="font-size: 12px; font-weight: 500; color: #5F5D57">Depth</label><span style="position: relative; display: inline-flex"><select id="pc3-depth" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>Short</option><option selected="selected">Medium</option><option>Long</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc3-init" style="font-size: 12px; font-weight: 500; color: #5F5D57">On subscribe</label><span style="position: relative; display: inline-flex"><select id="pc3-init" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>none</option><option>last 1</option><option>last 3</option><option selected="selected">last 5</option><option>last 10</option><option>last 25</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<span aria-hidden="true" style="width: 1px; height: 40px; background: #E2E0D9"></span>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pc3-bf" style="font-size: 12px; font-weight: 500; color: #5F5D57">Backfill size</label><span style="position: relative; display: inline-flex"><select id="pc3-bf" style="appearance: none; -webkit-appearance: none; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option selected="selected">last 5</option><option>last 10</option><option>last 25</option><option>last 50</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Backfill</button>
+<button type="button" disabled="disabled" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500; opacity: 0.45">Summarize all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0</span></button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Transcribe all <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">52</span></button>
+</div>
+<p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Summarize all and Transcribe all ask for confirmation first. Episodes transcribed for an unsubscribed feed arrive once it is switched on.</p>
+</div>
+</div>
+</section>
+
+<!-- SUMMARIES -->
+<section id="summaries" aria-labelledby="h-summaries" style="margin-top: 56px">
+<h2 id="h-summaries" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Summaries<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.06em; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 7px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>Applies to everyone</span><span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Which model writes the summary, and what it is asked for at each depth. Both apply to everyone: a summary is stored once per video and depth, and shared. A change applies to the next summary written; depths already stored stay as they are until someone resummarizes them.</p>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="sum-model" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Model</label>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="position: relative; display: inline-flex; flex: 1 1 220px; max-width: 360px"><select id="sum-model" style="appearance: none; -webkit-appearance: none; width: 100%; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>Provider default</option><optgroup label="Claude"><option selected="selected">Claude Sonnet 5.5</option><option>Claude Opus 5.5</option><option>Claude Haiku 5</option></optgroup><optgroup label="Mistral"><option>Mistral Medium</option><option>Mistral Large</option></optgroup></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+<button type="button" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Save</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div id="l-arrival" style="flex: 0 0 176px; padding-top: 12px; font-size: 13px; font-weight: 600; color: #4A4843">Written on arrival</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div role="group" aria-labelledby="l-arrival" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ arrivals }}" as="s" hint-placeholder-count="3">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+<p style="margin: 8px 0 0; max-width: 60ch; font-size: 12px; line-height: 1.5; color: #5F5D57">The depth written when a video arrives. The other two are written the first time a reader picks them, then stored and kept. A podcast feed sets its own depth under Podcasts.</p>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Topics</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Consolidate topics</button>
+<p style="margin: 8px 0 0; max-width: 60ch; font-size: 12px; line-height: 1.5; color: #5F5D57">Merges singular/plural pairs, spelling variants and one-off tags into the tags already in use. New summaries are steered toward the existing set on their own. Asks for confirmation; costs one model call.</p>
+<p role="status" style="margin: 6px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #33312D">838 → 412 tags · 426 merged · 301 videos updated</p>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div id="l-src" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Prompts for</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div role="group" aria-labelledby="l-src" style="display: inline-flex; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ sources }}" as="s" hint-placeholder-count="2">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Short prompt</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 14px">Default <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">· in short + key points</span></span>
+<sc-if value="{{ shortOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" aria-controls="prompt-short" onClick="{{ toggleShort }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Close</button></sc-if>
+<sc-if value="{{ shortClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" aria-controls="prompt-short" onClick="{{ toggleShort }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Edit</button></sc-if>
+</div>
+<sc-if value="{{ shortOpen }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 12px">
+<label for="prompt-short" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Short prompt</label>
+<textarea id="prompt-short" rows="8" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; resize: vertical">Summarize "{{ ph.title }}" in {{ ph.language }}.
+Return JSON with: in_short (2-3 sentences) and key_points (3-5 items, each claim, detail, timestamp).
+No chapters.
+
+Transcript:
+{{ ph.transcript }}</textarea>
+<div style="display: flex; gap: 8px; margin-top: 10px"><button type="button" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Save</button></div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Medium prompt</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Edited <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 400; color: #5F5D57">· adds chapters</span></span>
+<sc-if value="{{ mediumOpen }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="true" aria-controls="prompt-medium" onClick="{{ toggleMedium }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Close</button></sc-if>
+<sc-if value="{{ mediumClosed }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="false" aria-controls="prompt-medium" onClick="{{ toggleMedium }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Edit</button></sc-if>
+</div>
+<sc-if value="{{ mediumOpen }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 12px">
+<label for="prompt-medium" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Medium prompt</label>
+<textarea id="prompt-medium" rows="13" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; resize: vertical">You summarize a talk for a reader who will not watch it.
+Title: {{ ph.title }}
+Write in {{ ph.language }}.
+
+Return JSON with:
+- in_short: 2-3 sentences, the conclusion first
+- key_points: 3-5 items with claim, detail, timestamp
+- chapters: title (2-5 words), timestamp, summary (one paragraph)
+- topics: up to 5, reuse existing tags where they fit
+
+Transcript:
+{{ ph.transcript }}</textarea>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px">
+<button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Save</button>
+<button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Reset to default</button>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; padding-top: 9px; font-size: 13px; font-weight: 600; color: #4A4843">Long prompt</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; font-size: 14px">Default <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #5F5D57">· adds paragraphs per chapter</span></span>
+<sc-if value="{{ longOpen }}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="true" aria-controls="prompt-long" onClick="{{ toggleLong }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Close</button></sc-if>
+<sc-if value="{{ longClosed }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="false" aria-controls="prompt-long" onClick="{{ toggleLong }}" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Edit</button></sc-if>
+</div>
+<sc-if value="{{ longOpen }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 12px">
+<label for="prompt-long" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Long prompt</label>
+<textarea id="prompt-long" rows="10" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.6; resize: vertical">Summarize "{{ ph.title }}" in {{ ph.language }} for a close reader.
+Return JSON with in_short, key_points, chapters and topics as for Medium,
+and per chapter a summary_long of two to four paragraphs.
+
+Transcript:
+{{ ph.transcript }}</textarea>
+<div style="display: flex; gap: 8px; margin-top: 10px"><button type="button" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Save</button></div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Placeholders</div>
+<div style="flex: 1 1 320px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">{{ ph.title }} · {{ ph.language }} · {{ ph.transcript }}</div>
+</div>
+</section>
+
+<!-- LLM PROVIDERS -->
+<section id="llm" aria-labelledby="h-llm" style="margin-top: 56px">
+<h2 id="h-llm" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">LLM providers<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.06em; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 7px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin only</span><span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Service-wide. The Mistral key also serves podcast transcription, and embeddings when the embedding model is mistral-embed; the Anthropic key may be left empty. A key works as soon as it is saved.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Mistral key</div>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+<span><span aria-hidden="true" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; letter-spacing: 0.12em; color: #1A1917">••••••••••••</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Configured, hidden</span></span>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Replace</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="llm-anthropic" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Anthropic key</label>
+<div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<input id="llm-anthropic" type="password" placeholder="Paste key" style="box-sizing: border-box; flex: 1 1 200px; max-width: 280px; height: 40px; padding: 0 12px; border: 1px solid #1A1917; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px">
+<button type="button" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Save</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Cancel</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Remove</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Embedding model</div>
+<div style="flex: 1 1 320px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #1A1917">mistral-embed</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="llm-provider" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Summary provider</label>
+<div style="flex: 1 1 320px; min-width: 0"><span style="position: relative; display: inline-flex"><select id="llm-provider" style="appearance: none; -webkit-appearance: none; min-width: 180px; height: 40px; padding: 0 36px 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px; font-family: inherit"><option>Mistral</option><option selected="selected">Claude</option></select><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5F5D57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; right: 12px; top: 13px; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+<p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Only providers with a key are offered. With an AI gateway configured, the Anthropic row shows the gateway host instead of a key.</p></div>
+</div>
+</section>
+
+<!-- USERS -->
+<section id="users" aria-labelledby="h-users" style="margin-top: 56px">
+<h2 id="h-users" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">Users<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.06em; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 7px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin only</span><span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Disabling an account signs it out everywhere and refuses its logins. Only an account without library items can be deleted.</p>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #1A1917">alex</span><span style="font-size: 11px; font-weight: 600; color: #FFFFFF; background: #1A1917; border-radius: 6px; padding: 2px 7px">Admin</span><span style="font-size: 11px; font-weight: 600; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 2px 7px">You</span></div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-size: 13px; line-height: 1.5; color: #33312D">password (alex), alex@example.org · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">544</span> items · last seen Nov 29</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px"><button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Reset password</button></div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #1A1917">sam</span></div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-size: 13px; line-height: 1.5; color: #33312D">password (sam) · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">128</span> items · last seen Nov 27</div>
+<form style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px">
+<label for="pw-sam" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">New password for sam</label>
+<input id="pw-sam" type="password" autocomplete="new-password" placeholder="New password, 12+ characters" style="box-sizing: border-box; flex: 1 1 220px; max-width: 280px; height: 40px; padding: 0 12px; border: 1px solid #1A1917; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px">
+<button type="submit" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Save</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Cancel</button>
+</form>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #1A1917">local</span></div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-size: 13px; line-height: 1.5; color: #33312D">no password or linked login · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0</span> items · last seen Oct 2 · built-in, acts for MCP stdio, cannot be deleted</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Set password</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Disable</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Make admin</button>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="font-size: 14px; font-weight: 600; color: #5F5D57">jo@example.org</span><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #1A1917; border: 1px solid #5F5D57; border-radius: 6px; padding: 1px 6px"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M5.5 18.5l13-13"></path></svg>Disabled</span></div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-size: 13px; line-height: 1.5; color: #33312D">jo@example.org · <span style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px">0</span> items · last seen Sep 30</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Set password</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Enable</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 13px; font-weight: 500">Make admin</button>
+<button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #C4321A; font-size: 13px; font-weight: 500">Delete</button>
+</div>
+</div>
+</div>
+</section>
+
+<!-- NEW USER -->
+<section id="new-user" aria-labelledby="h-new-user" style="margin-top: 56px">
+<h2 id="h-new-user" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">New user<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.06em; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 7px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin only</span><span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">A password account. The username is also the login shown in vimmary; hand the password over yourself.</p>
+<form>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="nu-name" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Username</label>
+<div style="flex: 1 1 320px; min-width: 0"><input id="nu-name" autocomplete="off" autocapitalize="none" spellcheck="false" style="box-sizing: border-box; width: 100%; max-width: 320px; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px"></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="nu-pw" style="flex: 0 0 176px; padding-top: 11px; font-size: 13px; font-weight: 600; color: #4A4843">Password</label>
+<div style="flex: 1 1 320px; min-width: 0"><input id="nu-pw" type="password" autocomplete="new-password" minlength="12" aria-describedby="nu-pw-hint" style="box-sizing: border-box; width: 100%; max-width: 320px; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px">
+<p id="nu-pw-hint" style="margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">At least 12 characters.</p></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Admin</div>
+<div style="flex: 1 1 320px; min-width: 0"><label style="display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; color: #1A1917"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #1A1917">May change service-wide settings and manage users</label></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0">
+<div style="flex: 0 0 176px"></div>
+<div style="flex: 1 1 320px; min-width: 0"><button type="submit" disabled="disabled" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600; opacity: 0.45">Create user</button></div>
+</div>
+</form>
+</section>
+
+<!-- NEW ACCOUNTS -->
+<section id="new-accounts" aria-labelledby="h-new-accounts" style="margin-top: 56px">
+<h2 id="h-new-accounts" style="display: flex; align-items: center; gap: 12px; margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5F5D57">New accounts<span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; letter-spacing: 0.06em; color: #1A1917; background: #E7E5DE; border-radius: 6px; padding: 3px 7px"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Admin only</span><span aria-hidden="true" style="flex: 1; height: 1px; background: #D5D2C9"></span></h2>
+<p style="margin: 12px 0 4px; max-width: 62ch; font-size: 14px; line-height: 1.55; color: #4A4843">Who gets an account on a first tsidp login. Accounts you create here, and logins already linked, are not affected.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<div id="l-rule" style="flex: 0 0 176px; font-size: 13px; font-weight: 600; color: #4A4843">Rule</div>
+<div style="flex: 1 1 320px; min-width: 0">
+<div role="group" aria-labelledby="l-rule" style="display: inline-flex; flex-wrap: wrap; padding: 3px; gap: 2px; background: #E7E5DE; border-radius: 10px">
+<sc-for list="{{ rules }}" as="s" hint-placeholder-count="2">
+<sc-if value="{{ s.active }}" hint-placeholder-val="{{ false }}"><button type="button" aria-pressed="true" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1A1917; color: #FFFFFF; font-size: 13px; font-weight: 600">{{ s.label }}</button></sc-if>
+<sc-if value="{{ s.inactive }}" hint-placeholder-val="{{ true }}"><button type="button" aria-pressed="false" onClick="{{ s.pick }}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4A4843; font-size: 13px; font-weight: 500">{{ s.label }}</button></sc-if>
+</sc-for>
+</div>
+</div>
+</div>
+<sc-if value="{{ showDomains }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 24px; padding: 12px 0; border-bottom: 1px solid #E2E0D9">
+<label for="na-domains" style="flex: 0 0 176px; padding-top: 11px; font-size: 13px; font-weight: 600; color: #4A4843">Email domains</label>
+<div style="flex: 1 1 320px; min-width: 0"><input id="na-domains" value="example.org" placeholder="example.com, example.org" aria-describedby="na-hint" style="box-sizing: border-box; width: 100%; max-width: 420px; height: 40px; padding: 0 12px; border: 1px solid #D5D2C9; border-radius: 8px; background: #FFFFFF; color: #1A1917; font-size: 14px">
+<p id="na-hint" style="margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #5F5D57">Comma-separated. Empty admits every email address the provider vouches for.</p></div>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 14px 0">
+<div style="flex: 0 0 176px"></div>
+<div style="flex: 1 1 320px; min-width: 0"><button type="button" style="height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Save</button></div>
+</div>
+</section>
+
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: 'auto', arrival: 'medium', src: 'youtube', rule: 'oidc_auto', open: 'medium' };
+  }
+  seg(key, opts) {
+    var self = this;
+    var cur = this.state[key];
+    return opts.map(function (o) {
+      return {
+        label: o[1],
+        active: cur === o[0],
+        inactive: cur !== o[0],
+        pick: function () { var s = {}; s[key] = o[0]; self.setState(s); }
+      };
+    });
+  }
+  renderVals() {
+    var self = this;
+    var open = this.state.open;
+    var toggle = function (name) {
+      return function () { self.setState({ open: open === name ? '' : name }); };
+    };
+    return {
+      themes: this.seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']]),
+      arrivals: this.seg('arrival', [['short', 'Short'], ['medium', 'Medium'], ['long', 'Long']]),
+      sources: this.seg('src', [['youtube', 'Videos'], ['podcast', 'Podcasts']]),
+      rules: this.seg('rule', [['closed', 'Admin creates accounts'], ['oidc_auto', 'First tsidp login creates one']]),
+      showDomains: this.state.rule === 'oidc_auto',
+      shortOpen: open === 'short', shortClosed: open !== 'short', toggleShort: toggle('short'),
+      mediumOpen: open === 'medium', mediumClosed: open !== 'medium', toggleMedium: toggle('medium'),
+      longOpen: open === 'long', longClosed: open !== 'long', toggleLong: toggle('long'),
+      ph: { title: '{{TITLE}}', language: '{{LANGUAGE}}', transcript: '{{TRANSCRIPT}}' }
+    };
+  }
+}
+</script>
+</body>
+</html>
