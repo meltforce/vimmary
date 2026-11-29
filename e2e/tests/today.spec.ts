@@ -228,6 +228,7 @@ test("an empty library says so, and Add a URL asks the shell for the Add popover
   });
   await page.getByRole("button", { name: "Add a URL" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-add-asked", "1");
+  await expect(page.getByRole("dialog", { name: "Add" }).getByLabel("YouTube URL")).toBeFocused();
 });
 
 test("while the feed loads the frame is painted and placeholders stand for the rows", async ({ page }) => {

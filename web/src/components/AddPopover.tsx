@@ -6,6 +6,7 @@ import { usePodcastsEnabled } from "../features.ts";
 import { useDismiss } from "../hooks/useDismiss.ts";
 import { ChevronRightIcon, MicIcon, PlusIcon } from "./icons.tsx";
 import { useShowToast } from "./Toast.tsx";
+import { ADD_EVENT } from "../today.ts";
 
 /**
  * The Add button and its popover: one URL field, and the way to a podcast
@@ -28,6 +29,13 @@ export default function AddPopover() {
   useEffect(() => {
     if (open) inputRef.current?.focus();
   }, [open]);
+
+  // An empty Today asks for the popover with its own "Add a URL" button.
+  useEffect(() => {
+    const onAdd = () => setOpen(true);
+    window.addEventListener(ADD_EVENT, onAdd);
+    return () => window.removeEventListener(ADD_EVENT, onAdd);
+  }, []);
 
   const submit = useMutation({
     mutationFn: (u: string) => submitVideo(u),
