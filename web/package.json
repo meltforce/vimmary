@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "LC_ALL=en_US.UTF-8 vitest run",
     "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
