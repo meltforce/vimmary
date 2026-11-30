@@ -256,6 +256,29 @@ test("on a phone the library's filters open under a Filters button", async ({ pa
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("on a phone the count and the Filters button share one line, with filters and without", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const count = active(page).locator(".lib-count");
+  const button = active(page).getByRole("button", { name: "Filters" });
+  const sameLine = async () => {
+    const c = (await count.boundingBox())!;
+    const b = (await button.boundingBox())!;
+    expect(c.height).toBeLessThan(24); // one line of 12 px mono
+    expect(c.y).toBeGreaterThanOrEqual(b.y);
+    expect(c.y + c.height).toBeLessThanOrEqual(b.y + b.height);
+  };
+
+  await page.goto("/library");
+  await expect(count).toHaveText("4 items · page 1 of 1");
+  await expect(active(page).getByText("No filters.")).toBeHidden();
+  await sameLine();
+
+  await page.goto("/library?topic=postgres&channel=Fixture%20Engineering");
+  await expect(count).toHaveText("1 of 4 · page 1 of 1");
+  await expect(active(page).getByRole("button", { name: "Clear all" })).toBeVisible();
+  await sameLine();
+});
+
 /* ── The shell ───────────────────────────────────────────────────────────── */
 
 test("the header's search field submits to the Search view from any page", async ({ page }) => {
