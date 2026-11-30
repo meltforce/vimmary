@@ -39,7 +39,7 @@
   text-underline-offset: 3px;
 }
 .lib-more { min-height: 36px; margin-top: 6px; padding: 0; }
-.lib-count { margin-left: auto; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.lib-count { margin-left: auto; white-space: nowrap; font: 400 12px/1.4 var(--font-mono); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .lib-filters-btn { display: none; }
 
 .lib-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 56px; margin-top: 20px; }
@@ -117,6 +117,9 @@
 
 @media (max-width: 767px) {
   .lib-active { gap: 8px 10px; padding: 10px 0; }
+  /* The Filters button says what the hint says; the count and the button
+     share one line. */
+  .lib-active-hint { display: none; }
   .lib-count { margin-left: 0; flex: 1; }
   .lib-filters-btn { display: inline-flex; min-height: 44px; margin-left: auto; }
   .lib-filters-btn.is-open, .lib-filters-btn.is-open:hover:not(:disabled) {

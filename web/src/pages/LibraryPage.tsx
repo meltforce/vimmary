@@ -155,7 +155,7 @@ export default function LibraryPage() {
             </button>
           </>
         ) : (
-          <span className="lib-active-lead">No filters. Pick a type, channel or topic to narrow the list.</span>
+          <span className="lib-active-lead lib-active-hint">No filters. Pick a type, channel or topic to narrow the list.</span>
         )}
         {list.data ? (
           <span className="lib-count">
