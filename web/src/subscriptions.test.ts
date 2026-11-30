@@ -4,6 +4,8 @@ import { channelFeedState, channelPollLine, runtimeLabel, shortWhen, showPollLin
 // Local times, so the expectations hold in any zone the tests run in.
 const now = new Date(2026, 10, 29, 14, 10);
 const at = (day: number, hour: number, minute: number) => new Date(2026, 10, day, hour, minute).toISOString();
+// The date is formatted in the runtime's locale, so the expectation is too.
+const nov24 = new Date(2026, 10, 24).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
 const base = {
   enabled: true,
@@ -17,7 +19,7 @@ const base = {
 describe("shortWhen", () => {
   it("gives the clock time for today and the date as well for another day", () => {
     expect(shortWhen(at(29, 7, 5), now)).toBe("07:05");
-    expect(shortWhen(at(24, 9, 2), now)).toMatch(/Nov 24.*09:02/);
+    expect(shortWhen(at(24, 9, 2), now)).toBe(`${nov24}, 09:02`);
   });
 });
 
@@ -56,7 +58,7 @@ describe("channelFeedState", () => {
       now,
     );
     expect(state.kind).toBe("not-found");
-    expect(state).toMatchObject({ polls: 12, since: expect.stringMatching(/Nov 24/) });
+    expect(state).toMatchObject({ polls: 12, since: nov24 });
   });
 
   it("quotes any other failure", () => {
