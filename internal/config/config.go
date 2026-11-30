@@ -60,7 +60,7 @@ type SearchConfig struct {
 
 type SummaryConfig struct {
 	Provider     string `yaml:"provider"`      // "claude" or "mistral"
-	ClaudeModel  string `yaml:"claude_model"`  // e.g. "claude-sonnet-4-6-latest"
+	ClaudeModel  string `yaml:"claude_model"`  // e.g. "claude-opus-5-5"
 	MistralModel string `yaml:"mistral_model"` // e.g. "mistral-large-latest"
 	DefaultLevel string `yaml:"default_level"` // "short", "medium" or "deep"
 }

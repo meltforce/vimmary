@@ -24,8 +24,10 @@ summary:
   # The API keys are not here: they live in the database and are entered in the
   # same page. Nothing in this file is fetched over the network at startup.
   provider: "claude"        # "claude" or "mistral"
-  claude_model: "claude-sonnet-4-5-20250514"
-  mistral_model: "mistral-large-latest"
+  # Used until a model is selected in Settings → Summaries. Empty means
+  # claude-sonnet-5-5 and mistral-large-latest.
+  claude_model: ""
+  mistral_model: ""
   default_level: "medium"   # "short", "medium" or "deep" (shown as Long)
 
 karakeep:

@@ -134,7 +134,7 @@ export default function LLMSection() {
       id="llm"
       title="LLM providers"
       scope="admin"
-      subtitle="Service-wide. The Mistral key also serves podcast transcription, and embeddings when the embedding model is mistral-embed; the Anthropic key may be left empty. A key works as soon as it is saved."
+      subtitle="Service-wide. The Mistral key also serves the transcription of videos without captions, and embeddings when the embedding model is mistral-embed; the Anthropic key may be left empty. A key works as soon as it is saved."
     >
       {keyRow("mistral", "Mistral key", llm.mistral_configured, false)}
       {llm.anthropic_gateway ? (

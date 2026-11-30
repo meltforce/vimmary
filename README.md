@@ -1,49 +1,75 @@
 # vimmary
 
-Summary service for YouTube videos and podcast episodes. Fetches video transcripts via YouTube's InnerTube API and podcast transcripts from [cast2md](https://github.com/meltforce/cast2md), generates LLM summaries, and stores everything in Postgres + pgvector for semantic search. Videos can be added manually via the web UI or automatically through [Karakeep](https://karakeep.app) webhooks; podcast episodes arrive through per-feed subscriptions or a deep link from cast2md.
+Summary service for YouTube videos and podcast episodes. vimmary fetches the
+transcript of a video from YouTube (InnerTube captions, or Voxtral speech
+recognition where a video has none) and of a podcast episode from
+[cast2md](https://github.com/meltforce/cast2md), has Claude or Mistral write a
+structured summary, and stores both in Postgres + pgvector for keyword and
+semantic search. Videos arrive from [Karakeep](https://karakeep.app) bookmarks,
+from followed YouTube channels, or as a pasted URL; podcast episodes from
+per-feed subscriptions or a deep link from cast2md.
 
-Videos and podcasts stay separated in the UI and in RSS. `GET /api/v1/videos` defaults to videos only, and the original feed URL keeps serving videos alone — the combined view is an explicit third option, never the default.
+![Today: the newest summaries of videos and podcasts](docs/screenshots/today.png)
+
+| Reading view of a video | Reading view of a podcast episode |
+|---|---|
+| ![Summary with key points, chapters and the player](docs/screenshots/reader.png) | ![Episode summary with the people in the conversation](docs/screenshots/podcast.png) |
+
+<p align="center"><img src="docs/screenshots/phone-today.png" alt="Today on a phone, dark theme" width="300"></p>
+
+The screenshots show the fixture data (`seed_fixtures: true`) with neutral
+placeholder thumbnails.
 
 ## How it works
 
 ```
-Karakeep ──webhook──▶ vimmary ──▶ fetch transcript ──▶ generate summary
-Web UI ──manual URL──▶    │       (InnerTube / cast2md)        │
-cast2md ──poll/deep-link─▶│                     ┌─────────────┼──────────────┐
-                          │                     ▼             ▼              ▼
-                          │                 pgvector      Karakeep        Web UI
-                          │                 + search      writeback       display
-                          │                 (videos only)                    │
-                          ◀──── MCP tools ──────────────────────────────────┘
+Karakeep ── webhook ───────┐
+Web UI, /submit ───────────┤                                ┌─▶ Postgres + pgvector ─▶ web UI, search, MCP, Atom feeds
+Channel inbox ─────────────┼─▶ transcript ─▶ LLM summary ───┤
+cast2md ── poll, deep link ┘   InnerTube captions,          └─▶ Karakeep note (videos from Karakeep)
+                               Voxtral, cast2md
 ```
 
-1. A YouTube video is bookmarked in Karakeep (webhook) or submitted manually via the web UI; a podcast episode is picked up by the cast2md poller or sent over from cast2md's episode page
-2. vimmary fetches the transcript — via YouTube's InnerTube API for videos, from cast2md for episodes
-3. An LLM (Claude or Mistral) generates a structured summary, using a prompt written for the source
-4. The summary is stored with embeddings for semantic search
-5. Results are written back to Karakeep (videos only) and displayed in the web UI
+1. A video is bookmarked in Karakeep (webhook), pasted into the web UI or sent to `/submit`, or picked from the inbox of a followed channel; a podcast episode is picked up by the cast2md poller or sent over from cast2md's episode page
+2. vimmary fetches the transcript: YouTube's captions through InnerTube, Voxtral on the extracted audio where a video has no captions, the finished transcript from cast2md for an episode
+3. Claude or Mistral writes a structured summary with a prompt written for the source
+4. The summary is stored with an embedding for semantic search
+5. The summary of a Karakeep bookmark is written back to Karakeep
+
+The REST API (`GET /api/v1/videos`), MCP `list_recent` and the original Atom
+feed URL default to videos only, so existing clients and feed subscriptions do
+not change when podcasts are added. The web UI shows both sources.
 
 ## Features
 
-- **Manual URL submission** — paste any YouTube URL in the web UI to process it immediately
-- **Automatic summaries** — triggered by Karakeep webhooks, no manual action needed
-- **Bulk import** — import all existing YouTube bookmarks from Karakeep via Settings page
+**Reading**
+- **Today** — the newest finished summaries of both sources, by day, with the channels and topics of the feed
+- **Library** — every summary, filtered by source, read state, date added, language, channel and topic; the filters live in the URL
+- **Reading view** — the summary with key points, chapters and timestamps, the video player in the side rail with the transcript following playback, related items and a copy-as-Markdown button
 - **Three depths** — short, medium and long. One is written at ingest (`summary.default_level`); the others are written when first asked for, in the web UI or over MCP, and kept
-- **Hybrid search** — keyword + semantic search with Reciprocal Rank Fusion
-- **Adaptive rate limiting** — YouTube API delays scale with queue depth (10s–45s) to avoid 429s during bulk operations
-- **Auto-retry** — transcript fetch failures are automatically retried with exponential backoff (2m/5m/10m, max 3 retries)
-- **Retry all failed** — batch-retry all failed videos from the web UI
-- **Podcast summaries** — subscribe to cast2md feeds per user; every episode transcribed from then on is summarized automatically, with per-source prompts and a separate worker queue
-- **Podcast backfill** — subscribing summarizes the 3 newest episodes by default; per feed you can pull the last N, summarize the whole back catalogue, or ask cast2md to transcribe the rest of the feed. None of it disturbs the running poll.
-- **MCP server** — 6 tools for searching and browsing summaries of both kinds
-- **RSS feeds** — three Atom feeds per user (videos, podcasts, both), with per-user feed tokens for authentication
-- **Web UI** — React frontend embedded in the Go binary (Videos, Inbox, Podcasts, Channels, Stats, Settings)
+- **Podcast summaries** — the people in the conversation, disagreements with both sides, and typed references
+- **Search** — keyword and semantic search combined with Reciprocal Rank Fusion over summaries and transcripts of both sources, with the matching passages and the term's figures in the library
+- **Read state** — a summary opened in the reading view counts as read
+- **Light and dark theme**, phone layout with the player pinned under the header
+
+**Input**
+- **Karakeep** — a bookmark arrives through the webhook; the summary is written back as a note with the `video-summarized` tag (existing AI tags stay), a deleted bookmark removes the video. Existing bookmarks are imported in bulk from Settings
+- **Followed channels** — new uploads of a followed YouTube channel land in the Inbox, where they are summarized or dismissed; Shorts are filtered out. Channels are followed by URL, handle or a Google Takeout `subscriptions.csv`
+- **Paste or share** — a YouTube URL pasted anywhere in the web UI opens the Add form; `/submit?url=` serves a share sheet, a Shortcut or a bookmarklet
+- **Podcasts** — subscribe to cast2md feeds per user; every episode transcribed from then on is summarized. Subscribing summarizes the 3 newest episodes by default; per feed you can pull the last N, summarize the whole back catalogue, or ask cast2md to transcribe the rest of the feed
+
+**Processing**
+- **Two queues, two workers** — a long podcast does not hold up YouTube jobs
+- **Adaptive rate limiting** — the delay between YouTube requests scales with queue depth (10–45 s) to avoid 429s during bulk imports
+- **Auto-retry** — failed transcript fetches are retried after 2, 5 and 10 minutes
+- **Retry all** — the Inbox's Failed view sends every failed video through again
+
+**Access**
+- **MCP server** — 6 tools for searching and reading summaries of both kinds
+- **Atom feeds** — three per user (videos, podcasts, both), each authenticated by a per-user feed token
 - **Tailscale identity** — on a tailnet (tsnet), the calling device's Tailscale login is the account; no password
 - **Login** (optional `auth:` block) — sessions with local passwords, an OIDC provider, or both; works without Tailscale. User management, account policy and personal access tokens in Settings
-- **Multi-user support** — per-user video libraries (same YouTube video can be bookmarked by multiple users independently)
-- **Per-user Karakeep integration** — each user configures their own API key and webhook token via the Settings page
-- **Bidirectional sync** — summaries written back to Karakeep notes; bookmark deletions in Karakeep remove videos from vimmary
-- **Karakeep writeback** — plain-text summary with vimmary detail link, `video-summarized` tag added (preserves existing Karakeep AI tags)
+- **Multi-user** — per-user libraries; a video or episode several users have shares its transcript and summaries
 
 ## Scope
 
@@ -53,11 +79,12 @@ and playlists are deliberately not supported: their transcripts are either absen
 or too unstructured for a useful summary.
 
 vimmary does not download or transcribe audio for podcasts. That is cast2md's
-job; vimmary reads the finished transcript over the tailnet.
+job; vimmary reads the finished transcript over the tailnet. Audio is extracted
+only for a YouTube video without captions, for Voxtral.
 
 It is sized for personal use, roughly ten videos per day at the upper end. That
 assumption shows up in a few places on purpose — the feed serves 50 entries
-without paging, there is no conditional GET, and processing runs through a single
+without paging, there is no conditional GET, and each source has a single
 worker. Summaries are primarily English with occasional German.
 
 ## Architecture
@@ -66,25 +93,49 @@ worker. Summaries are primarily English with occasional German.
 |-------------|---------------------------------------|
 | Backend     | Go, chi router                        |
 | Database    | PostgreSQL 16 + pgvector              |
-| Embeddings  | OpenAI `text-embedding-3-large` at 1024 dims via Aperture, or Mistral `mistral-embed` (configurable) |
-| Summaries   | Claude API (directly or via Aperture) or Mistral (configurable) |
+| Summaries   | Claude (`claude-sonnet-5-5` unless another is chosen), directly or through a Tailscale Aperture gateway, or Mistral (`mistral-large-latest`) |
+| Embeddings  | Mistral `mistral-embed` (default), or OpenAI `text-embedding-3-large` at 1024 dimensions through Aperture |
+| Transcripts | YouTube InnerTube captions (native Go); Mistral Voxtral (`voxtral-mini-latest`) on audio from yt-dlp where captions are missing; cast2md for podcasts |
 | Auth        | Tailscale tsnet; optional login via meltkit `pkg/auth` |
-| Secrets     | LLM API keys in the database (Settings → LLM); DB password and OIDC client secret from the environment or `config.yaml` |
-| Transcripts | YouTube InnerTube API (native Go)     |
+| Secrets     | LLM API keys in the database (Settings → LLM providers); DB password and OIDC client secret from the environment or `config.yaml` |
 | Search      | Hybrid: keyword + semantic with RRF   |
-| MCP         | mcp-go, HTTP + stdio transports       |
+| MCP         | mcp-go, streamable HTTP + stdio transports |
 | Frontend    | React + Vite (embedded in Go binary)  |
+
+## Summary models
+
+The provider and the model are chosen in the web UI and apply to the whole
+instance:
+
+- **Settings → LLM providers** (admin) holds the Mistral and Anthropic keys and
+  selects the summary provider; only a provider with a key is offered. A key
+  works as soon as it is saved, without a restart.
+- **Settings → Summaries** lists the models each configured provider reports
+  through its API and selects one. Without a selection vimmary uses
+  `summary.claude_model` / `summary.mistral_model` from `config.yaml`, and
+  without those `claude-sonnet-5-5` and `mistral-large-latest`.
+- `summary.provider` in `config.yaml` is the provider an instance starts with
+  until one is selected in Settings.
+
+The Mistral key serves three purposes: Mistral summaries, `mistral-embed`
+embeddings, and Voxtral transcription of videos without captions. With
+`aperture.base_url` set, Claude summaries and the Claude model list go through
+the gateway, which authorizes by tailnet identity, so no Anthropic key is
+needed. `embedding.provider: openai` requires Aperture as well. Changing the
+embedding provider re-embeds the library in the background; until a row is
+redone it is missing from semantic search.
 
 ## Quick start
 
 ### Prerequisites
 
 - Docker and Docker Compose
-- A **Mistral API key** for embeddings ([console.mistral.ai](https://console.mistral.ai)), unless embeddings run through Aperture (`embedding.provider: openai`)
-- A **Claude API key** or the Mistral key for summaries
+- A **Mistral API key** ([console.mistral.ai](https://console.mistral.ai)) for embeddings and for videos without captions, unless embeddings run through Aperture (`embedding.provider: openai`)
+- An **Anthropic API key** for Claude summaries, unless Claude runs through Aperture; or the Mistral key for Mistral summaries
 
 The keys are not part of the configuration: they are entered in **Settings →
-LLM** once vimmary runs, stored in the database and used without a restart.
+LLM providers** once vimmary runs, stored in the database and used without a
+restart.
 
 ### 1. Create a project directory
 
@@ -122,7 +173,7 @@ tailscale:
   enabled: false
 
 summary:
-  provider: "claude"          # "claude" or "mistral"; Settings → LLM overrides it
+  provider: "claude"          # "claude" or "mistral"; until one is selected in Settings → LLM providers
 
 # Optional, for a tailnet with a Tailscale Aperture gateway. Claude then needs
 # no API key, and embedding.provider "openai" becomes available.
@@ -157,7 +208,7 @@ echo "POSTGRES_PASSWORD=vimmary" > .env
 docker compose -f compose.example.yml up -d
 ```
 
-Open `http://localhost:8080`, enter the API keys under **Settings → LLM**, and
+Open `http://localhost:8080`, enter the API keys under **Settings → LLM providers**, and
 start adding videos. Migrations run automatically on startup.
 
 This configuration has **no access control**: without Tailscale and without an
@@ -260,7 +311,7 @@ cd web && npm install && npm run dev
 ## Submit a video without Karakeep
 
 `GET /submit?url=<video URL>` queues a video for the signed-in user and
-answers a redirect to the list, which makes it usable as a share-sheet target,
+answers a redirect to Today, which confirms it in a toast. That makes it usable as a share-sheet target,
 an iOS Shortcut, or a bookmarklet. It authenticates like the web UI: the
 browser's session, or the device's Tailscale login on a tailnet. Without
 either, it redirects to `/login` and comes back afterwards.
@@ -333,7 +384,7 @@ There are three feeds behind one token:
 An RSS reader cannot filter, which is why the split lives in the URL rather than in a query parameter.
 
 1. Open vimmary's **Settings** page
-2. Copy the URL of the feed you want from the **RSS** section (the token is generated automatically on first access)
+2. Copy the URL of the feed you want from the **Feed** section (the token is generated automatically on first access)
 3. Subscribe in your RSS reader
 4. Optional: append `?limit=100` to fetch more than the default 50 entries (max 200)
 
@@ -341,9 +392,9 @@ Each user has their own feed token. The token is the only authentication — the
 
 ## MCP configuration
 
-The MCP server is always available at `/mcp` (HTTP + SSE transport) and can also be started in stdio mode via `--mcp` flag for local use.
+The MCP server is always available at `/mcp` (streamable HTTP transport) and can also be started in stdio mode via `--mcp` flag for local use.
 
-**HTTP (production):** Add vimmary as an MCP server in your client using the SSE endpoint:
+**HTTP (production):** Add vimmary as an MCP server in your client with its URL:
 
 ```json
 {
