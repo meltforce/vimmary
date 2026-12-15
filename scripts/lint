@@ -2,8 +2,8 @@
 # gofmt, go vet, golangci-lint, govulncheck, the migration rules, the tests of
 # the shell scripts, and the frontend type check and build.
 #
-# golangci-lint must be on PATH (scripts/setup, or golangci-lint-action in
-# CI). LINT_BASE_REF is the ref new migrations are compared with (default
+# golangci-lint is the build scripts/setup made for this module's go, or the one
+# golangci-lint-action puts on PATH in CI. LINT_BASE_REF is the ref new migrations are compared with (default
 # origin/main).
 #
 #   scripts/lint
@@ -25,11 +25,12 @@ step "go vet"
 go vet ./...
 
 step "golangci-lint"
-if ! command -v golangci-lint >/dev/null 2>&1; then
-  echo "golangci-lint is not on PATH; run scripts/setup" >&2
+golangci_lint="$(golangci_lint_dir)/golangci-lint"
+if [[ ! -x "$golangci_lint" ]] && ! golangci_lint=$(command -v golangci-lint); then
+  echo "golangci-lint is not built for $(go env GOVERSION); run scripts/setup" >&2
   exit 1
 fi
-golangci-lint run ./...
+"$golangci_lint" run ./...
 
 step "govulncheck"
 if command -v govulncheck >/dev/null 2>&1; then
