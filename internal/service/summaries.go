@@ -320,23 +320,29 @@ func (s *Service) depthState(video *storage.Video, level string, view *SummaryVi
 // SummaryAtDepth returns one stored depth of a row, or storage.ErrNotFound
 // when that depth has not been written.
 func (s *Service) SummaryAtDepth(ctx context.Context, userID int, id uuid.UUID, depth string) (*SummaryView, error) {
+	_, view, err := s.summaryAtDepth(ctx, userID, id, depth)
+	return view, err
+}
+
+// summaryAtDepth is SummaryAtDepth with the row it belongs to.
+func (s *Service) summaryAtDepth(ctx context.Context, userID int, id uuid.UUID, depth string) (*storage.Video, *SummaryView, error) {
 	level, ok := LevelForDepth(depth)
 	if !ok {
-		return nil, fmt.Errorf("%w: %q (short, medium or long)", ErrInvalidDepth, depth)
+		return nil, nil, fmt.Errorf("%w: %q (short, medium or long)", ErrInvalidDepth, depth)
 	}
 	video, err := s.db.GetVideo(ctx, userID, id)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	stored, err := s.db.ListSummaries(ctx, userID, id)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	view, ok := summaryViews(video, stored)[level]
 	if !ok {
-		return nil, storage.ErrNotFound
+		return nil, nil, storage.ErrNotFound
 	}
-	return view, nil
+	return video, view, nil
 }
 
 // EnsureSummary is the length control: it reports a depth that is stored, and

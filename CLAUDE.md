@@ -55,6 +55,10 @@ Code rules
   over `storage.DB`.
 - `PodcastSource` must be a nil interface, not a nil `*cast2md.Client`: a
   typed nil turns "podcasts disabled" into a nil dereference.
+- The PDF export (`internal/pdf`, `GET /api/v1/videos/{id}/summaries/{depth}/pdf`)
+  is REST-only on purpose: an MCP client reads the same depth through
+  `get_summary`. It never writes a missing depth. Its fonts are static cuts of
+  the UI's faces, because fpdf reads neither variable fonts nor WOFF2.
 - A Claude answer is its text blocks, not `content[0]` (a `thinking` block
   comes first). `max_tokens` depends on the level, with headroom for thinking;
   a truncated JSON response is an error, never stored as text.

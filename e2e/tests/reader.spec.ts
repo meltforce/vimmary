@@ -314,6 +314,10 @@ test("on a phone the head-row actions are in the menu and the chapters are a row
   const menu = page.getByRole("menu", { name: "More" });
   await expect(menu.getByRole("menuitem", { name: "Copy Markdown" })).toBeVisible();
   await expect(menu.getByRole("menuitem", { name: "Open on YouTube" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: "Download PDF" })).toHaveAttribute(
+    "href",
+    `/api/v1/videos/${id}/summaries/medium/pdf`,
+  );
   await page.keyboard.press("Escape");
 
   // The player entry comes before the article.
@@ -329,6 +333,37 @@ test("on a phone the head-row actions are in the menu and the chapters are a row
   await expect(page.locator("#ch-03")).toBeInViewport();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("PDF downloads the depth on screen as a file named for the title", async ({ page }) => {
+  const id = await idOf(page, STRUCTURED);
+  await page.goto(`/video/${id}?depth=short`);
+  await expect(page.getByRole("group", { name: "Summary length" }).getByRole("button", { name: "Short" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  const link = page.getByRole("link", { name: "PDF", exact: true });
+  await expect(link).toHaveAttribute("href", `/api/v1/videos/${id}/summaries/short/pdf`);
+  const downloading = page.waitForEvent("download");
+  await link.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("Fixture Postgres indexes in fifteen minutes (Short).pdf");
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  expect(Buffer.concat(chunks).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("the PDF endpoint serves a prose summary and refuses a depth that is not written", async ({ page }) => {
+  const id = await idOf(page, PROSE);
+  const pdf = await page.request.get(`/api/v1/videos/${id}/summaries/long/pdf`);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(pdf.headers()["content-disposition"]).toMatch(/^attachment; filename=/);
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+
+  expect((await page.request.get(`/api/v1/videos/${id}/summaries/short/pdf`)).status()).toBe(404);
+  expect((await page.request.get(`/api/v1/videos/${id}/summaries/extra/pdf`)).status()).toBe(400);
 });
 
 test("related rows are listed in the rail with the topic they share", async ({ page }) => {

@@ -3,6 +3,7 @@ module github.com/meltforce/vimmary
 go 1.27.5
 
 require (
+	codeberg.org/go-pdf/fpdf v0.12.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/golang-migrate/migrate/v4 v4.20.1
 	github.com/google/uuid v1.6.0
@@ -12,6 +13,7 @@ require (
 	github.com/meltforce/meltkit v0.4.1
 	github.com/pgvector/pgvector-go v0.4.1
 	github.com/yuin/goldmark v1.8.7
+	golang.org/x/image v0.46.0
 	golang.org/x/term v0.48.0
 	tailscale.com v1.104.7
 )

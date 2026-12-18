@@ -353,6 +353,12 @@ export function getSummary(id: string, depth: Depth): Promise<SummaryView> {
   return fetchJSON(`/api/v1/videos/${id}/summaries/${depth}`);
 }
 
+/** Where one stored depth downloads as a PDF: a plain link, so the browser
+ *  saves the file under the server's name for it. */
+export function summaryPdfUrl(id: string, depth: Depth): string {
+  return `/api/v1/videos/${id}/summaries/${depth}/pdf`;
+}
+
 /** The length control: reports a stored depth, starts writing a missing one. */
 export function ensureSummary(id: string, depth: Depth): Promise<DepthState> {
   return sendJSON("POST", `/api/v1/videos/${id}/summaries/${depth}`);

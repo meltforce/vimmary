@@ -245,6 +245,14 @@ export function CopyIcon(props: Props) {
   );
 }
 
+export function DownloadIcon(props: Props) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
+    </Glyph>
+  );
+}
+
 export function ExternalIcon(props: Props) {
   return (
     <Glyph {...props}>
