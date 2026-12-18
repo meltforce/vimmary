@@ -113,6 +113,7 @@ func (s *Server) routes() {
 		r.Get("/api/v1/videos/{id}/segments", s.handleGetVideoSegments)
 		r.Get("/api/v1/videos/{id}/passages", s.handleVideoPassages)
 		r.Get("/api/v1/videos/{id}/summaries/{depth}", s.handleGetSummary)
+		r.Get("/api/v1/videos/{id}/summaries/{depth}/pdf", s.handleSummaryPDF)
 		r.Post("/api/v1/videos/{id}/summaries/{depth}", s.handleEnsureSummary)
 		r.Delete("/api/v1/videos/{id}", s.handleDeleteVideo)
 		r.Post("/api/v1/videos/{id}/read", s.handleMarkRead)

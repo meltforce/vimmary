@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json"
 	"errors"
+	"mime"
 	"net/http"
 	"strconv"
 	"strings"
@@ -197,6 +198,36 @@ func (s *Server) handleGetSummary(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "get summary failed"})
 	default:
 		writeJSON(w, http.StatusOK, view)
+	}
+}
+
+// handleSummaryPDF serves one stored depth as a PDF download.
+func (s *Server) handleSummaryPDF(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
+	}
+
+	name, data, err := s.svc.SummaryPDF(r.Context(), uid, id, chi.URLParam(r, "depth"))
+	switch {
+	case errors.Is(err, service.ErrInvalidDepth):
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+	case errors.Is(err, storage.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "summary not found"})
+	case err != nil:
+		s.log.Error("summary pdf failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "summary pdf failed"})
+	default:
+		w.Header().Set("Content-Type", "application/pdf")
+		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+		w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+		w.Header().Set("Cache-Control", "private, no-cache")
+		_, _ = w.Write(data)
 	}
 }
 

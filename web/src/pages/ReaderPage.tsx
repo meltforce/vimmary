@@ -14,6 +14,7 @@ import {
   markRead,
   resummarizeVideo,
   retryVideo,
+  summaryPdfUrl,
   transcribeVideo,
   type Depth,
   type DepthState,
@@ -35,6 +36,7 @@ import {
   CopyIcon,
   DashedPlusIcon,
   DotsIcon,
+  DownloadIcon,
   ExternalIcon,
   LinesIcon,
   NoCaptionsIcon,
@@ -310,6 +312,8 @@ export default function ReaderPage() {
     navigator.clipboard.writeText(markdownOf(video, view));
     showToast("Markdown copied.");
   };
+  // The depth on screen, as the server lays it out for paper.
+  const pdfUrl = view ? summaryPdfUrl(video.id, view.depth) : "";
 
   return (
     <div className="page reader-page">
@@ -354,6 +358,12 @@ export default function ReaderPage() {
               Copy Markdown
             </button>
           ) : null}
+          {pdfUrl ? (
+            <a className="btn is-wide-only" href={pdfUrl} download title="Download this depth as PDF">
+              <DownloadIcon size={14} />
+              PDF
+            </a>
+          ) : null}
           {externalUrl ? (
             <a className="btn is-wide-only" href={externalUrl} target="_blank" rel="noopener noreferrer">
               <ExternalIcon size={14} />
@@ -376,6 +386,7 @@ export default function ReaderPage() {
             depth={selected}
             canResummarize={!!video.transcript && !inFlight}
             onCopy={view ? copyMarkdown : undefined}
+            pdfUrl={pdfUrl}
             externalUrl={externalUrl}
             externalLabel={isPodcast ? "Listen at the source" : "Open on YouTube"}
             karakeepUrl={karakeepUrl}
@@ -559,6 +570,7 @@ function ReaderMenu({
   depth,
   canResummarize,
   onCopy,
+  pdfUrl,
   externalUrl,
   externalLabel,
   karakeepUrl,
@@ -569,6 +581,7 @@ function ReaderMenu({
   depth: Depth;
   canResummarize: boolean;
   onCopy?: () => void;
+  pdfUrl: string;
   externalUrl: string;
   externalLabel: string;
   karakeepUrl: string;
@@ -608,12 +621,18 @@ function ReaderMenu({
       </button>
       {open ? (
         <div ref={menuRef} role="menu" aria-label="More" className="pop menu reader-menu" onKeyDown={onKeyDown}>
-          {/* Below 600px the three head-row buttons live here instead. */}
+          {/* Below 600px the head-row buttons live here instead. */}
           {onCopy ? (
             <button type="button" role="menuitem" className="menu-item is-narrow-only" onClick={run(onCopy)}>
               <CopyIcon />
               Copy Markdown
             </button>
+          ) : null}
+          {pdfUrl ? (
+            <a role="menuitem" className="menu-item is-narrow-only" href={pdfUrl} download onClick={() => setOpen(false)}>
+              <DownloadIcon />
+              Download PDF
+            </a>
           ) : null}
           {externalUrl ? (
             <a
