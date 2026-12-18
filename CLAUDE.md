@@ -231,6 +231,9 @@ never `git add -A` — parallel sessions share this checkout.
 Every push to a `claude/*` branch is deployed to the preview
 (https://knox.coydog-fence.ts.net:8091/, tailnet only, fixture data); the
 result is a comment on the PR and in `gh run list --workflow preview.yml`.
+Once the preview of a push is live, write its URL into the chat with what to
+look at there, and remind the owner to check it before the PR merges: they
+do not open it on their own.
 
 The production compose file and `config.yaml` live in the homelab repo. A PR
 that needs a new variable, config key or volume names it in the PR text;
