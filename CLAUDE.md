@@ -241,6 +241,16 @@ without it the health check fails and the deploy rolls back. A rollback
 (`gh workflow run deploy.yml -f sha=<earlier main sha>`) resets only the
 image, so the previous image has to start on the new schema.
 
+## Handoffs
+
+A cloud session that cannot finish a task itself (it needs the tailnet, the
+homelab repo or production) proposes a handoff to the owner: an issue in the
+private repo `meltforce/handoffs`, whose `AGENTS.md` holds the protocol. This
+repo is public, so the content goes into no issue, PR or commit here. In Claude
+Code, attach that repo only after the work is verified and pushed: a second
+repo stops the hooks and permission rules in `.claude/settings.json` from
+loading.
+
 ## Documents
 
 Do not write documentation that restates the code. Reasoning goes into the

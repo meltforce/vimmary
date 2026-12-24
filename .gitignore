@@ -49,10 +49,10 @@ e2e/playwright-report/
 plan.md
 internal_docs/
 
-# Generated mirrors of CLAUDE.md and .claude/skills/ for agents that read the
-# AGENTS.md convention. Copies of tracked files, so committing them would give
-# the same text two homes that drift apart.
-AGENTS.md
+# Generated mirror of .claude/skills/ for agents that read the AGENTS.md
+# convention. A copy of tracked files, so committing it would give the same
+# text two homes that drift apart. AGENTS.md is tracked: it only refers to
+# CLAUDE.md.
 .agents/
 # Design handoff bundles. What ships out of one is web/src/homelab.css and the
 # icon script; the bundle itself is a reference and stays out of the repo.
