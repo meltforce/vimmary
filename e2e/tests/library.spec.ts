@@ -329,9 +329,11 @@ test("the three Direction 2 font families are served by the instance", async ({ 
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--font-read"))).toMatch(
     /Source Serif 4 Variable/,
   );
+  // Letters, not check()'s default text, a space: Fontsource 6 lists the space in
+  // latin-ext as well, a file the browser does not fetch for this page.
   const loaded = await page.evaluate(() =>
     ["Inter Variable", "Libre Franklin Variable", "Source Serif 4 Variable"].map((name) =>
-      document.fonts.check(`16px "${name}"`),
+      document.fonts.check(`16px "${name}"`, "Aa"),
     ),
   );
   expect(loaded).toEqual([true, true, true]);
