@@ -14,7 +14,7 @@ require (
 	github.com/yuin/goldmark v1.8.8
 	golang.org/x/image v0.46.0
 	golang.org/x/term v0.49.0
-	tailscale.com v1.106.7
+	tailscale.com v1.106.8
 )
 
 require (
