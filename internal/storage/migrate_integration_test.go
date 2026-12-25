@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/meltforce/meltkit/pkg/auth"
 	"github.com/meltforce/meltkit/pkg/db"
 	vimmary "github.com/meltforce/vimmary"
 )
@@ -33,9 +34,9 @@ func TestMigrate_AppliesEverythingAndIsIdempotent(t *testing.T) {
 }
 
 // TestMigrate_NewerSchemaIsLeftAlone is the rollback: the database carries a
-// version this build has no file for. The build has to start on it. The
-// runner this replaced refused, which is asserted so the reason stays
-// visible.
+// version this build has no file for. The build has to start on it.
+// db.RunMigrations refuses, which is asserted so the reason for db.Migrate
+// stays visible.
 func TestMigrate_NewerSchemaIsLeftAlone(t *testing.T) {
 	store := emptyTestDB(t)
 	ctx := context.Background()
@@ -83,6 +84,32 @@ func TestMigrate_NewerSchemaIsLeftAlone(t *testing.T) {
 	}
 	if err := db.RunMigrations(dsn, migrations); err == nil || !strings.Contains(err.Error(), "no migration found") {
 		t.Errorf("meltkit's runner on the same database: %v, want its refusal of the unknown version", err)
+	}
+}
+
+// TestAuthMigrate_NewerSchemaIsLeftAlone: the auth tables have their own
+// version table, and a rollback past a meltkit update that added an auth
+// migration has to start on it as well.
+func TestAuthMigrate_NewerSchemaIsLeftAlone(t *testing.T) {
+	store := emptyTestDB(t)
+	ctx := context.Background()
+	dsn := store.Pool.Config().ConnString()
+
+	latest, err := auth.Migrate(dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newer := latest.Latest + 1
+	if _, err := store.Pool.Exec(ctx, `UPDATE `+auth.MigrationsTable+` SET version = $1`, newer); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := auth.Migrate(dsn)
+	if err != nil {
+		t.Fatalf("auth.Migrate on a newer schema: %v", err)
+	}
+	if !got.Ahead || got.Version != newer || got.Latest != latest.Latest {
+		t.Errorf("auth.Migrate = %+v, want Ahead at version %d over latest %d", got, newer, latest.Latest)
 	}
 }
 

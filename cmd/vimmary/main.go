@@ -248,8 +248,13 @@ func openDatabase(cfg *config.Config, migrateOnly, mcpMode bool, log *slog.Logge
 		// The auth tables have their own version table, so they run with or
 		// without an auth block and do not interleave with vimmary's
 		// numbering.
-		if err := auth.RunMigrations(dsn); err != nil {
+		authMigration, err := auth.Migrate(dsn)
+		if err != nil {
 			return nil, false, fmt.Errorf("auth migration: %w", err)
+		}
+		if authMigration.Ahead {
+			log.Warn("auth schema is newer than this build; no auth migration applied",
+				"schema_version", authMigration.Version, "build_version", authMigration.Latest)
 		}
 		log.Info("migrations applied")
 	}

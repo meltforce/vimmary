@@ -1,8 +1,8 @@
-# Build every push to a claude/** branch and deploy it to the preview host
+# Build every push to a claude/** or codex/** branch and deploy it to the preview host
 # (knox), so the change can be looked at in a browser before it merges.
 #
 # build never joins the tailnet. deploy runs in the environment `preview`,
-# which admits only claude/** branches: there the job's OIDC token is
+# which admits only claude/** and codex/** branches: there the job's OIDC token is
 # accepted by a second Tailscale federated identity, which issues only
 # tag:gh-preview. That node reaches knox as `deploy` and nothing else, and
 # cannot reach production (tag:gh-deploy and its identity belong to
@@ -16,7 +16,7 @@ name: preview
 
 on:
   push:
-    branches: ["claude/**"]
+    branches: ["claude/**", "codex/**"]
 
 permissions:
   contents: read
