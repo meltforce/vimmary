@@ -30,7 +30,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go build -ldflags="-s -w -X main.Version=${VERSION} -X main.BuildSHA=${BUILD_SHA}" -o vimmary ./cmd/vimmary
 
 # Stage 3: Runtime
-FROM alpine:3.24
+FROM alpine:3.25
 # ghcr links a package to its repo through this label — without it the package
 # shows up unattached and inherits no visibility or README from the repo.
 LABEL org.opencontainers.image.source="https://github.com/meltforce/vimmary"
