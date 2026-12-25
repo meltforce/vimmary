@@ -27,12 +27,13 @@ Build and deploy
   `http://127.0.0.1:8080/version` inside the container to report the full
   commit SHA: the image is built with `VERSION=<sha>`, a tag with
   `VERSION=<tag>`.
-- Migrations run through `vimmary.Migrate` (`migrations.go`), not meltkit's
-  `db.RunMigrations`: a database above the build's last migration is left
-  alone, which is what lets the previous image start after a rollback.
-  meltkit's runner refuses such a database and the process exits before the
-  listener. A rollback past an image older than 2026-11-29 does not start on
-  a schema that has gained a migration since.
+- Migrations run through `vimmary.Migrate` and `auth.Migrate`, both on
+  meltkit's `db.Migrate`, not `db.RunMigrations`: a database above the
+  build's last migration is left alone, which is what lets the previous image
+  start after a rollback. `db.RunMigrations` refuses such a database and the
+  process exits before the listener. An image older than 2026-11-29 does not
+  start on a schema that has gained a migration since; one built with meltkit
+  before v0.5.0 does not start on a newer auth schema.
 - **No network call before the HTTP listener, except tsnet.** `run()` in
   `cmd/vimmary/main.go` is the init order, and every `defer` stays in `run`.
   A secret fetched over the tailnet at startup once left the container up with
@@ -222,15 +223,18 @@ Decisions and incidents cited by date are in `archive/`.
 
 ## Git
 
-GitHub `meltforce/vimmary` is canonical. Work on a `claude/*` branch, open a
-PR from the template and enable auto-merge (squash) when opening it; it merges
-once `test`, `lint`, `e2e` and `review` are green, and a merge deploys to
-production without a further step. No push to `main`. Stage paths explicitly,
-never `git add -A` — parallel sessions share this checkout.
+GitHub `meltforce/vimmary` is canonical. Work on a `claude/*` branch (Codex:
+`codex/*`), open a PR from the template and enable auto-merge (squash) when
+opening it; it merges once `test`, `lint`, `e2e` and `review` are green, and a
+merge deploys to production without a further step. No push to `main`. Stage
+paths explicitly, never `git add -A` — parallel sessions share this checkout.
 
-Every push to a `claude/*` branch is deployed to the preview
+Every push to a `claude/*` or `codex/*` branch is deployed to the preview
 (https://knox.coydog-fence.ts.net:8091/, tailnet only, fixture data); the
 result is a comment on the PR and in `gh run list --workflow preview.yml`.
+The preview database keeps the migrations of earlier branches: where another
+branch already applied the same number, yours is skipped without an error.
+Reset the preview database on knox in that case.
 Once the preview of a push is live, write its URL into the chat with what to
 look at there, and remind the owner to check it before the PR merges: they
 do not open it on their own.
