@@ -26,7 +26,7 @@ ensure_npm_deps() {
 is_ci() { [[ "${CI:-}" == "true" ]]; }
 
 # golangci-lint, built by scripts/setup and run by scripts/lint.
-GOLANGCI_LINT_VERSION=v2.15.0
+GOLANGCI_LINT_VERSION=v2.16.0
 
 # golangci_lint_dir: the directory scripts/setup builds golangci-lint into for
 # the go that runs in this module. golangci-lint refuses a module newer than
