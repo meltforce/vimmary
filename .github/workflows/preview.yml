@@ -42,7 +42,7 @@ jobs:
           docker save "$APP-local:$GITHUB_SHA" | gzip > image.tar.gz
           ls -lh image.tar.gz
 
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         with:
           name: image
           path: image.tar.gz
@@ -61,7 +61,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v4.3.0
+      - uses: actions/download-artifact@v8.0.2
         with:
           name: image
 
