@@ -42,7 +42,7 @@ jobs:
           docker save "$APP-local:$GITHUB_SHA" | gzip > image.tar.gz
           ls -lh image.tar.gz
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4.6.2
         with:
           name: image
           path: image.tar.gz
@@ -61,12 +61,12 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4.3.0
         with:
           name: image
 
       - name: Join the tailnet
-        uses: tailscale/github-action@v4
+        uses: tailscale/github-action@v4.4.0
         with:
           oauth-client-id: ${{ vars.TS_CLIENT_ID }}
           audience: ${{ vars.TS_AUDIENCE }}
