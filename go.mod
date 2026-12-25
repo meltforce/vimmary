@@ -11,7 +11,7 @@ require (
 	github.com/mark3labs/mcp-go v1.5.0
 	github.com/meltforce/meltkit v0.5.0
 	github.com/pgvector/pgvector-go v0.4.1
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	golang.org/x/image v0.46.0
 	golang.org/x/term v0.49.0
 	tailscale.com v1.106.7
