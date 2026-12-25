@@ -16,7 +16,7 @@ services:
       VIMMARY_DB_PORT: "5432"
 
   db:
-    image: pgvector/pgvector:0.8.7-pg16
+    image: pgvector/pgvector:1.0.0-pg16-bookworm
     environment:
       POSTGRES_DB: vimmary
       POSTGRES_USER: vimmary

@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: pgvector/pgvector:0.8.7-pg16
+        image: pgvector/pgvector:1.0.0-pg16-bookworm
         env:
           POSTGRES_USER: vimmary
           POSTGRES_PASSWORD: vimmary
