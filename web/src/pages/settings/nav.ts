@@ -15,7 +15,7 @@ export interface NavGroup {
    "Service", so a new one shows up in the nav without being registered. */
 const GROUPS: { title: string; ids: string[] }[] = [
   { title: "You", ids: ["identity", "account", "password", "linked", "sessions", "tokens"] },
-  { title: "Integrations", ids: ["karakeep", "feed", "podcasts"] },
+  { title: "Integrations", ids: ["karakeep", "feed", "podcasts", "assistant"] },
   { title: "Service", ids: ["summaries", "llm", "users", "new-user", "new-accounts"] },
 ];
 

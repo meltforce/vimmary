@@ -10,6 +10,7 @@ import LLMSection from "./settings/LLMSection.tsx";
 import SummariesSection from "./settings/SummariesSection.tsx";
 import RSSSection from "./settings/RSSSection.tsx";
 import PodcastSection from "./settings/PodcastSection.tsx";
+import AssistantSection from "./settings/AssistantSection.tsx";
 import { groupSections, type NavEntry } from "./settings/nav.ts";
 import "./settings/settings.css";
 
@@ -190,6 +191,7 @@ export default function SettingsPage() {
           <RSSSection />
           {/* Absent rather than disabled when cast2md is not configured. */}
           <PodcastSection />
+          <AssistantSection />
           <SummariesSection />
           {/* Service-wide keys and users: the server answers 404 to everyone
               but an admin, so the sections are not rendered for anyone else. */}

@@ -11,11 +11,11 @@ const section = (page: Page, name: string | RegExp) => page.getByRole("region", 
 test("Settings is one page: the sections of this instance, and a nav that lists exactly those", async ({ page }) => {
   await page.goto("/settings");
   await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
-  for (const name of ["Identity", "Karakeep", "Feed", "Summaries", "LLM providers"]) {
+  for (const name of ["Identity", "Karakeep", "Feed", "Assistant", "Summaries", "LLM providers"]) {
     await expect(section(page, new RegExp(`^${name}`))).toBeVisible();
     await expect(nav(page).getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
-  await expect(nav(page).getByRole("link")).toHaveCount(5);
+  await expect(nav(page).getByRole("link")).toHaveCount(6);
   // No application login and no cast2md: those sections do not exist.
   for (const name of ["Account", "Sessions", "Access tokens", "Users", "Podcasts"]) {
     await expect(section(page, new RegExp(`^${name}`))).toHaveCount(0);

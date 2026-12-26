@@ -422,8 +422,8 @@ test("the assistant menu opens a new chat with the summary or the transcript in 
   expect(prompt(urls[1])).toContain("Welcome back.");
 
   // The assistant is a choice in Settings, kept in this browser.
-  await page.goto("/settings?tab=identity");
-  await page.getByRole("group", { name: "Assistant" }).getByRole("button", { name: "ChatGPT" }).click();
+  await page.goto("/settings?tab=assistant");
+  await page.getByRole("group", { name: "Opens in" }).getByRole("button", { name: "ChatGPT" }).click();
   await page.goto(`/video/${id}`);
   await page.getByRole("button", { name: "Open in ChatGPT" }).click();
   const gpt = page.getByRole("menu", { name: "Open in ChatGPT" });

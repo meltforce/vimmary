@@ -839,7 +839,7 @@ function AssistantMenu({
             </div>
           ))}
           <div className="menu-sep" />
-          <Link role="menuitem" className="menu-item" to="/settings?tab=identity" onClick={() => setOpen(false)}>
+          <Link role="menuitem" className="menu-item" to="/settings?tab=assistant" onClick={() => setOpen(false)}>
             <SlidersIcon />
             Choose the assistant…
           </Link>
