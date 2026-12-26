@@ -3,8 +3,6 @@ package service
 import (
 	"context"
 	"encoding/json"
-	"strings"
-	"unicode"
 
 	"github.com/google/uuid"
 	"github.com/meltforce/vimmary/internal/pdf"
@@ -92,29 +90,8 @@ func pdfDocument(video *storage.Video, view *SummaryView) pdf.Document {
 	return doc
 }
 
-// pdfFileName is `<title> (Medium).pdf`, without the characters a file
-// system or a Content-Disposition header refuses.
+// pdfFileName is `<title> (Medium).pdf`.
 func pdfFileName(title, depth string) string {
-	var b strings.Builder
-	for _, r := range title {
-		switch {
-		case unicode.IsControl(r), strings.ContainsRune(`/\:*?"<>|`, r):
-			b.WriteRune(' ')
-		default:
-			b.WriteRune(r)
-		}
-	}
-	name := strings.Join(strings.Fields(b.String()), " ")
-	if runes := []rune(name); len(runes) > 120 {
-		name = strings.TrimSpace(string(runes[:120]))
-	}
-	name = strings.TrimRight(name, ". ")
-	if name == "" {
-		name = "Summary"
-	}
 	label := map[string]string{DepthShort: "Short", DepthMedium: "Medium", DepthLong: "Long"}[depth]
-	if label == "" {
-		return name + ".pdf"
-	}
-	return name + " (" + label + ").pdf"
+	return exportFileName(title, label, "pdf")
 }

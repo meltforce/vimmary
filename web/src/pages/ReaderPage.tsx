@@ -10,12 +10,14 @@ import {
   fetchProviders,
   fetchSummaryPrompts,
   getSummary,
+  getTranscriptMarkdown,
   getVideo,
   markRead,
   resummarizeVideo,
   retryVideo,
   summaryPdfUrl,
   transcribeVideo,
+  transcriptMarkdownUrl,
   type Depth,
   type DepthState,
   type SummaryView,
@@ -44,8 +46,10 @@ import {
   PlayIcon,
   RedoIcon,
   SlidersIcon,
+  SparkleIcon,
   TrashIcon,
 } from "../components/icons.tsx";
+import { claudeHandoff, claudeHeading, claudeUrl, type ClaudeTarget } from "../claude.ts";
 import { useDismiss } from "../hooks/useDismiss.ts";
 import { useMenuKeys } from "../hooks/useMenuKeys.ts";
 import { isInFlight, shortDate } from "../display.ts";
@@ -382,11 +386,20 @@ export default function ReaderPage() {
               Karakeep
             </a>
           ) : null}
+          <ClaudeMenu
+            videoId={video.id}
+            title={video.title}
+            channel={video.channel}
+            sourceUrl={externalUrl}
+            summary={view?.text ?? ""}
+            hasTranscript={!!video.transcript}
+          />
           <ReaderMenu
             depth={selected}
             canResummarize={!!video.transcript && !inFlight}
             onCopy={view ? copyMarkdown : undefined}
             pdfUrl={pdfUrl}
+            transcriptUrl={video.transcript ? transcriptMarkdownUrl(video.id) : ""}
             externalUrl={externalUrl}
             externalLabel={isPodcast ? "Listen at the source" : "Open on YouTube"}
             karakeepUrl={karakeepUrl}
@@ -571,6 +584,7 @@ function ReaderMenu({
   canResummarize,
   onCopy,
   pdfUrl,
+  transcriptUrl,
   externalUrl,
   externalLabel,
   karakeepUrl,
@@ -582,6 +596,7 @@ function ReaderMenu({
   canResummarize: boolean;
   onCopy?: () => void;
   pdfUrl: string;
+  transcriptUrl: string;
   externalUrl: string;
   externalLabel: string;
   karakeepUrl: string;
@@ -661,6 +676,18 @@ function ReaderMenu({
             </a>
           ) : null}
           <div className="menu-sep is-narrow-only" />
+          {transcriptUrl ? (
+            <>
+              <a role="menuitem" className="menu-item has-hint" href={transcriptUrl} download onClick={() => setOpen(false)}>
+                <DownloadIcon />
+                <span>
+                  Download transcript
+                  <span className="hint">The full text as Markdown</span>
+                </span>
+              </a>
+              <div className="menu-sep" />
+            </>
+          ) : null}
           <button
             type="button"
             role="menuitem"
@@ -692,6 +719,124 @@ function ReaderMenu({
             <TrashIcon />
             Delete…
           </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/* ── Open in Claude ───────────────────────────────────────────────────────── */
+
+/** Opens a new Claude chat with the summary on screen or the full transcript
+ *  in its input. A transcript too long for a link goes to the clipboard, and
+ *  the chat opens with a line that says so. */
+function ClaudeMenu({
+  videoId,
+  title,
+  channel,
+  sourceUrl,
+  summary,
+  hasTranscript,
+}: {
+  videoId: string;
+  title: string;
+  channel: string;
+  sourceUrl: string;
+  summary: string;
+  hasTranscript: boolean;
+}) {
+  const showToast = useShowToast();
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const onKeyDown = useMenuKeys(menuRef);
+  useDismiss(wrapRef, open, () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  });
+  // Loaded when the menu opens, so the click that opens Claude needs no
+  // round-trip: a browser lets a click open a window and write the clipboard,
+  // not a promise that settles later.
+  const transcript = useQuery({
+    queryKey: ["transcript-md", videoId],
+    queryFn: () => getTranscriptMarkdown(videoId),
+    enabled: open && hasTranscript,
+    staleTime: Infinity,
+  });
+
+  if (!summary && !hasTranscript) return null;
+
+  const hand = (target: ClaudeTarget, kind: "Summary" | "Transcript", body: string) => () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+    const { prompt, paste } = claudeHandoff(claudeHeading(kind, title, channel, sourceUrl), body);
+    if (paste !== null) {
+      navigator.clipboard.writeText(paste).then(
+        () => showToast(`${kind} copied. Paste it into the chat.`),
+        () => showToast.error(`The ${kind.toLowerCase()} could not be copied.`, "The browser refused access to the clipboard."),
+      );
+    }
+    const url = claudeUrl(target, prompt);
+    if (target === "web") window.open(url, "_blank", "noopener");
+    else window.location.href = url;
+  };
+
+  const transcriptText = transcript.data ?? "";
+  const transcriptHint = transcript.isError
+    ? "The transcript could not be loaded"
+    : transcriptText
+      ? claudeHandoff(claudeHeading("Transcript", title, channel, sourceUrl), transcriptText).paste !== null
+        ? "Long: copied, then pasted into the chat"
+        : "The full text"
+      : "Loading…";
+  const items = (target: ClaudeTarget) => (
+    <>
+      {summary ? (
+        <button type="button" role="menuitem" className="menu-item" onClick={hand(target, "Summary", summary)}>
+          <SparkleIcon />
+          Summary
+        </button>
+      ) : null}
+      {hasTranscript ? (
+        <button
+          type="button"
+          role="menuitem"
+          className="menu-item has-hint"
+          disabled={!transcriptText}
+          onClick={hand(target, "Transcript", transcriptText)}
+        >
+          <LinesIcon />
+          <span>
+            Transcript
+            <span className="hint">{transcriptHint}</span>
+          </span>
+        </button>
+      ) : null}
+    </>
+  );
+
+  return (
+    <div ref={wrapRef} className="reader-menu-wrap">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="btn"
+        aria-label="Open in Claude"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <SparkleIcon size={14} />
+        <span className="is-wide-only">Claude</span>
+      </button>
+      {open ? (
+        <div ref={menuRef} role="menu" aria-label="Open in Claude" className="pop menu reader-menu" onKeyDown={onKeyDown}>
+          <div className="menu-label">claude.ai</div>
+          {items("web")}
+          <div className="menu-sep" />
+          <div className="menu-label">Claude app</div>
+          {items("app")}
         </div>
       ) : null}
     </div>

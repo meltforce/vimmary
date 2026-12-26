@@ -231,6 +231,39 @@ func (s *Server) handleSummaryPDF(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// handleTranscriptMarkdown serves the full transcript as a Markdown file.
+// Like the PDF it is REST-only: an MCP client reads the transcript through
+// get_video. `?inline=1` serves the same text for the reader to read, without
+// the download header.
+func (s *Server) handleTranscriptMarkdown(w http.ResponseWriter, r *http.Request) {
+	uid, ok := mustUserID(w, r)
+	if !ok {
+		return
+	}
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid video ID"})
+		return
+	}
+
+	name, text, err := s.svc.TranscriptMarkdown(r.Context(), uid, id)
+	switch {
+	case errors.Is(err, storage.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "transcript not found"})
+	case err != nil:
+		s.log.Error("transcript markdown failed", "video_id", id, "error", err)
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "transcript export failed"})
+	default:
+		w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
+		if r.URL.Query().Get("inline") != "1" {
+			w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+		}
+		w.Header().Set("Content-Length", strconv.Itoa(len(text)))
+		w.Header().Set("Cache-Control", "private, no-cache")
+		_, _ = w.Write([]byte(text))
+	}
+}
+
 // handleEnsureSummary is the length control. 200 with state "stored" for a
 // depth that exists, 202 with "generating" for one it started or found
 // running. It never rewrites a stored depth; resummarize does.
