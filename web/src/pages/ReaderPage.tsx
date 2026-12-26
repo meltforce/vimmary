@@ -49,7 +49,7 @@ import {
   SparkleIcon,
   TrashIcon,
 } from "../components/icons.tsx";
-import { claudeHandoff, claudeHeading, claudeUrl, type ClaudeTarget } from "../claude.ts";
+import { assistantLabel, assistantTargets, handoff, handoffHeading, useAssistant, type AssistantTarget } from "../assistant.ts";
 import { useDismiss } from "../hooks/useDismiss.ts";
 import { useMenuKeys } from "../hooks/useMenuKeys.ts";
 import { isInFlight, shortDate } from "../display.ts";
@@ -386,7 +386,7 @@ export default function ReaderPage() {
               Karakeep
             </a>
           ) : null}
-          <ClaudeMenu
+          <AssistantMenu
             videoId={video.id}
             title={video.title}
             channel={video.channel}
@@ -725,12 +725,12 @@ function ReaderMenu({
   );
 }
 
-/* ── Open in Claude ───────────────────────────────────────────────────────── */
+/* ── Open in an assistant ─────────────────────────────────────────────────── */
 
-/** Opens a new Claude chat with the summary on screen or the full transcript
- *  in its input. A transcript too long for a link goes to the clipboard, and
- *  the chat opens with a line that says so. */
-function ClaudeMenu({
+/** Opens a new chat in the assistant picked in Settings, with the summary on
+ *  screen or the full transcript in its input. A text too long for a link
+ *  goes to the clipboard, and the chat opens with a line that says so. */
+function AssistantMenu({
   videoId,
   title,
   channel,
@@ -746,6 +746,9 @@ function ClaudeMenu({
   hasTranscript: boolean;
 }) {
   const showToast = useShowToast();
+  const [assistant] = useAssistant();
+  const name = assistantLabel(assistant);
+  const targets = assistantTargets(assistant);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -755,7 +758,7 @@ function ClaudeMenu({
     setOpen(false);
     buttonRef.current?.focus();
   });
-  // Loaded when the menu opens, so the click that opens Claude needs no
+  // Loaded when the menu opens, so the click that opens the chat needs no
   // round-trip: a browser lets a click open a window and write the clipboard,
   // not a promise that settles later.
   const transcript = useQuery({
@@ -767,54 +770,30 @@ function ClaudeMenu({
 
   if (!summary && !hasTranscript) return null;
 
-  const hand = (target: ClaudeTarget, kind: "Summary" | "Transcript", body: string) => () => {
+  const hand = (target: AssistantTarget, kind: "Summary" | "Transcript", body: string) => () => {
     setOpen(false);
     buttonRef.current?.focus();
-    const { prompt, paste } = claudeHandoff(claudeHeading(kind, title, channel, sourceUrl), body);
+    const { prompt, paste } = handoff(handoffHeading(kind, title, channel, sourceUrl), body, target.limit);
     if (paste !== null) {
       navigator.clipboard.writeText(paste).then(
         () => showToast(`${kind} copied. Paste it into the chat.`),
         () => showToast.error(`The ${kind.toLowerCase()} could not be copied.`, "The browser refused access to the clipboard."),
       );
     }
-    const url = claudeUrl(target, prompt);
-    if (target === "web") window.open(url, "_blank", "noopener");
+    const url = target.url(prompt);
+    if (target.newTab) window.open(url, "_blank", "noopener");
     else window.location.href = url;
   };
 
   const transcriptText = transcript.data ?? "";
-  const transcriptHint = transcript.isError
-    ? "The transcript could not be loaded"
-    : transcriptText
-      ? claudeHandoff(claudeHeading("Transcript", title, channel, sourceUrl), transcriptText).paste !== null
-        ? "Long: copied, then pasted into the chat"
-        : "The full text"
-      : "Loading…";
-  const items = (target: ClaudeTarget) => (
-    <>
-      {summary ? (
-        <button type="button" role="menuitem" className="menu-item" onClick={hand(target, "Summary", summary)}>
-          <SparkleIcon />
-          Summary
-        </button>
-      ) : null}
-      {hasTranscript ? (
-        <button
-          type="button"
-          role="menuitem"
-          className="menu-item has-hint"
-          disabled={!transcriptText}
-          onClick={hand(target, "Transcript", transcriptText)}
-        >
-          <LinesIcon />
-          <span>
-            Transcript
-            <span className="hint">{transcriptHint}</span>
-          </span>
-        </button>
-      ) : null}
-    </>
-  );
+  const transcriptHint = (target: AssistantTarget) =>
+    transcript.isError
+      ? "The transcript could not be loaded"
+      : !transcriptText
+        ? "Loading…"
+        : handoff(handoffHeading("Transcript", title, channel, sourceUrl), transcriptText, target.limit).paste !== null
+          ? "Long: copied, then pasted into the chat"
+          : "The full text";
 
   return (
     <div ref={wrapRef} className="reader-menu-wrap">
@@ -822,21 +801,48 @@ function ClaudeMenu({
         ref={buttonRef}
         type="button"
         className="btn"
-        aria-label="Open in Claude"
+        aria-label={`Open in ${name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <SparkleIcon size={14} />
-        <span className="is-wide-only">Claude</span>
+        <span className="is-wide-only">{name}</span>
       </button>
       {open ? (
-        <div ref={menuRef} role="menu" aria-label="Open in Claude" className="pop menu reader-menu" onKeyDown={onKeyDown}>
-          <div className="menu-label">claude.ai</div>
-          {items("web")}
+        <div ref={menuRef} role="menu" aria-label={`Open in ${name}`} className="pop menu reader-menu" onKeyDown={onKeyDown}>
+          {targets.map((target, i) => (
+            <div key={target.label} role="none">
+              {i > 0 ? <div className="menu-sep" /> : null}
+              <div className="menu-label">{target.label}</div>
+              {summary ? (
+                <button type="button" role="menuitem" className="menu-item" onClick={hand(target, "Summary", summary)}>
+                  <SparkleIcon />
+                  Summary
+                </button>
+              ) : null}
+              {hasTranscript ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="menu-item has-hint"
+                  disabled={!transcriptText}
+                  onClick={hand(target, "Transcript", transcriptText)}
+                >
+                  <LinesIcon />
+                  <span>
+                    Transcript
+                    <span className="hint">{transcriptHint(target)}</span>
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          ))}
           <div className="menu-sep" />
-          <div className="menu-label">Claude app</div>
-          {items("app")}
+          <Link role="menuitem" className="menu-item" to="/settings?tab=identity" onClick={() => setOpen(false)}>
+            <SlidersIcon />
+            Choose the assistant…
+          </Link>
         </div>
       ) : null}
     </div>

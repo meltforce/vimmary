@@ -390,7 +390,7 @@ test("the full transcript downloads as Markdown, with timed paragraphs linked in
   expect((await page.request.get("/api/v1/videos/00000000-0000-0000-0000-000000000000/transcript.md")).status()).toBe(404);
 });
 
-test("Claude opens a new chat with the summary or the transcript in its input", async ({ page }) => {
+test("the assistant menu opens a new chat with the summary or the transcript in its input", async ({ page }) => {
   const id = await idOf(page, STRUCTURED);
   await page.addInitScript(() => {
     (window as unknown as { opened: string[] }).opened = [];
@@ -420,6 +420,19 @@ test("Claude opens a new chat with the summary or the transcript in its input", 
   expect(urls).toHaveLength(2);
   expect(prompt(urls[1])).toContain(`Transcript of "${STRUCTURED}"`);
   expect(prompt(urls[1])).toContain("Welcome back.");
+
+  // The assistant is a choice in Settings, kept in this browser.
+  await page.goto("/settings?tab=identity");
+  await page.getByRole("group", { name: "Assistant" }).getByRole("button", { name: "ChatGPT" }).click();
+  await page.goto(`/video/${id}`);
+  await page.getByRole("button", { name: "Open in ChatGPT" }).click();
+  const gpt = page.getByRole("menu", { name: "Open in ChatGPT" });
+  await expect(gpt.getByText("chatgpt.com")).toBeVisible();
+  await gpt.getByRole("menuitem", { name: "Summary" }).click();
+  urls = await opened();
+  expect(urls).toHaveLength(1);
+  expect(urls[0]).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
+  expect(prompt(urls[0])).toContain(`Summary of "${STRUCTURED}"`);
 });
 
 test("related rows are listed in the rail with the topic they share", async ({ page }) => {

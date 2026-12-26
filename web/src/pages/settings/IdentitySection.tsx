@@ -1,6 +1,7 @@
 import { useTheme, type ThemePreference } from "../../theme.tsx";
 import { useAuth, useIdentity, useIsAdmin, usePodcastsEnabled } from "../../features.ts";
 import { Row, Section } from "./primitives.tsx";
+import { ASSISTANTS, useAssistant } from "../../assistant.ts";
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: "auto", label: "Auto" },
@@ -15,6 +16,7 @@ const THEMES: { value: ThemePreference; label: string }[] = [
  */
 export default function IdentitySection() {
   const { theme, setTheme } = useTheme();
+  const [assistant, setAssistant] = useAssistant();
   const isAdmin = useIsAdmin();
   const podcasts = usePodcastsEnabled();
   const { userId, login, displayName } = useIdentity();
@@ -57,6 +59,19 @@ export default function IdentitySection() {
           ))}
         </div>
         <p className="field-hint">Auto follows the system setting. The choice is stored in this browser.</p>
+      </Row>
+      <Row label={<span id="l-assistant">Assistant</span>} top>
+        <div role="group" aria-labelledby="l-assistant" className="seg">
+          {ASSISTANTS.map((a) => (
+            <button key={a.value} type="button" aria-pressed={assistant === a.value} onClick={() => setAssistant(a.value)}>
+              {a.label}
+            </button>
+          ))}
+        </div>
+        <p className="field-hint">
+          Where the reader opens a summary or a transcript. Raycast AI needs Raycast on this Mac. The choice is stored in
+          this browser.
+        </p>
       </Row>
     </Section>
   );
