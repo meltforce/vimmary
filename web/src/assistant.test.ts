@@ -9,7 +9,7 @@ describe("assistantTargets", () => {
     ]);
     expect(assistantTargets("chatgpt").map((t) => t.url("x"))).toEqual(["https://chatgpt.com/?q=x"]);
     expect(assistantTargets("raycast").map((t) => t.url("x"))).toEqual([
-      "raycast://extensions/raycast/raycast-ai/ai-chat?fallbackText=x",
+      "raycast://ai-chat/add-text?text=x",
     ]);
   });
 

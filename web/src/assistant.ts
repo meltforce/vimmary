@@ -33,8 +33,12 @@ const q = (base: string, param: string) => (prompt: string) => `${base}?${param}
 
 // Claude documents `q` as cut at about 14,000 characters; the margin is for
 // the URL length a server accepts once umlauts and line breaks are encoded.
-// ChatGPT documents no limit for its `q`, so it gets the same margin. A
-// Raycast deeplink goes to the app, not to a server.
+// ChatGPT documents no limit for its `q`, so it gets the same margin.
+// Raycast's add-text deeplink is not in its documentation; it comes from the
+// app's deeplink handler (Raycast 2.18), and 20,000 characters arrived whole
+// in a test. `extensions/raycast/raycast-ai/ai-chat` no longer exists in
+// Raycast 2, and `extensions/raycast/ai/ai-chat?fallbackText=` opens an
+// empty chat. add-text fills the input of the open chat and sends nothing.
 const TARGETS: Record<Assistant, AssistantTarget[]> = {
   claude: [
     { label: "claude.ai", url: q("https://claude.ai/new", "q"), limit: 12_000, newTab: true },
@@ -44,8 +48,8 @@ const TARGETS: Record<Assistant, AssistantTarget[]> = {
   raycast: [
     {
       label: "Raycast AI Chat",
-      url: q("raycast://extensions/raycast/raycast-ai/ai-chat", "fallbackText"),
-      limit: 40_000,
+      url: q("raycast://ai-chat/add-text", "text"),
+      limit: 20_000,
       newTab: false,
     },
   ],
