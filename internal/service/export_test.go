@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -100,5 +101,55 @@ func TestSummaryPDF(t *testing.T) {
 	}
 	if _, _, err := svc.SummaryPDF(ctx, 1, uuid.New(), "medium"); !errors.Is(err, storage.ErrNotFound) {
 		t.Errorf("unknown row: err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestExportFileName_Transcript(t *testing.T) {
+	if got := exportFileName("AC/DC: live", "Transcript", "md"); got != "AC DC live (Transcript).md" {
+		t.Errorf("got %q", got)
+	}
+	if got := exportFileName(" ... ", "Transcript", "md"); got != "Transcript.md" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestTranscriptMarkdown_TimedLinesBecomeLinkedParagraphs(t *testing.T) {
+	published := time.Date(2026, 11, 10, 9, 0, 0, 0, time.UTC)
+	video := &storage.Video{
+		Source: "youtube", YouTubeID: "abc123", Title: "Postgres indexes", Channel: "C",
+		DurationSeconds: 3725, PublishedAt: &published, Transcript: "plain text that is not used",
+	}
+	segments := []storage.TranscriptSegment{
+		{Start: 0, Duration: 20, Text: "Hello and"},
+		{Start: 20, Duration: 30, Text: "welcome."},
+		{Start: 50, Duration: 5, Text: "  Second\nparagraph "},
+		{Start: 55, Duration: 2, Text: ""},
+		{Start: 3700, Duration: 3, Text: "The end."},
+	}
+	got := transcriptMarkdown(video, segments)
+	for _, want := range []string{
+		"# Postgres indexes\n\nC · Video · 2026-11-10 · 1:02:05\n",
+		"Source: <https://www.youtube.com/watch?v=abc123>",
+		"**[0:00](https://www.youtube.com/watch?v=abc123&t=0s)** Hello and welcome.\n",
+		"**[0:50](https://www.youtube.com/watch?v=abc123&t=50s)** Second paragraph The end.\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "plain text") {
+		t.Errorf("plain transcript used beside segments:\n%s", got)
+	}
+}
+
+func TestTranscriptMarkdown_PodcastIsThePlainText(t *testing.T) {
+	video := &storage.Video{
+		Source: "podcast", SourceURL: "https://example.com/ep/1", Title: "Episode", Channel: "Show",
+		CreatedAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), Transcript: "\nFirst.\n\nSecond.\n",
+	}
+	got := transcriptMarkdown(video, nil)
+	want := "# Episode\n\nShow · Podcast · 2026-12-01\n\nSource: <https://example.com/ep/1>\n\n## Transcript\n\nFirst.\n\nSecond.\n"
+	if got != want {
+		t.Errorf("got\n%q\nwant\n%q", got, want)
 	}
 }

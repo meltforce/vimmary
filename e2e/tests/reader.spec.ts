@@ -366,6 +366,75 @@ test("the PDF endpoint serves a prose summary and refuses a depth that is not wr
   expect((await page.request.get(`/api/v1/videos/${id}/summaries/extra/pdf`)).status()).toBe(400);
 });
 
+test("the full transcript downloads as Markdown, with timed paragraphs linked into the video", async ({ page }) => {
+  const id = await idOf(page, STRUCTURED);
+  await page.goto(`/video/${id}`);
+
+  await page.getByRole("button", { name: "More: resummarize, delete" }).click();
+  const item = page.getByRole("menu", { name: "More" }).getByRole("menuitem", { name: /Download transcript/ });
+  await expect(item).toHaveAttribute("href", `/api/v1/videos/${id}/transcript.md`);
+  const downloading = page.waitForEvent("download");
+  await item.click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("Fixture Postgres indexes in fifteen minutes (Transcript).md");
+  const chunks: Buffer[] = [];
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk as Buffer);
+  const text = Buffer.concat(chunks).toString();
+  expect(text).toContain(`# ${STRUCTURED}`);
+  expect(text).toContain("## Transcript");
+  expect(text).toMatch(/\*\*\[0:00\]\(https:\/\/www\.youtube\.com\/watch\?v=[^&]+&t=0s\)\*\* Welcome back\./);
+
+  const inline = await page.request.get(`/api/v1/videos/${id}/transcript.md?inline=1`);
+  expect(inline.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
+  expect(inline.headers()["content-disposition"]).toBeUndefined();
+  expect((await page.request.get("/api/v1/videos/00000000-0000-0000-0000-000000000000/transcript.md")).status()).toBe(404);
+});
+
+test("the assistant menu opens a new chat with the summary or the transcript in its input", async ({ page }) => {
+  const id = await idOf(page, STRUCTURED);
+  await page.addInitScript(() => {
+    (window as unknown as { opened: string[] }).opened = [];
+    window.open = (url?: string | URL) => {
+      (window as unknown as { opened: string[] }).opened.push(String(url));
+      return null;
+    };
+  });
+  await page.goto(`/video/${id}`);
+  const opened = () => page.evaluate(() => (window as unknown as { opened: string[] }).opened);
+  const prompt = (url: string) => new URL(url).searchParams.get("q") ?? "";
+
+  await page.getByRole("button", { name: "Open in Claude" }).click();
+  const menu = page.getByRole("menu", { name: "Open in Claude" });
+  await menu.getByRole("menuitem", { name: "Summary" }).first().click();
+  let urls = await opened();
+  expect(urls).toHaveLength(1);
+  expect(urls[0]).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
+  expect(prompt(urls[0])).toContain(`Summary of "${STRUCTURED}"`);
+  expect(prompt(urls[0])).toContain("B-tree");
+
+  await page.getByRole("button", { name: "Open in Claude" }).click();
+  const transcript = menu.getByRole("menuitem", { name: /Transcript/ }).first();
+  await expect(transcript).toBeEnabled();
+  await transcript.click();
+  urls = await opened();
+  expect(urls).toHaveLength(2);
+  expect(prompt(urls[1])).toContain(`Transcript of "${STRUCTURED}"`);
+  expect(prompt(urls[1])).toContain("Welcome back.");
+
+  // The assistant is a choice in Settings, kept in this browser.
+  await page.goto("/settings?tab=assistant");
+  await page.getByRole("group", { name: "Opens in" }).getByRole("button", { name: "ChatGPT" }).click();
+  await page.goto(`/video/${id}`);
+  await page.getByRole("button", { name: "Open in ChatGPT" }).click();
+  const gpt = page.getByRole("menu", { name: "Open in ChatGPT" });
+  await expect(gpt.getByText("chatgpt.com")).toBeVisible();
+  await gpt.getByRole("menuitem", { name: "Summary" }).click();
+  urls = await opened();
+  expect(urls).toHaveLength(1);
+  expect(urls[0]).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
+  expect(prompt(urls[0])).toContain(`Summary of "${STRUCTURED}"`);
+});
+
 test("related rows are listed in the rail with the topic they share", async ({ page }) => {
   const id = await idOf(page, STRUCTURED);
   const other = await idOf(page, PROSE);

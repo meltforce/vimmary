@@ -388,6 +388,18 @@ export function getVideoSegments(id: string): Promise<SegmentsResponse> {
   return fetchJSON(`/api/v1/videos/${id}/segments`);
 }
 
+/** Where the full transcript downloads as Markdown: a plain link, so the
+ *  browser saves the file under the server's name for it. */
+export function transcriptMarkdownUrl(id: string): string {
+  return `/api/v1/videos/${id}/transcript.md`;
+}
+
+/** The same Markdown as text, for handing to Claude. */
+export async function getTranscriptMarkdown(id: string): Promise<string> {
+  const res = await checked(await fetch(`${transcriptMarkdownUrl(id)}?inline=1`));
+  return res.text();
+}
+
 export async function deleteVideo(id: string): Promise<void> {
   await checked(await fetch(`/api/v1/videos/${id}`, { method: "DELETE" }));
 }
