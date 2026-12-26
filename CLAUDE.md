@@ -228,13 +228,13 @@ GitHub `meltforce/vimmary` is canonical. Work on a `claude/*` branch (Codex:
 opening it; it merges once `test`, `lint`, `e2e` and `review` are green, and a
 merge deploys to production without a further step. No push to `main`. Stage
 paths explicitly, never `git add -A` — parallel sessions share this checkout.
+A PR behind `main` does not merge, auto-merge included: merge `main` into the
+branch. `lint` then reports a migration number that was taken meanwhile.
 
 Every push to a `claude/*` or `codex/*` branch is deployed to the preview
 (https://knox.coydog-fence.ts.net:8091/, tailnet only, fixture data); the
 result is a comment on the PR and in `gh run list --workflow preview.yml`.
-The preview database keeps the migrations of earlier branches: where another
-branch already applied the same number, yours is skipped without an error.
-Reset the preview database on knox in that case.
+There is one preview for all branches, and every deploy recreates its database.
 Once the preview of a push is live, write its URL into the chat with what to
 look at there, and remind the owner to check it before the PR merges: they
 do not open it on their own.
